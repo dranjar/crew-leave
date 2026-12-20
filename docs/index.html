@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#070b18">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Crew Leave Record</title>
+<style>
+:root{
+  --bg:#070b18; --bg2:#0c1226; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09);
+  --line:rgba(140,170,255,.16); --text:#e8eeff; --muted:#8a97c0;
+  --cyan:#22e4ff; --violet:#8b5cff; --pink:#ff4fd8; --green:#2bffa8; --amber:#ffc94d; --red:#ff5470;
+  --grad:linear-gradient(135deg,var(--cyan),var(--violet));
+  --r:20px; --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+html,body{color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;min-height:100%}
+body{overflow-x:hidden;padding-bottom:calc(96px + var(--safe-b))}
+body::before{content:"";position:fixed;inset:0;z-index:-2;
+  background:
+   radial-gradient(600px 400px at 10% -10%,rgba(34,228,255,.22),transparent 60%),
+   radial-gradient(500px 400px at 110% 10%,rgba(139,92,255,.28),transparent 60%),
+   radial-gradient(500px 500px at 50% 120%,rgba(255,79,216,.14),transparent 60%),var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(140,170,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(140,170,255,.06) 1px,transparent 1px);
+  background-size:32px 32px;mask-image:linear-gradient(to bottom,#000 0%,transparent 70%)}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px}
+
+/* header */
+.top{display:flex;align-items:center;gap:12px;padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
+.logo{width:46px;height:46px;border-radius:14px;background:var(--grad);display:grid;place-items:center;box-shadow:0 0 24px rgba(34,228,255,.45)}
+.logo svg{width:26px;height:26px}
+.brand h1{font-size:19px;letter-spacing:.14em;font-weight:800;text-transform:uppercase}
+.brand p{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.yearsel{margin-left:auto;display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.yearsel button{background:none;border:0;width:30px;height:30px;border-radius:10px;cursor:pointer;color:var(--cyan);font-size:18px}
+.yearsel button:active{background:var(--card2)}
+.yearsel span{font-weight:700;min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
+@media(min-width:560px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;backdrop-filter:blur(14px)}
+.stat::after{content:"";position:absolute;right:-20px;top:-20px;width:70px;height:70px;border-radius:50%;background:var(--c,var(--cyan));opacity:.18;filter:blur(10px)}
+.stat b{display:block;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--c,var(--cyan));text-shadow:0 0 18px var(--c,var(--cyan))}
+.stat small{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+
+/* search / filter */
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px;margin-bottom:12px}
+.search svg{width:18px;height:18px;opacity:.6;flex:none}
+.search input{flex:1;background:none;border:0;outline:0;padding:13px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--muted);transition:.2s}
+.chip.on{background:var(--grad);color:#05101f;border-color:transparent;font-weight:700;box-shadow:0 0 16px rgba(34,228,255,.35)}
+
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:6px 2px 10px}
+.sec-title h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sec-title span{font-size:12px;color:var(--muted)}
+
+/* record cards */
+.list{display:flex;flex-direction:column;gap:12px}
+.rec{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 14px 18px;backdrop-filter:blur(14px);overflow:hidden;animation:pop .35s ease both}
+.rec::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:4px;background:var(--acc,var(--cyan));box-shadow:0 0 12px var(--acc,var(--cyan))}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rec-h{display:flex;align-items:flex-start;gap:10px}
+.avatar{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;font-weight:800;color:#05101f;background:var(--grad)}
+.rec-h .who{flex:1;min-width:0}
+.rec-h .who b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-h .who small{color:var(--muted);font-size:12.5px}
+.badge{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;letter-spacing:.04em;white-space:nowrap;border:1px solid currentColor}
+.b-now{color:var(--green);background:rgba(43,255,168,.08)}
+.b-soon{color:var(--amber);background:rgba(255,201,77,.08)}
+.b-done{color:var(--muted);background:rgba(138,151,192,.08)}
+.rec-d{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:14px 0 10px;background:rgba(0,0,0,.22);border-radius:14px;padding:10px 12px}
+.rec-d div small{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.rec-d div b{font-size:14px;font-variant-numeric:tabular-nums}
+.rec-d .arrow{color:var(--cyan);font-size:18px}
+.rec-d div:last-child{text-align:right}
+.rec-f{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-size:11.5px;padding:4px 9px;border-radius:8px;background:var(--card2);color:var(--text)}
+.tag.t-dept{color:var(--cyan)}
+.sisa{margin-left:auto;font-size:12px;color:var(--muted)}
+.sisa b{color:var(--green);font-size:15px}
+.rec-act{position:absolute;right:10px;bottom:10px;display:none;gap:6px}
+.icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card2);cursor:pointer;display:grid;place-items:center}
+.icon-btn svg{width:16px;height:16px}
+.rec{cursor:pointer}
+
+.empty{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty .orb{width:90px;height:90px;margin:0 auto 16px;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--cyan),var(--violet) 60%,transparent 70%);filter:drop-shadow(0 0 30px rgba(139,92,255,.6));animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+
+/* crew view */
+.crew{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;animation:pop .35s ease both;cursor:pointer}
+.ring{--p:0;width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(var(--rc,var(--cyan)) calc(var(--p)*1%),rgba(255,255,255,.08) 0);box-shadow:0 0 18px rgba(34,228,255,.25)}
+.ring div{width:50px;height:50px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;text-align:center;line-height:1}
+.ring b{font-size:17px}.ring small{font-size:9px;color:var(--muted)}
+.crew .info{flex:1;min-width:0}
+.crew .info b{display:block;font-size:15.5px}
+.crew .info small{color:var(--muted);font-size:12.5px}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--grad);border-radius:6px}
+
+/* bottom nav */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--safe-b));width:min(420px,calc(100% - 28px));
+  display:flex;align-items:center;justify-content:space-around;background:rgba(14,20,42,.78);border:1px solid var(--line);border-radius:24px;padding:8px;backdrop-filter:blur(20px);z-index:20;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted);cursor:pointer;padding:6px 10px;border-radius:14px;letter-spacing:.04em}
+.nav button svg{width:22px;height:22px}
+.nav button.on{color:var(--cyan)}
+.nav button.on svg{filter:drop-shadow(0 0 6px var(--cyan))}
+.nav .fab{width:58px;height:58px;border-radius:20px;background:var(--grad);color:#05101f;margin-top:-30px;box-shadow:0 0 0 6px var(--bg),0 0 30px rgba(34,228,255,.6);justify-content:center;padding:0}
+.nav .fab svg{width:28px;height:28px}
+
+/* sheet */
+.overlay{position:fixed;inset:0;background:rgba(2,4,12,.65);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:.25s;z-index:40}
+.overlay.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:94vh;overflow-y:auto;z-index:50;background:linear-gradient(180deg,#111a36,#0a1024);border-top:1px solid var(--line);
+  border-radius:28px 28px 0 0;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.3,1);padding:10px 18px calc(24px + var(--safe-b))}
+.sheet.show{transform:none}
+.sheet-in{max-width:640px;margin:0 auto}
+.grab{width:44px;height:5px;border-radius:5px;background:rgba(255,255,255,.2);margin:4px auto 14px}
+.sheet h3{font-size:18px;letter-spacing:.06em;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.sheet h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;font-weight:600}
+.inp{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:13px 14px;outline:0;transition:.2s}
+.inp:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,228,255,.15)}
+.inp[readonly]{color:var(--cyan);font-weight:700}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) hue-rotate(160deg);opacity:.8}
+.seg{display:grid;gap:8px}
+.seg.c3{grid-template-columns:repeat(3,1fr)}
+.seg.c2{grid-template-columns:repeat(2,1fr)}
+.opt{border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:14px;padding:12px 8px;cursor:pointer;text-align:center;transition:.2s;font-weight:600;font-size:14px}
+.opt small{display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:2px}
+.opt.on{border-color:var(--cyan);background:linear-gradient(135deg,rgba(34,228,255,.18),rgba(139,92,255,.18));box-shadow:0 0 0 1px var(--cyan) inset,0 0 18px rgba(34,228,255,.25)}
+.opt.on small{color:var(--cyan)}
+.opt.dis{opacity:.35}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.calc{border-radius:20px;padding:16px;margin:6px 0 16px;border:1px solid rgba(34,228,255,.35);background:linear-gradient(135deg,rgba(34,228,255,.08),rgba(139,92,255,.1));position:relative;overflow:hidden}
+.calc::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.06) 50%,transparent 60%);animation:scan 3.5s linear infinite}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.calc-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.calc-g small{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.calc-g b{font-size:20px;font-variant-numeric:tabular-nums}
+.calc-g .end b{color:var(--cyan)}
+.calc-g .left b{color:var(--green)}
+.calc .note{font-size:12px;color:var(--muted);margin-top:12px;text-align:center}
+.calc.bad{border-color:rgba(255,84,112,.6)}
+.calc.bad .left b{color:var(--red)}
+.calc.bad .note{color:var(--red)}
+
+.btn{width:100%;border:0;border-radius:16px;padding:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;background:var(--grad);color:#05101f;box-shadow:0 8px 30px rgba(34,228,255,.3)}
+.btn:disabled{opacity:.4;box-shadow:none}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.danger{background:rgba(255,84,112,.12);color:var(--red);border:1px solid rgba(255,84,112,.4);box-shadow:none}
+.btns{display:grid;gap:10px;margin-top:6px}
+
+/* settings */
+.set-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.set-card h4{font-size:15px;margin-bottom:4px}
+.set-card p{font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.5}
+
+/* detail */
+.dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:14px;margin-bottom:16px}
+.dl dt{color:var(--muted)} .dl dd{text-align:right;font-weight:600}
+
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translate(-50%,-150%);background:rgba(14,20,42,.95);border:1px solid var(--cyan);color:var(--text);
+  padding:12px 18px;border-radius:14px;z-index:99;transition:.3s;font-size:14px;box-shadow:0 0 24px rgba(34,228,255,.35);max-width:90%}
+.toast.show{transform:translate(-50%,0)}
+.hidden{display:none!important}
+
+/* over quota */
+.b-over{color:var(--red);background:rgba(255,84,112,.1)}
+.rec.over{border-color:rgba(255,84,112,.45);box-shadow:0 0 0 1px rgba(255,84,112,.15) inset}
+.sisa.neg b{color:var(--red)}
+.warn-line{margin-top:10px;font-size:12px;color:var(--red);background:rgba(255,84,112,.1);border:1px solid rgba(255,84,112,.35);border-radius:10px;padding:7px 10px}
+.btn.over{background:linear-gradient(135deg,#ff5470,#ff8a4d);box-shadow:0 8px 30px rgba(255,84,112,.35)}
+.dl dd.red{color:var(--red)}
+.info-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;color:var(--cyan);flex:none}
+.info-btn svg{width:18px;height:18px}
+.next-line{font-size:12px;margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;color:var(--muted)}
+.next-line b{color:var(--text)}
+.next-line b{font-weight:700}
+
+/* pengingat cuti */
+.rem{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:9px 11px;margin-top:8px;font-size:12.5px;line-height:1.45;border:1px solid var(--rc);background:var(--rb)}
+.rem .ri{font-size:16px;line-height:1.15;flex:none}
+.rem b{display:block;font-size:14px;margin-bottom:1px}
+.rem span{color:var(--rc);font-weight:700}
+.rem small{display:block;color:var(--muted);margin-top:2px}
+.r-booked{--rc:var(--amber);--rb:rgba(255,201,77,.08)}
+.r-onleave{--rc:var(--green);--rb:rgba(43,255,168,.07)}
+.r-eligible{--rc:var(--pink);--rb:rgba(255,79,216,.08)}
+.r-wait{--rc:#5fb0ff;--rb:rgba(61,155,255,.08)}
+.rem-panel{margin-top:16px}
+.rem-panel .rem[data-n]{cursor:pointer}
+.rem-panel .rem[data-n]:active{transform:scale(.98)}
+
+/* crew profile (Data Crew) */
+.pick{margin:0 0 14px;appearance:none;cursor:pointer;font-weight:600;background:rgba(0,0,0,.28) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322e4ff' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/18px}
+.pick option{background:#0d1530;color:#e8eeff}
+.cp-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cp-h .avatar{width:54px;height:54px;border-radius:16px;font-size:19px}
+.cp-h .who{flex:1;min-width:0}.cp-h .who b{display:block;font-size:18px}.cp-h .who small{color:var(--muted);font-size:13px}
+.cp-s{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+@media(min-width:520px){.cp-s{grid-template-columns:repeat(4,1fr)}}
+.cp-s div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.cp-s b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.cp-s small{font-size:10.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.cp-t{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin:18px 0 8px;font-weight:700}
+.cp-n{font-size:12px;color:var(--muted);margin:-4px 0 8px}
+.tbl td.red{color:var(--red);font-weight:700}
+.hist{display:grid;gap:8px;margin-bottom:16px}
+.hi{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--tc,var(--cyan));border-radius:14px;padding:10px 12px;cursor:pointer;transition:.2s}
+.hi:active{transform:scale(.98)}
+.hi .no{font-weight:800;color:var(--muted);font-size:12px;text-align:center}
+.hi .dt b{font-size:14.5px;font-variant-numeric:tabular-nums}
+.hi .dt small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.hi.over{border-color:rgba(255,84,112,.5)}
+.hi.over .dt small.w{color:var(--red)}
+
+/* dashboard */
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;backdrop-filter:blur(14px)}
+.dcard h4{font-size:14px;letter-spacing:.06em;margin-bottom:2px}
+.dcard .sub{font-size:12px;color:var(--muted);margin-bottom:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hrow{display:grid;grid-template-columns:minmax(80px,32%) 1fr 54px;align-items:center;gap:10px;padding:5px 0;cursor:default}
+.hrow .lb{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .val{font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text)}
+.htrack{position:relative;height:16px}
+.htrack .q{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.5px dashed rgba(232,238,255,.45)}
+.hseg{position:absolute;top:2px;height:12px;border-radius:0 4px 4px 0}
+.hseg.a{background:#3d9bff;left:0}
+.hseg.b{background:#ff5470;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 2px,transparent 2px 6px)}
+.hrow:hover .hseg,.vcol:hover .vbar{filter:brightness(1.2)}
+.qlbl{font-size:10.5px;color:var(--muted);text-align:right;margin:-4px 64px 6px 0}
+.vchart{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:18px;border-bottom:1px solid rgba(232,238,255,.15);position:relative}
+.vgrid{position:absolute;left:0;right:0;border-top:1px dashed rgba(232,238,255,.08);font-size:10px;color:var(--muted)}
+.vgrid span{position:absolute;right:0;top:-14px}
+.vcol{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;cursor:default}
+.vbar{width:100%;max-width:26px;background:#3d9bff;border-radius:4px 4px 0 0;min-height:0;transition:height .5s}
+.vcol .vv{font-size:10.5px;color:var(--text);margin-bottom:3px;font-variant-numeric:tabular-nums}
+.vlabels{display:flex;gap:6px;margin-top:6px}
+.vlabels span{flex:1;text-align:center;font-size:10.5px;color:var(--muted)}
+.vlabels span.cur{color:var(--cyan);font-weight:700}
+.nl{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.nl:first-of-type{border-top:0}
+.nl .who{flex:1;min-width:0}
+.nl .who b{display:block;font-size:14.5px}
+.nl .who small{font-size:12px;color:var(--muted)}
+.nl .when{text-align:right;font-size:12px;color:var(--muted)}
+.nl .when{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.nl .when b{display:block;font-size:13.5px;color:var(--text);line-height:1.2}
+.b-due{color:var(--pink);background:rgba(255,79,216,.1)}
+.tip{position:fixed;z-index:98;pointer-events:none;background:rgba(10,16,36,.96);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;opacity:0;transition:opacity .12s;max-width:220px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.tip.show{opacity:1}
+.tip b{display:block;margin-bottom:2px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:12px}
+.tbl th,.tbl td{padding:7px 6px;border-top:1px solid var(--line);text-align:left}
+.tbl th{color:var(--muted);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
+
+/* language + header fit */
+.lang-btn{font-weight:800;font-size:13px;letter-spacing:.04em}
+.brand{min-width:0}
+.brand h1{white-space:nowrap}
+@media(max-width:430px){.top{gap:8px}.brand h1{font-size:15px;letter-spacing:.08em}.brand p{font-size:9.5px;letter-spacing:.04em}
+  .logo{width:40px;height:40px}.yearsel button{width:24px}.yearsel span{min-width:40px}.info-btn{width:34px;height:34px}}
+
+/* ---- form v4: groups, icon buttons, quick picks ---- */
+.f-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.f-head h3{margin-bottom:0}
+.x-btn{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:15px;cursor:pointer}
+.group{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:22px;padding:14px;margin:12px 0}
+.g-title{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+.step{width:26px;height:26px;border-radius:9px;background:var(--grad);color:#05101f;display:grid;place-items:center;font-size:13px;box-shadow:0 0 14px rgba(34,228,255,.4)}
+.seg.c4{grid-template-columns:repeat(4,1fr)}
+.icon-seg .opt{padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;position:relative}
+.icon-seg .opt svg{width:26px;height:26px;color:var(--muted);transition:.2s}
+.icon-seg .opt.on svg{color:var(--cyan);filter:drop-shadow(0 0 6px var(--cyan))}
+.opt.on::after{content:"✓";position:absolute;top:5px;right:7px;font-size:10px;font-weight:900;color:#05101f;background:var(--cyan);width:15px;height:15px;border-radius:50%;display:grid;place-items:center;line-height:1}
+.opt:active{transform:scale(.96)}
+.type-seg .opt{padding:12px 4px;position:relative;--tc:var(--cyan)}
+.type-seg .opt .num{display:block;font-size:24px;font-weight:900;line-height:1;color:var(--tc);text-shadow:0 0 14px var(--tc);margin-bottom:2px}
+.type-seg .opt .unit{display:block;font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.type-seg .opt .tn{display:block;font-size:11.5px;font-weight:700}
+.type-seg .opt.on{border-color:var(--tc);background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 22%,transparent),rgba(0,0,0,.2));box-shadow:0 0 0 1px var(--tc) inset,0 0 18px color-mix(in srgb,var(--tc) 35%,transparent)}
+.type-seg .opt.on::after{background:var(--tc)}
+.inp-ic{position:relative}
+.inp-ic svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);pointer-events:none}
+.inp-ic .inp{padding-left:40px}
+.quick{margin-bottom:12px}
+.quick small{display:block;font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}
+.qc-row,.qd-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.qc-row::-webkit-scrollbar,.qd-row::-webkit-scrollbar{display:none}
+.qc{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:999px;padding:5px 12px 5px 5px;cursor:pointer;font-size:13px;color:var(--text)}
+.qc .av{width:26px;height:26px;border-radius:50%;background:var(--grad);color:#05101f;font-weight:800;font-size:11px;display:grid;place-items:center}
+.qc.on{border-color:var(--cyan);box-shadow:0 0 12px rgba(34,228,255,.3)}
+.qd-row{margin-top:8px}
+.qd{flex:none;border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:999px;padding:7px 13px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.qd.on{color:#05101f;background:var(--cyan);border-color:var(--cyan);font-weight:700}
+.qbar{display:flex;height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:14px;gap:2px}
+.qbar i{display:block;height:100%;transition:width .4s}
+.qbar .u{background:#3d9bff}.qbar .t{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.qbar .o{background:#ff5470;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 2px,transparent 2px 6px)}
+.qlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);margin-top:7px;justify-content:center}
+.qlegend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.sticky-btns{position:sticky;bottom:calc(-24px - var(--safe-b));background:linear-gradient(180deg,transparent,#0a1024 30%);padding:16px 0 calc(8px + var(--safe-b));margin-top:4px;grid-template-columns:1fr 1fr}
+.sticky-btns .btn{padding:14px 8px}
+.sticky-btns #bSave{order:2}
+.avatar{position:relative}
+.pbadge{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:7px;background:var(--bg2);border:1px solid var(--line);display:grid;place-items:center;color:var(--cyan)}
+.pbadge svg{width:12px;height:12px}
+@media(max-width:380px){.icon-seg .opt{font-size:11px}.type-seg .opt .num{font-size:20px}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Crew Leave">
+</head>
+
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#05101f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M4 16l2-6h12l2 6"/><path d="M12 10V3l5 4"/></svg></div>
+    <div class="brand"><h1>Crew Leave</h1><p>RECORD · OFFLINE</p></div>
+    <div class="yearsel"><button id="yPrev" data-i18n-aria="prevYear">‹</button><span id="yLbl"></span><button id="yNext" data-i18n-aria="nextYear">›</button></div>
+    <button class="info-btn lang-btn" id="bLang" data-i18n-aria="langTitle"><span id="langLbl">EN</span></button>
+    <button class="info-btn" id="bInfo" data-i18n-aria="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
+  </header>
+
+  <section class="stats">
+    <div class="stat" style="--c:var(--cyan)"><b id="sCrew">0</b><small data-i18n="stCrew"></small></div>
+    <div class="stat" style="--c:var(--green)"><b id="sNow">0</b><small data-i18n="stNow"></small></div>
+    <div class="stat" style="--c:var(--violet)"><b id="sRec">0</b><small data-i18n="stRec"></small></div>
+    <div class="stat" style="--c:var(--pink)"><b id="sDays">0</b><small data-i18n="stDays"></small></div>
+  </section>
+
+  <!-- VIEW: records -->
+  <main id="vRecords">
+    <div class="dcard rem-panel hidden" id="remPanel"></div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" data-i18n-ph="qPh" autocomplete="off"></div>
+    <div class="chips" id="fDept"></div>
+    <div class="sec-title"><h2 data-i18n="history"></h2><span id="cnt"></span></div>
+    <div class="list" id="list"></div>
+  </main>
+
+  <!-- VIEW: crew -->
+  <main id="vCrew" class="hidden">
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q2" data-i18n-ph="q2Ph" autocomplete="off"></div>
+    <select class="inp pick" id="crewPick"></select>
+    <div class="sec-title"><h2 data-i18n="crewTitle"></h2><span id="resetNote"></span></div>
+    <div class="list" id="crewList"></div>
+  </main>
+
+  <!-- VIEW: dashboard -->
+  <main id="vDash" class="hidden">
+    <div class="sec-title"><h2 data-i18n="dashTitle"></h2><span id="dashYear"></span></div>
+    <div class="dcard">
+      <h4 data-i18n="nextTitle"></h4>
+      <div class="sub" data-i18n="nextSub"></div>
+      <div id="nextList"></div>
+    </div>
+    <div class="dcard">
+      <h4 data-i18n="usedTitle"></h4>
+      <div class="sub" data-i18n="usedSub"></div>
+      <div class="legend"><span><i style="background:#3d9bff"></i><span data-i18n="lgUsed"></span></span><span><i style="background:#ff5470"></i><span data-i18n="lgOver"></span></span><span><i style="border:1.5px dashed rgba(232,238,255,.6);background:none"></i><span data-i18n="lgLimit"></span></span></div>
+      <div id="chCrew"></div>
+      <details><summary data-i18n="showTable"></summary><table class="tbl" id="tbCrew"></table></details>
+    </div>
+    <div class="dcard">
+      <h4 data-i18n="monthTitle"></h4>
+      <div class="sub" data-i18n="monthSub"></div>
+      <div id="chMonth"></div>
+    </div>
+    <div class="dcard">
+      <h4 data-i18n="deptTitle"></h4>
+      <div class="sub" data-i18n="deptSub"></div>
+      <div id="chDept"></div>
+    </div>
+  </main>
+
+  <!-- VIEW: settings -->
+  <main id="vSet" class="hidden">
+    <div class="sec-title"><h2 data-i18n="dataBackup"></h2></div>
+    <div class="set-card"><h4 data-i18n="langTitle"></h4><p data-i18n="langSub"></p>
+      <div class="seg c2" id="segLang"><div class="opt" data-v="id">Bahasa Indonesia<small>ID</small></div><div class="opt" data-v="en">English<small>EN</small></div></div></div>
+    <div class="set-card"><h4 data-i18n="storeT"></h4><p data-i18n="storeP"></p><p id="storeInfo" style="color:var(--cyan);margin:0"></p></div>
+    <div class="set-card"><h4 data-i18n="bkT"></h4><p data-i18n="bkP"></p><button class="btn" id="bExport" data-i18n="bkBtn"></button></div>
+    <div class="set-card"><h4 data-i18n="rsT"></h4><p data-i18n="rsP"></p><button class="btn ghost" id="bImport" data-i18n="rsBtn"></button><input type="file" id="fileIn" accept=".json,application/json" class="hidden"></div>
+    <div class="set-card"><h4 data-i18n="csvT"></h4><p data-i18n="csvP"></p><button class="btn ghost" id="bCsv" data-i18n="csvBtn"></button></div>
+    <div class="set-card"><h4 data-i18n="wipeT"></h4><p data-i18n="wipeP"></p><button class="btn danger" id="bWipe" data-i18n="wipeBtn"></button></div>
+  </main>
+</div>
+
+<nav class="nav">
+  <button data-v="vRecords" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span data-i18n="navLeave"></span></button>
+  <button data-v="vCrew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 010 8M22 21c0-3-2-5-4-5.5"/></svg><span data-i18n="navCrew"></span></button>
+  <button class="fab" id="bAdd" data-i18n-aria="addAria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-v="vDash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i18n="navDash"></span></button>
+  <button data-v="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span data-i18n="navBackup"></span></button>
+</nav>
+
+<div class="overlay" id="ov"></div>
+
+<!-- FORM SHEET -->
+<section class="sheet" id="shForm">
+ <div class="sheet-in">
+  <div class="grab"></div>
+  <div class="f-head"><h3 id="fTitle"></h3><button class="x-btn" id="bX" aria-label="close">✕</button></div>
+
+  <!-- STEP 1: crew -->
+  <div class="group">
+    <div class="g-title"><span class="step">1</span><span data-i18n="gCrew"></span></div>
+    <div id="quickCrew" class="quick hidden"><small data-i18n="recentCrew"></small><div class="qc-row" id="qcRow"></div></div>
+    <div class="field"><label data-i18n="lName"></label>
+      <div class="inp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      <input class="inp" id="iNama" list="dlNama" data-i18n-ph="phName" autocomplete="off"></div><datalist id="dlNama"></datalist></div>
+    <div class="field"><label data-i18n="lPos"></label>
+      <div class="seg c4 icon-seg" id="segPos"></div>
+      <input class="inp hidden" id="iPosOther" data-i18n-ph="phPosOther" style="margin-top:8px" autocomplete="off">
+    </div>
+    <div class="field" style="margin-bottom:0"><label data-i18n="lDept"></label>
+      <div class="seg c3 icon-seg" id="segDept"></div>
+      <input class="inp hidden" id="iDeptOther" data-i18n-ph="phDeptOther" style="margin-top:8px">
+    </div>
+  </div>
+
+  <!-- STEP 2: leave -->
+  <div class="group">
+    <div class="g-title"><span class="step">2</span><span data-i18n="gLeave"></span></div>
+    <div class="field"><label data-i18n="lType"></label>
+      <div class="seg c4 type-seg" id="segJenis"></div>
+    </div>
+    <div class="field"><label data-i18n="lStart"></label>
+      <input class="inp" type="date" id="iMulai">
+      <div class="qd-row" id="qdRow"></div>
+    </div>
+    <div class="calc" id="calc">
+      <div class="calc-g">
+        <div><small data-i18n="cDur"></small><b id="cHari">–</b></div>
+        <div class="end"><small data-i18n="cEnd"></small><b id="cAkhir">–</b></div>
+        <div class="left"><small data-i18n="cLeft"></small><b id="cSisa">–</b></div>
+      </div>
+      <div class="qbar" id="qbar"><i class="u"></i><i class="t"></i><i class="o"></i></div>
+      <div class="qlegend" id="qlegend"></div>
+      <div class="note" id="cNote"></div>
+    </div>
+    <div class="field" style="margin-bottom:0"><label data-i18n="lNote"></label><input class="inp" id="iKet" data-i18n-ph="phNote"></div>
+  </div>
+
+  <div class="btns sticky-btns">
+    <button class="btn" id="bSave"></button>
+    <button class="btn ghost" id="bCancel" data-i18n="cancel"></button>
+  </div>
+ </div>
+</section>
+
+<!-- DETAIL SHEET -->
+<section class="sheet" id="shDet">
+ <div class="sheet-in">
+  <div class="grab"></div>
+  <h3 id="dTitle"></h3>
+  <dl class="dl" id="dBody"></dl>
+  <div class="btns">
+    <button class="btn" id="dEdit" data-i18n="edit"></button>
+    <button class="btn danger" id="dDel" data-i18n="del"></button>
+    <button class="btn ghost" id="dClose" data-i18n="close"></button>
+  </div>
+ </div>
+</section>
+
+<!-- CREW PROFILE SHEET -->
+<section class="sheet" id="shCrew">
+ <div class="sheet-in">
+  <div class="grab"></div>
+  <h3 data-i18n="cpTitle"></h3>
+  <div id="cpBody"></div>
+  <div class="btns">
+    <button class="btn" id="cpAdd" data-i18n="cpAdd"></button>
+    <button class="btn ghost" id="cpRec" data-i18n="cpRec"></button>
+    <button class="btn ghost" id="cpClose" data-i18n="close"></button>
+  </div>
+ </div>
+</section>
+
+<!-- INFO SHEET -->
+<section class="sheet" id="shInfo">
+ <div class="sheet-in">
+  <div class="grab"></div>
+  <h3 data-i18n="rules"></h3>
+  <dl class="dl" id="rulesDl"></dl>
+  <p style="color:var(--muted);font-size:13px;line-height:1.6;margin-bottom:16px" data-i18n-html="rulesHtml"></p>
+  <button class="btn ghost" id="iClose" data-i18n="close"></button>
+ </div>
+</section>
+
+<div class="toast" id="toast"></div>
+<div class="tip" id="tip"></div>
+
+<script>
+(function(){
+'use strict';
+const KEY='crewLeave.records.v1', LANG_KEY='crewLeave.lang', QUOTA=30;
+const TYPES=[
+  {k:'bulanan', d:6,  m:1},
+  {k:'4bulan',  d:10, m:4},
+  {k:'6bulan',  d:15, m:6},
+  {k:'tahunan', d:30, m:12}
+];
+const SOON_DAYS=14;
+const IC={
+  Captain:'<circle cx="12" cy="12" r="6.8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8V1.6M12 14.2v8.2M9.8 12H1.6M14.2 12h8.2M13.6 10.4l5.8-5.8M10.4 13.6l-5.8 5.8M10.4 10.4L4.6 4.6M13.6 13.6l5.8 5.8"/><path stroke-width="3.2" d="M12 1.6v1.4M12 21v1.4M1.6 12h1.4M21 12h1.4M19.4 4.6l-1 1M4.6 19.4l1-1M4.6 4.6l1 1M19.4 19.4l-1-1"/>',
+  Engineer:'<path d="M3 10v6M12 5v3M10 5h4M5 13H3M6 10h2l2-2h3.4a1 1 0 0 1 .9.55l1.45 2.9a1 1 0 0 0 .9.55H18V10h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2v-2h-3v2a1 1 0 0 1-1 1h-3.5a1 1 0 0 1-.83-.45L8 16H6z"/>',
+  AB:'<circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 11h8M5 14a7 7 0 0 0 14 0"/>',
+  Others:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  Westcoast:'<path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+  Penjuru:'<path d="M3 21h9M6 21V6M9 21V6M6 17l3-3M9 11L6 8M2 6h20M7.5 2L2 6M7.5 2L22 6M7.5 2v4M18 6v7M18 13v1.5a1.5 1.5 0 1 1-1.5 1.5"/>',
+  Other:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]||IC.Others}</svg>`;
+const POS=['Captain','Engineer','AB','Others'];
+const DEPTS=['Westcoast','Penjuru','Other'];
+const TYPE_COLOR={bulanan:'#22e4ff','4bulan':'#2bffa8','6bulan':'#ffc94d',tahunan:'#ff4fd8'};
+const posKey=j=>POS.find(p=>p!=='Others'&&norm(p)===norm(j))||'Others';
+const DEPT_COLOR={Westcoast:'var(--cyan)',Penjuru:'var(--violet)',Other:'var(--pink)'};
+const $=id=>document.getElementById(id);
+
+/* ---------- bahasa / language ---------- */
+const RED='<b style="color:var(--red)">';
+const L={
+ id:{
+  mon:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],
+  types:{bulanan:'Bulanan','4bulan':'4 Bulan','6bulan':'6 Bulan',tahunan:'Tahunan'},
+  D:n=>n+' hari', hr:'hr',
+  prevYear:'Tahun sebelumnya',nextYear:'Tahun berikutnya',addAria:'Tambah cuti',
+  stCrew:'Total Crew',stNow:'Sedang Cuti',stRec:'Data Cuti',stDays:'Hari Terpakai',
+  qPh:'Cari nama / jabatan...',history:'Riwayat Cuti',q2Ph:'Cari crew...',
+  crewTitle:'Sisa Cuti per Crew',quotaNote:'Jatah 30 hari / tahun',resetIn:(y,n)=>`reset 1 Jan ${y} (${n} hari lagi)`,dSplit:'Pembagian per Tahun',
+  noteSplit:(y,d,a)=>`Cuti melewati tahun baru: ${d} hari dihitung ke ${y}, `+a.map(x=>`${x.d} hari ke ${x.y} (jatah baru, sisa ${x.l})`).join(', ')+'.',
+  dashTitle:'Dashboard Cuti',nextTitle:'Crew yang Masuk Masa Cuti',nextSub:'Otomatis dari tanggal terakhir cuti + siklus jenis cuti terakhirnya',
+  usedTitle:'Cuti Terpakai per Crew',usedSub:'Hari cuti terpakai dibanding jatah 30 hari',
+  lgUsed:'Terpakai (dalam jatah)',lgOver:'Melebihi jatah',lgLimit:'Batas 30 hari',showTable:'Lihat tabel',
+  monthTitle:'Hari Cuti per Bulan',monthSub:'Total hari cuti seluruh crew menurut bulan mulai cuti',
+  deptTitle:'Hari Cuti per Departemen',deptSub:'Total hari cuti terpakai per departemen',
+  dataBackup:'Data & Pengaturan',langTitle:'Bahasa',langSub:'Pilih bahasa aplikasi.',
+  storeT:'Penyimpanan',storeP:'Semua data tersimpan di HP ini saja (penyimpanan browser/aplikasi). Tidak ada internet atau cloud. Buat backup secara berkala agar data aman.',
+  bkT:'Backup Data',bkP:'Simpan semua data ke file .json di HP.',bkBtn:'Backup (.json)',
+  rsT:'Pulihkan Data',rsP:'Ambil data dari file backup .json. Data yang sama tidak akan dobel.',rsBtn:'Pilih File Backup',
+  csvT:'Export Excel (CSV)',csvP:'Export data tahun terpilih ke file .csv untuk dibuka di Excel.',csvBtn:'Export CSV',
+  wipeT:'Hapus Semua Data',wipeP:'Menghapus seluruh data cuti dari HP ini. Tidak bisa dibatalkan.',wipeBtn:'Hapus Semua',
+  navLeave:'Cuti',navCrew:'Crew',navDash:'Dashboard',navBackup:'Backup',
+  fNew:'Input Cuti Baru',fEdit:'Edit Data Cuti',lName:'Nama',phName:'Ketik nama crew',lPos:'Jabatan',phPosOther:'Tulis jabatan lain',posOthers:'Others',
+  gCrew:'Data Crew',gLeave:'Detail Cuti',recentCrew:'Pilih cepat crew',qToday:'Hari ini',qTomorrow:'Besok',qNextMon:'Senin depan',
+  qUsed:'Terpakai',qThis:'Cuti ini',qLeft:'Sisa',qOver:'Lebih',errPosOther:'Tulis jabatan lain',
+  lDept:'Departemen',phDeptOther:'Tulis nama departemen lain',lType:'Jenis Cuti',lStart:'Mulai Cuti',
+  cDur:'Lama',cEnd:'Berakhir Cuti',cLeft:'Sisa Cuti',cHint:'Pilih jenis cuti & tanggal mulai — berakhir dan sisa cuti terisi otomatis.',
+  lNote:'Keterangan (opsional)',phNote:'Catatan tambahan',save:'Simpan',saveOver:'Simpan (Melebihi Jatah)',cancel:'Batal',
+  edit:'Edit',del:'Hapus',close:'Tutup',rules:'Aturan Cuti',rQuota:'Jatah cuti per tahun',
+  rulesHtml:`Tanggal berakhir = tanggal mulai + lama cuti − 1 (hari kalender). Jatah 30 hari di-reset setiap 1 Januari: sisa cuti tahun lalu tidak dibawa ke tahun baru. Sisa cuti = 30 − total hari cuti crew itu yang jatuh di tahun tersebut; cuti yang melewati tahun baru dibagi ke dua tahun. Crew dikenali dari namanya.<br><br>Cuti yang melebihi jatah tetap tersimpan, tetapi ditandai merah ${RED}MELEBIHI</b>.<br><br>Masa cuti berikutnya = 1 hari setelah tanggal berakhir cuti terakhir + siklus jenis cuti terakhir (Bulanan 1 bulan, 4 Bulan 4 bulan, 6 Bulan 6 bulan, Tahunan 12 bulan).`,
+  bNow:'● SEDANG CUTI',bSoon:'AKAN DATANG',bDone:'SELESAI',bOnleave:'SEDANG CUTI',bBooked:'SUDAH TERJADWAL',bDue:'● MASUK MASA CUTI',bIn:n=>n+' HARI LAGI',
+  all:'Semua',nData:n=>n+' data',start:'Mulai',end:'Berakhir',left:'Sisa',
+  overLine:o=>`⚠ MELEBIHI jatah cuti ${o} hari (jatah 30 hari/tahun)`,
+  emptyRec:y=>`Belum ada data cuti di ${y}.<br>Tekan tombol <b style="color:var(--cyan)">+</b> untuk menambah.`,
+  emptyCrew:'Belum ada crew.',ringLeft:'SISA',
+  usedOf:(u,y)=>`Terpakai ${u} / 30 hari (${y})`,overShort:o=>` · ⚠ MELEBIHI ${o} hari`,nextDue:'Masa cuti berikutnya:',
+  noteStart:'Masukkan tanggal mulai cuti.',
+  noteOver:(o,u,y,r)=>`⚠ MELEBIHI jatah cuti ${o} hari! Terpakai ${u} hari di ${y}, tersisa ${r} hari. Data tetap bisa disimpan.`,
+  noteUsed:(u,y)=>`Terpakai sebelumnya ${u} hari di ${y} · jatah 30 hari/tahun`,noteName:'Isi nama untuk menghitung sisa cuti crew tersebut.',
+  errName:'Nama wajib diisi',errPos:'Pilih jabatan',errDept:'Pilih departemen',errDeptOther:'Tulis nama departemen lain',
+  errType:'Pilih jenis cuti',errStart:'Isi tanggal mulai cuti',errIncomplete:'Lengkapi jenis cuti dan tanggal mulai',
+  tSavedOver:o=>'⚠ Tersimpan, tapi MELEBIHI jatah cuti '+o+' hari',tUpdated:'Data diperbarui ✓',tSaved:s=>'Cuti tersimpan ✓ · sisa '+s+' hari',
+  dTotal:y=>'Total Terpakai '+y,dStatus:'Status',dOver:o=>'⚠ MELEBIHI jatah '+o+' hari',dNext:'Masa Cuti Berikutnya',dNote:'Keterangan',
+  cfDel:(n,d)=>'Hapus data cuti '+n+' ('+d+')?',tDeleted:'Data dihapus',
+  fileSaved:n=>'File tersimpan di:\nDocuments/CrewLeaveRecord/'+n+'\n\nBagikan / kirim file ini sekarang?',saveTo:'Simpan file ke...',
+  tBackup:'Backup dibuat ✓',tRestored:n=>n+' data dipulihkan ✓',tBadFile:'File backup tidak valid',tNoData:y=>'Tidak ada data di '+y,
+  csvHead:['Nama','Jabatan','Departemen','Jenis Cuti','Lama (hari)','Hari di Tahun Ini','Mulai Cuti','Berakhir Cuti','Sisa Cuti','Status','Keterangan'],
+  csvOver:'MELEBIHI JATAH',tCsv:'CSV dibuat ✓',tEmpty:'Data sudah kosong',cfWipe:'Hapus SEMUA data cuti? Sebaiknya backup dulu.',
+  wipeWord:'HAPUS',pWipe:w=>'Ketik '+w+' untuk konfirmasi',tWiped:'Semua data dihapus',storeLine:(n,kb)=>n+' data cuti · '+kb+' KB',
+  yearLbl:y=>'Tahun '+y,lastLine:(t,d)=>`Terakhir: ${t} · selesai ${d}`,noData:'Belum ada data.',noDataYear:y=>`Belum ada data cuti di ${y}.`,
+  tipUsed:(d,ov,l)=>'Terpakai '+d+' hari'+(ov?' · melebihi '+ov+' hari':' · sisa '+l+' hari'),thCrew:'Crew',thUsed:'Terpakai',thLeft:'Sisa',
+  tipDays:v=>v+' hari cuti',langChanged:'Bahasa: Indonesia',
+  cpTitle:'Data Crew',cpPick:'— Pilih nama crew untuk lihat riwayat cuti —',cpAdd:'Tambah Cuti untuk Crew Ini',cpRec:'Lihat di Daftar Cuti',
+  cpTimes:'Kali Cuti',cpDays:'Total Hari',cpUsed:y=>'Terpakai '+y,cpLeft:y=>'Sisa '+y,cpFirst:'Cuti Pertama',cpLast:'Cuti Terakhir',
+  cpYears:'Rekap per Tahun',cpHist:'Riwayat Tanggal Cuti',cpTap:'Ketuk salah satu riwayat untuk detail, edit atau hapus.',
+  remTitle:'🔔 Pengingat Cuti',remSub:'Ketuk nama untuk melihat Data Crew',remEmpty:'Tidak ada pengingat saat ini.',
+  rBooked:(a,b,n)=>`Akan cuti ${a} – ${b} · `+(n===1?'besok':n+' hari lagi'),rOnleave:(b,c)=>`Sedang cuti s/d ${b} · masuk kerja ${c}`,
+  rEligible:d=>`Sudah bisa ambil cuti lagi sejak ${d}`,rWait:(d,n)=>`Paling cepat bisa cuti lagi: ${d} · `+(n===1?'besok':n+' hari lagi'),
+  rAfter:d=>`Setelah cuti ini, paling cepat cuti lagi: ${d}`,
+  thYear:'Tahun',thTimes:'Cuti',thDays:'Hari',cpOver:o=>'⚠ melebihi jatah '+o+' hari'
+ },
+ en:{
+  mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  types:{bulanan:'Monthly','4bulan':'4-Month','6bulan':'6-Month',tahunan:'Annual'},
+  D:n=>n+(Math.abs(n)===1?' day':' days'), hr:'d',
+  prevYear:'Previous year',nextYear:'Next year',addAria:'Add leave',
+  stCrew:'Total Crew',stNow:'On Leave',stRec:'Leave Records',stDays:'Days Used',
+  qPh:'Search name / position...',history:'Leave History',q2Ph:'Search crew...',
+  crewTitle:'Remaining Leave per Crew',quotaNote:'30 days / year allowance',resetIn:(y,n)=>`resets 1 Jan ${y} (in ${n} ${n===1?'day':'days'})`,dSplit:'Split by Year',
+  noteSplit:(y,d,a)=>`Leave crosses the new year: ${d} days count toward ${y}, `+a.map(x=>`${x.d} days toward ${x.y} (new allowance, ${x.l} left)`).join(', ')+'.',
+  dashTitle:'Leave Dashboard',nextTitle:'Crew Due for Leave',nextSub:'Automatic: last leave end date + cycle of the last leave type',
+  usedTitle:'Leave Used per Crew',usedSub:'Leave days used vs the 30-day allowance',
+  lgUsed:'Used (within allowance)',lgOver:'Over allowance',lgLimit:'30-day limit',showTable:'Show table',
+  monthTitle:'Leave Days per Month',monthSub:'Total leave days of all crew by start month',
+  deptTitle:'Leave Days per Department',deptSub:'Total leave days used per department',
+  dataBackup:'Data & Settings',langTitle:'Language',langSub:'Choose the app language.',
+  storeT:'Storage',storeP:'All data is stored on this phone only (browser/app storage). No internet or cloud. Make regular backups to keep your data safe.',
+  bkT:'Backup Data',bkP:'Save all data to a .json file on the phone.',bkBtn:'Backup (.json)',
+  rsT:'Restore Data',rsP:'Load data from a .json backup file. Duplicate records are skipped.',rsBtn:'Choose Backup File',
+  csvT:'Export Excel (CSV)',csvP:'Export the selected year to a .csv file to open in Excel.',csvBtn:'Export CSV',
+  wipeT:'Delete All Data',wipeP:'Deletes all leave data from this phone. This cannot be undone.',wipeBtn:'Delete All',
+  navLeave:'Leave',navCrew:'Crew',navDash:'Dashboard',navBackup:'Backup',
+  fNew:'New Leave Entry',fEdit:'Edit Leave Entry',lName:'Name',phName:'Type crew name',lPos:'Position',phPosOther:'Type the other position',posOthers:'Others',
+  gCrew:'Crew Details',gLeave:'Leave Details',recentCrew:'Quick pick crew',qToday:'Today',qTomorrow:'Tomorrow',qNextMon:'Next Monday',
+  qUsed:'Used',qThis:'This leave',qLeft:'Left',qOver:'Over',errPosOther:'Type the other position',
+  lDept:'Department',phDeptOther:'Type the other department name',lType:'Leave Type',lStart:'Leave Start',
+  cDur:'Duration',cEnd:'Leave End',cLeft:'Remaining',cHint:'Choose a leave type & start date — the end date and remaining leave fill in automatically.',
+  lNote:'Remarks (optional)',phNote:'Additional notes',save:'Save',saveOver:'Save (Over Allowance)',cancel:'Cancel',
+  edit:'Edit',del:'Delete',close:'Close',rules:'Leave Rules',rQuota:'Annual leave allowance',
+  rulesHtml:`End date = start date + leave duration − 1 (calendar days). The 30-day allowance resets every 1 January: unused leave does not carry over. Remaining leave = 30 − that crew member's leave days falling in that year; leave that crosses the new year is split between both years. Crew are identified by name.<br><br>Leave over the allowance is still saved, but marked red ${RED}OVER</b>.<br><br>Next leave due = 1 day after the last leave ends + the cycle of the last leave type (Monthly 1 month, 4-Month 4 months, 6-Month 6 months, Annual 12 months).`,
+  bNow:'● ON LEAVE',bSoon:'UPCOMING',bDone:'COMPLETED',bOnleave:'ON LEAVE',bBooked:'SCHEDULED',bDue:'● DUE FOR LEAVE',bIn:n=>'IN '+n+(n===1?' DAY':' DAYS'),
+  all:'All',nData:n=>n+(n===1?' record':' records'),start:'Start',end:'End',left:'Left',
+  overLine:o=>`⚠ OVER the leave allowance by ${o} ${o===1?'day':'days'} (30 days/year)`,
+  emptyRec:y=>`No leave records in ${y}.<br>Tap <b style="color:var(--cyan)">+</b> to add one.`,
+  emptyCrew:'No crew yet.',ringLeft:'LEFT',
+  usedOf:(u,y)=>`Used ${u} / 30 days (${y})`,overShort:o=>` · ⚠ OVER by ${o} ${o===1?'day':'days'}`,nextDue:'Next leave due:',
+  noteStart:'Enter the leave start date.',
+  noteOver:(o,u,y,r)=>`⚠ OVER the allowance by ${o} ${o===1?'day':'days'}! Used ${u} days in ${y}, ${r} days left. The record can still be saved.`,
+  noteUsed:(u,y)=>`Previously used ${u} days in ${y} · 30 days/year allowance`,noteName:'Enter a name to calculate that crew member\'s remaining leave.',
+  errName:'Name is required',errPos:'Choose a position',errDept:'Choose a department',errDeptOther:'Type the other department name',
+  errType:'Choose a leave type',errStart:'Enter the leave start date',errIncomplete:'Complete the leave type and start date',
+  tSavedOver:o=>'⚠ Saved, but OVER the allowance by '+o+(o===1?' day':' days'),tUpdated:'Record updated ✓',tSaved:s=>'Leave saved ✓ · '+s+(s===1?' day':' days')+' left',
+  dTotal:y=>'Total Used '+y,dStatus:'Status',dOver:o=>'⚠ OVER allowance by '+o+(o===1?' day':' days'),dNext:'Next Leave Due',dNote:'Remarks',
+  cfDel:(n,d)=>'Delete the leave record of '+n+' ('+d+')?',tDeleted:'Record deleted',
+  fileSaved:n=>'File saved to:\nDocuments/CrewLeaveRecord/'+n+'\n\nShare / send this file now?',saveTo:'Save file to...',
+  tBackup:'Backup created ✓',tRestored:n=>n+(n===1?' record':' records')+' restored ✓',tBadFile:'Invalid backup file',tNoData:y=>'No data in '+y,
+  csvHead:['Name','Position','Department','Leave Type','Duration (days)','Days This Year','Leave Start','Leave End','Remaining Leave','Status','Remarks'],
+  csvOver:'OVER ALLOWANCE',tCsv:'CSV created ✓',tEmpty:'No data to delete',cfWipe:'Delete ALL leave data? Make a backup first.',
+  wipeWord:'DELETE',pWipe:w=>'Type '+w+' to confirm',tWiped:'All data deleted',storeLine:(n,kb)=>n+(n===1?' leave record':' leave records')+' · '+kb+' KB',
+  yearLbl:y=>'Year '+y,lastLine:(t,d)=>`Last: ${t} · ended ${d}`,noData:'No data yet.',noDataYear:y=>`No leave data in ${y}.`,
+  tipUsed:(d,ov,l)=>'Used '+d+' days'+(ov?' · over by '+ov+' days':' · '+l+' days left'),thCrew:'Crew',thUsed:'Used',thLeft:'Left',
+  tipDays:v=>v+' leave days',langChanged:'Language: English',
+  cpTitle:'Crew Data',cpPick:'— Select a crew name to see leave history —',cpAdd:'Add Leave for This Crew',cpRec:'Show in Leave List',
+  cpTimes:'Leaves Taken',cpDays:'Total Days',cpUsed:y=>'Used '+y,cpLeft:y=>'Left '+y,cpFirst:'First Leave',cpLast:'Last Leave',
+  cpYears:'Summary by Year',cpHist:'Leave Dates History',cpTap:'Tap an entry for details, edit or delete.',
+  remTitle:'🔔 Leave Reminders',remSub:'Tap a name to open Crew Data',remEmpty:'No reminders right now.',
+  rBooked:(a,b,n)=>`Will be on leave ${a} – ${b} · `+(n===1?'tomorrow':'in '+n+' days'),rOnleave:(b,c)=>`On leave until ${b} · back to work ${c}`,
+  rEligible:d=>`Can take leave again since ${d}`,rWait:(d,n)=>`Earliest next leave: ${d} · `+(n===1?'tomorrow':'in '+n+' days'),
+  rAfter:d=>`After this leave, earliest next leave: ${d}`,
+  thYear:'Year',thTimes:'Leaves',thDays:'Days',cpOver:o=>'⚠ over allowance by '+o+(o===1?' day':' days')
+ }
+};
+let lang=localStorage.getItem(LANG_KEY)||'id';
+if(!L[lang])lang='id';
+const T=(k,...a)=>{const v=L[lang][k];return typeof v==='function'?v(...a):v};
+const D=n=>L[lang].D(n);
+const typeName=k=>L[lang].types[k]||k;
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=T(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>e.placeholder=T(e.dataset.i18nPh));
+  document.querySelectorAll('[data-i18n-aria]').forEach(e=>e.setAttribute('aria-label',T(e.dataset.i18nAria)));
+  document.querySelectorAll('[data-i18n-html]').forEach(e=>e.innerHTML=T(e.dataset.i18nHtml));
+  $('langLbl').textContent=lang==='id'?'EN':'ID';
+  setSeg('segLang',lang);
+  $('segJenis').innerHTML=TYPES.map(t=>`<div class="opt" data-v="${t.k}" style="--tc:${TYPE_COLOR[t.k]}"><span class="num">${t.d}</span><span class="unit">${D(t.d).replace(/^\d+ /,'')}</span><span class="tn">${typeName(t.k)}</span></div>`).join('');
+  setSeg('segJenis',form.jenis);
+  $('segPos').innerHTML=POS.map(p=>`<div class="opt" data-v="${p}">${svg(p)}<span>${p==='Others'?T('posOthers'):p}</span></div>`).join('');
+  setSeg('segPos',form.pos);
+  $('segDept').innerHTML=DEPTS.map(d=>`<div class="opt" data-v="${d}">${svg(d)}<span>${d}</span></div>`).join('');
+  setSeg('segDept',form.dept);
+  renderQuickDates();
+  $('rulesDl').innerHTML=`<dt>${T('rQuota')}</dt><dd>${D(QUOTA)}</dd>`+TYPES.map(t=>`<dt>${typeName(t.k)}</dt><dd>${D(t.d)}</dd>`).join('');
+  $('fTitle').textContent=T(editId?'fEdit':'fNew');
+  calc();render();
+  if(!$('vSet').classList.contains('hidden'))storeInfo();
+  if($('shDet').classList.contains('show')&&detId)openDet(detId);
+  if($('shCrew').classList.contains('show')&&cpName)renderCrewProfile();
+}
+function setLang(l){if(!L[l]||l===lang)return;lang=l;localStorage.setItem(LANG_KEY,l);applyLang();toast(T('langChanged'))}
+
+let data=load();
+let year=new Date().getFullYear();
+let deptFilter='all';
+let editId=null, detId=null;
+let form={pos:'',dept:'',jenis:''};
+
+/* ---------- storage ---------- */
+function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+/* ---------- date helpers ---------- */
+function parseD(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function iso(dt){return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')}
+function addDays(s,n){const d=parseD(s);d.setDate(d.getDate()+n);return iso(d)}
+function fmt(s){if(!s)return'–';const d=parseD(s);return String(d.getDate()).padStart(2,'0')+' '+L[lang].mon[d.getMonth()]+' '+d.getFullYear()}
+function today(){return iso(new Date())}
+function addMonths(s,n){const d=parseD(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);
+  const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)}
+function daysBetween(a,b){return Math.round((parseD(b)-parseD(a))/864e5)}
+const norm=s=>(s||'').trim().replace(/\s+/g,' ').toLowerCase();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const typeOf=k=>TYPES.find(t=>t.k===k)||{k,d:0,m:1};
+const deptName=r=>r.dept==='Other'?(r.deptOther||'Other'):r.dept;
+
+/* ---------- quota ---------- */
+/* jatah reset tiap 1 Januari: hari cuti dihitung ke tahun kalender tempat hari itu jatuh
+   (cuti yang melewati tahun baru dibagi ke dua tahun) */
+const endOf=r=>r.akhir||addDays(r.mulai,(+r.hari||1)-1);
+function daysIn(r,yr){
+  const a=r.mulai>yr+'-01-01'?r.mulai:yr+'-01-01', e=endOf(r), b=e<yr+'-12-31'?e:yr+'-12-31';
+  return a>b?0:daysBetween(a,b)+1;
+}
+function yearsOf(r){const o=[];for(let y=parseD(r.mulai).getFullYear();y<=parseD(endOf(r)).getFullYear();y++)o.push(y);return o}
+const splitTxt=r=>yearsOf(r).map(y=>y+': '+D(daysIn(r,y))).join(' · ');
+function usedDays(nama,yr,excludeId){
+  const n=norm(nama);
+  return data.filter(r=>norm(r.nama)===n&&r.id!==excludeId).reduce((s,r)=>s+daysIn(r,yr),0);
+}
+// sisa after a given record in year yr (default: start year), chronological within year
+function sisaAfter(rec,yr){
+  const n=norm(rec.nama);yr=yr||parseD(rec.mulai).getFullYear();
+  const list=data.filter(r=>norm(r.nama)===n&&daysIn(r,yr)>0)
+    .sort((a,b)=>a.mulai.localeCompare(b.mulai)||a.created-b.created);
+  let used=0;for(const r of list){used+=daysIn(r,yr);if(r.id===rec.id)break}
+  return QUOTA-used;
+}
+// worst remaining across every year the record touches
+const sisaMin=rec=>Math.min(...yearsOf(rec).map(y=>sisaAfter(rec,y)));
+/* next leave: (last end date + 1 day) + cycle months of last leave type */
+function nextLeave(nama){
+  const n=norm(nama);
+  const recs=data.filter(r=>norm(r.nama)===n).sort((a,b)=>b.akhir.localeCompare(a.akhir));
+  if(!recs.length)return null;
+  const last=recs[0],t=today();
+  const cyc=typeOf(last.jenis).m||1;
+  const due=addMonths(addDays(last.akhir,1),cyc);
+  const left=daysBetween(t,due);
+  let st;
+  if(recs.some(r=>t>=r.mulai&&t<=r.akhir))st='onleave';
+  else if(recs.some(r=>r.mulai>t))st='booked';
+  else if(left<=0)st='due';
+  else if(left<=SOON_DAYS)st='soon';
+  else st='later';
+  return{last,due,left,st,cyc};
+}
+function nextBadge(nx){
+  if(!nx)return'';
+  if(nx.st==='onleave')return`<span class="badge b-now">${T('bOnleave')}</span>`;
+  if(nx.st==='booked')return`<span class="badge b-soon">${T('bBooked')}</span>`;
+  if(nx.st==='due')return`<span class="badge b-due">${T('bDue')}</span>`;
+  if(nx.st==='soon')return`<span class="badge b-soon">${T('bIn',nx.left)}</span>`;
+  return`<span class="badge b-done">${T('bIn',nx.left)}</span>`;
+}
+/* pengingat: akan cuti (sudah diajukan) / sedang cuti / paling cepat cuti berikutnya */
+function leaveInfo(nama){
+  const n=norm(nama),t=today(),recs=data.filter(r=>norm(r.nama)===n);
+  if(!recs.length)return null;
+  const nx=nextLeave(nama);
+  const cur=recs.filter(r=>t>=r.mulai&&t<=r.akhir).sort((a,b)=>b.akhir.localeCompare(a.akhir))[0];
+  if(cur)return{k:'onleave',r:cur,due:nx.due,back:addDays(cur.akhir,1)};
+  const up=recs.filter(r=>r.mulai>t).sort((a,b)=>a.mulai.localeCompare(b.mulai))[0];
+  if(up)return{k:'booked',r:up,due:nx.due,left:daysBetween(t,up.mulai)};
+  const left=daysBetween(t,nx.due);
+  return{k:left<=0?'eligible':'wait',r:nx.last,due:nx.due,left};
+}
+function remHtml(li,nama){
+  if(!li)return'';
+  const ic={booked:'🗓️',onleave:'🌴',eligible:'✅',wait:'⏳'}[li.k];
+  const main=li.k==='booked'?T('rBooked',fmt(li.r.mulai),fmt(li.r.akhir),li.left):li.k==='onleave'?T('rOnleave',fmt(li.r.akhir),fmt(li.back))
+    :li.k==='eligible'?T('rEligible',fmt(li.due)):T('rWait',fmt(li.due),li.left);
+  const sub=li.k==='booked'||li.k==='onleave'?`<small>${T('rAfter',fmt(li.due))}</small>`:'';
+  return `<div class="rem r-${li.k}"${nama?` data-n="${esc(nama)}"`:''}><span class="ri">${ic}</span><div>${nama?`<b>${esc(nama)}</b>`:''}<span>${main}</span>${sub}</div></div>`;
+}
+function renderRem(){
+  const names=[...new Map(data.map(r=>[norm(r.nama),r.nama])).values()];
+  $('remPanel').classList.toggle('hidden',!names.length);
+  const ord={onleave:0,booked:1,eligible:2,wait:3};
+  const items=names.map(n=>({n,li:leaveInfo(n)})).filter(x=>x.li&&(x.li.k!=='wait'||x.li.left<=SOON_DAYS))
+    .sort((a,b)=>ord[a.li.k]-ord[b.li.k]||(a.li.k==='booked'?a.li.r.mulai.localeCompare(b.li.r.mulai):a.li.due.localeCompare(b.li.due)));
+  $('remPanel').innerHTML=`<h4>${T('remTitle')}</h4><div class="sub" style="margin-bottom:4px">${T('remSub')}</div>`+
+    (items.length?items.map(x=>remHtml(x.li,x.n)).join(''):`<p class="sub" style="margin:8px 0 0">${T('remEmpty')}</p>`);
+}
+function status(r){const t=today();if(t>=r.mulai&&t<=r.akhir)return'now';if(t<r.mulai)return'soon';return'done'}
+
+/* ---------- render ---------- */
+function render(){
+  $('yLbl').textContent=year;
+  const yrData=data.filter(r=>daysIn(r,year)>0);
+  const crews=new Set(data.map(r=>norm(r.nama)));
+  $('sCrew').textContent=crews.size;
+  $('sNow').textContent=data.filter(r=>status(r)==='now').length;
+  $('sRec').textContent=yrData.length;
+  $('sDays').textContent=yrData.reduce((s,r)=>s+daysIn(r,year),0);
+  const ty=new Date().getFullYear();
+  $('resetNote').textContent=T('quotaNote')+(year===ty?' · '+T('resetIn',ty+1,daysBetween(today(),(ty+1)+'-01-01')):'');
+
+  // dept chips
+  const depts=['all','Westcoast','Penjuru','Other'];
+  $('fDept').innerHTML=depts.map(d=>`<button class="chip ${d===deptFilter?'on':''}" data-d="${d}">${d==='all'?T('all'):d}</button>`).join('');
+
+  // records
+  const q=norm($('q').value);
+  const rows=yrData.filter(r=>(deptFilter==='all'||r.dept===deptFilter)&&
+      (!q||norm(r.nama).includes(q)||norm(r.jabatan).includes(q)||norm(deptName(r)).includes(q)))
+    .sort((a,b)=>b.mulai.localeCompare(a.mulai));
+  $('cnt').textContent=T('nData',rows.length);
+  $('list').innerHTML=rows.length?rows.map((r,i)=>{
+    const st=status(r), s=sisaAfter(r,year), sp=yearsOf(r).length>1;
+    const bl=st==='now'?`<span class="badge b-now">${T('bNow')}</span>`:st==='soon'?`<span class="badge b-soon">${T('bSoon')}</span>`:`<span class="badge b-done">${T('bDone')}</span>`;
+    const over=s<0;
+    return `<article class="rec ${over?'over':''}" data-id="${r.id}" style="--acc:${over?'var(--red)':DEPT_COLOR[r.dept]||'var(--cyan)'};animation-delay:${Math.min(i,10)*30}ms">
+      <div class="rec-h"><div class="avatar">${esc(initials(r.nama))}<span class="pbadge">${svg(posKey(r.jabatan))}</span></div><div class="who"><b>${esc(r.nama)}</b><small>${esc(r.jabatan)}</small></div>${bl}</div>
+      <div class="rec-d"><div><small>${T('start')}</small><b>${fmt(r.mulai)}</b></div><span class="arrow">→</span><div><small>${T('end')}</small><b>${fmt(r.akhir)}</b></div></div>
+      <div class="rec-f"><span class="tag t-dept">${esc(deptName(r))}</span><span class="tag">${esc(typeName(r.jenis))} · ${D(r.hari)}</span>${sp?`<span class="tag" title="${esc(splitTxt(r))}">${year}: ${D(daysIn(r,year))}</span>`:''}<span class="sisa ${over?'neg':''}">${T('left')} <b>${s}</b> ${D(s).replace(/^-?\d+ /,'')}</span></div>
+      ${over?`<div class="warn-line">${T('overLine',-s)}</div>`:''}
+    </article>`}).join('')
+    :`<div class="empty"><div class="orb"></div><p>${T('emptyRec',year)}</p></div>`;
+
+  renderRem();
+  renderCrew();
+  renderDash();
+  updateNames();
+}
+function initials(n){return (n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+
+function renderCrew(){
+  const map=new Map();
+  data.forEach(r=>{const k=norm(r.nama);const c=map.get(k);if(!c||r.mulai>c.last.mulai)map.set(k,{last:r})});
+  const q=norm($('q2').value);
+  const arr=[...map.values()].map(c=>{const used=usedDays(c.last.nama,year);return{...c,used,left:QUOTA-used}})
+    .filter(c=>!q||norm(c.last.nama).includes(q)||norm(c.last.jabatan).includes(q))
+    .sort((a,b)=>a.last.nama.localeCompare(b.last.nama));
+  const all=[...map.values()].map(c=>c.last.nama).sort((a,b)=>a.localeCompare(b));
+  $('crewPick').innerHTML=`<option value="">${esc(T('cpPick'))}</option>`+all.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  $('crewList').innerHTML=arr.length?arr.map((c,i)=>{
+    const p=Math.max(0,Math.min(100,c.left/QUOTA*100));
+    const rc=c.left<0?'var(--red)':c.left<=6?'var(--amber)':'var(--green)';
+    const nx=nextLeave(c.last.nama);
+    return `<div class="crew" data-n="${esc(c.last.nama)}" style="animation-delay:${Math.min(i,10)*30}ms${c.left<0?';border-color:rgba(255,84,112,.45)':''}">
+      <div class="ring" style="--p:${c.left<0?100:p};--rc:${rc}"><div><span><b style="color:${rc}">${c.left}</b><br><small>${T('ringLeft')}</small></span></div></div>
+      <div class="info"><b>${esc(c.last.nama)}</b><small>${esc(c.last.jabatan)} · ${esc(deptName(c.last))}</small>
+      <div class="bar"><i style="width:${Math.min(100,c.used/QUOTA*100)}%${c.left<0?';background:var(--red)':''}"></i></div>
+      <small${c.left<0?' style="color:var(--red)"':''}>${T('usedOf',c.used,year)}${c.left<0?T('overShort',-c.left):''}</small>
+      ${remHtml(leaveInfo(c.last.nama))}</div></div>`}).join('')
+    :`<div class="empty"><div class="orb"></div><p>${T('emptyCrew')}</p></div>`;
+}
+
+function updateNames(){
+  const names=[...new Map(data.map(r=>[norm(r.nama),r.nama])).values()].sort();
+  $('dlNama').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+}
+
+/* ---------- form ---------- */
+function setSeg(id,v){[...$(id).children].forEach(o=>o.classList.toggle('on',o.dataset.v===v))}
+$('segDept').onclick=e=>{const o=e.target.closest('.opt');if(!o)return;form.dept=o.dataset.v;setSeg('segDept',form.dept);
+  $('iDeptOther').classList.toggle('hidden',form.dept!=='Other');if(form.dept==='Other')$('iDeptOther').focus()};
+$('segPos').onclick=e=>{const o=e.target.closest('.opt');if(!o)return;form.pos=o.dataset.v;setSeg('segPos',form.pos);
+  $('iPosOther').classList.toggle('hidden',form.pos!=='Others');if(form.pos==='Others')$('iPosOther').focus()};
+$('segJenis').onclick=e=>{const o=e.target.closest('.opt');if(!o)return;form.jenis=o.dataset.v;setSeg('segJenis',form.jenis);calc()};
+$('segLang').onclick=e=>{const o=e.target.closest('.opt');if(o)setLang(o.dataset.v)};
+$('bLang').onclick=()=>setLang(lang==='id'?'en':'id');
+$('iMulai').oninput=calc;
+$('iNama').oninput=()=>{
+  const n=norm($('iNama').value);
+  const prev=data.filter(r=>norm(r.nama)===n).sort((a,b)=>b.mulai.localeCompare(a.mulai))[0];
+  if(prev&&!editId){ if(!form.pos)setPos(prev.jabatan);
+    if(!form.dept)setDept(prev.dept,prev.deptOther); }
+  markQuickCrew();calc();
+};
+function setPos(jab){form.pos=jab?posKey(jab):'';setSeg('segPos',form.pos);
+  $('iPosOther').value=form.pos==='Others'?(jab||''):'';$('iPosOther').classList.toggle('hidden',form.pos!=='Others')}
+function setDept(d,other){form.dept=d||'';setSeg('segDept',form.dept);$('iDeptOther').value=other||'';$('iDeptOther').classList.toggle('hidden',form.dept!=='Other')}
+/* quick pick: recent crew */
+function renderQuickCrew(){
+  const m=new Map();[...data].sort((a,b)=>b.mulai.localeCompare(a.mulai)).forEach(r=>{const k=norm(r.nama);if(!m.has(k))m.set(k,r)});
+  const list=[...m.values()].slice(0,12);
+  $('quickCrew').classList.toggle('hidden',!list.length||!!editId);
+  $('qcRow').innerHTML=list.map(r=>`<button type="button" class="qc" data-n="${esc(r.nama)}"><span class="av">${esc(initials(r.nama))}</span>${esc(r.nama)}</button>`).join('');
+  markQuickCrew();
+}
+function markQuickCrew(){const n=norm($('iNama').value);[...$('qcRow').children].forEach(b=>b.classList.toggle('on',norm(b.dataset.n)===n))}
+$('qcRow').onclick=e=>{const b=e.target.closest('.qc');if(!b)return;
+  const n=norm(b.dataset.n);const prev=data.filter(r=>norm(r.nama)===n).sort((a,b)=>b.mulai.localeCompare(a.mulai))[0];if(!prev)return;
+  $('iNama').value=prev.nama;setPos(prev.jabatan);setDept(prev.dept,prev.deptOther);markQuickCrew();calc()};
+/* quick pick: start date */
+function nextMonday(){const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));return iso(d)}
+function renderQuickDates(){
+  const opts=[[T('qToday'),today()],[T('qTomorrow'),addDays(today(),1)],[T('qNextMon'),nextMonday()]];
+  $('qdRow').innerHTML=opts.map(([l,v])=>`<button type="button" class="qd ${$('iMulai').value===v?'on':''}" data-v="${v}">${l}</button>`).join('');
+}
+$('qdRow').onclick=e=>{const b=e.target.closest('.qd');if(!b)return;$('iMulai').value=b.dataset.v;calc()};
+$('bX').onclick=closeAll;
+
+function qbar(used,cur){
+  const tot=Math.max(QUOTA,used+cur),pct=v=>v/tot*100;
+  const inU=Math.min(used,QUOTA),inT=Math.max(0,Math.min(cur,QUOTA-used)),ov=Math.max(0,used+cur-QUOTA);
+  const b=$('qbar').children;b[0].style.width=pct(inU)+'%';b[1].style.width=pct(inT)+'%';b[2].style.width=pct(ov)+'%';
+  const left=Math.max(0,QUOTA-used-cur);
+  $('qlegend').innerHTML=`<span><i style="background:#3d9bff"></i>${T('qUsed')} ${used}</span><span><i style="background:var(--cyan)"></i>${T('qThis')} ${cur}</span>`+
+    (ov?`<span style="color:var(--red)"><i style="background:#ff5470"></i>${T('qOver')} ${ov}</span>`:`<span><i style="background:rgba(255,255,255,.2)"></i>${T('qLeft')} ${left}</span>`);
+}
+let calcState={ok:false};
+function calc(){
+  const t=TYPES.find(x=>x.k===form.jenis), m=$('iMulai').value, nama=$('iNama').value;
+  const box=$('calc');box.classList.remove('bad');$('bSave').classList.remove('over');$('bSave').textContent=T('save');
+  [...$('qdRow').children].forEach(b=>b.classList.toggle('on',b.dataset.v===m));
+  const yr0=m?parseD(m).getFullYear():year;
+  const tmp=t&&m?{mulai:m,akhir:addDays(m,t.d-1),hari:t.d}:null;
+  const part=y=>tmp?daysIn(tmp,y):(t?t.d:0);
+  qbar(nama.trim()?usedDays(nama,yr0,editId):0,part(yr0));
+  if(!t){$('cHari').textContent='–';$('cAkhir').textContent='–';$('cSisa').textContent='–';
+    $('cNote').textContent=T('cHint');calcState={ok:false};return}
+  $('cHari').textContent=t.d+' '+T('hr');
+  const yr=m?parseD(m).getFullYear():year;
+  const used=nama.trim()?usedDays(nama,yr,editId):0;
+  const left=QUOTA-used-part(yr);
+  $('cSisa').textContent=left+' '+T('hr');
+  if(!m){$('cAkhir').textContent='–';$('cNote').textContent=T('noteStart');calcState={ok:false};return}
+  const akhir=addDays(m,t.d-1);
+  $('cAkhir').textContent=fmt(akhir);
+  // cuti melewati tahun baru: bagian tahun berikutnya memakai jatah baru
+  const yrs=yearsOf(tmp).slice(1).map(y=>({y,d:daysIn(tmp,y),l:QUOTA-(nama.trim()?usedDays(nama,y,editId):0)-daysIn(tmp,y)}));
+  const over=left<0||yrs.some(x=>x.l<0);
+  $('bSave').classList.toggle('over',over);
+  $('bSave').textContent=T(over?'saveOver':'save');
+  const spl=yrs.length?' '+T('noteSplit',yr,part(yr),yrs):'';
+  if(over){box.classList.add('bad');const ov=left<0?{o:-left,u:used,y:yr,r:Math.max(0,QUOTA-used)}:(x=>({o:-x.l,u:QUOTA-x.l-x.d,y:x.y,r:Math.max(0,x.l+x.d)}))(yrs.find(x=>x.l<0));
+    $('cNote').textContent=T('noteOver',ov.o,ov.u,ov.y,ov.r)+spl}
+  else $('cNote').textContent=(nama.trim()?T('noteUsed',used,yr):T('noteName'))+spl;
+  calcState={ok:true,over,akhir,hari:t.d};
+}
+
+function openForm(rec){
+  editId=rec?rec.id:null;
+  $('fTitle').textContent=T(rec?'fEdit':'fNew');
+  $('iNama').value=rec?rec.nama:'';
+  setPos(rec?rec.jabatan:'');setDept(rec?rec.dept:'',rec?rec.deptOther:'');
+  form.jenis=rec?rec.jenis:'';setSeg('segJenis',form.jenis);
+  renderQuickCrew();
+  $('iMulai').value=rec?rec.mulai:today();$('iKet').value=rec?(rec.ket||''):'';
+  calc();open('shForm');
+}
+$('bAdd').onclick=()=>openForm(null);
+$('bCancel').onclick=closeAll;
+$('bSave').onclick=()=>{
+  const nama=$('iNama').value.trim().replace(/\s+/g,' ');
+  if(!nama)return toast(T('errName')),$('iNama').focus();
+  if(!form.pos)return toast(T('errPos'));
+  const jab=form.pos==='Others'?$('iPosOther').value.trim():form.pos;
+  if(!jab)return toast(T('errPosOther')),$('iPosOther').focus();
+  if(!form.dept)return toast(T('errDept'));
+  if(form.dept==='Other'&&!$('iDeptOther').value.trim())return toast(T('errDeptOther')),$('iDeptOther').focus();
+  if(!form.jenis)return toast(T('errType'));
+  if(!$('iMulai').value)return toast(T('errStart'));
+  calc();
+  if(!calcState.ok)return toast(T('errIncomplete'));
+  const wasEdit=!!editId;
+  const rec={id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    nama,jabatan:jab,dept:form.dept,deptOther:form.dept==='Other'?$('iDeptOther').value.trim():'',
+    jenis:form.jenis,hari:calcState.hari,mulai:$('iMulai').value,akhir:calcState.akhir,ket:$('iKet').value.trim(),
+    created:editId?(data.find(r=>r.id===editId)||{}).created||Date.now():Date.now(),updated:Date.now()};
+  if(editId)data=data.map(r=>r.id===editId?rec:r);else data.push(rec);
+  save();year=parseD(rec.mulai).getFullYear();closeAll();render();
+  const sa=sisaMin(rec);
+  toast(sa<0?T('tSavedOver',-sa):(wasEdit?T('tUpdated'):T('tSaved',sa)),sa<0);
+};
+
+/* ---------- detail ---------- */
+$('list').onclick=e=>{const c=e.target.closest('.rec');if(!c)return;openDet(c.dataset.id)};
+function openDet(id){
+  const r=data.find(x=>x.id===id);if(!r)return;detId=id;
+  $('dTitle').textContent=r.nama;
+  const y=parseD(r.mulai).getFullYear(), ys=yearsOf(r), sa=sisaMin(r);
+  const rows=[[T('lPos'),r.jabatan],[T('lDept'),deptName(r)],[T('lType'),typeName(r.jenis)],[T('cDur'),D(r.hari)],
+    [T('lStart'),fmt(r.mulai)],[T('cEnd'),fmt(r.akhir)],...(ys.length>1?[[T('dSplit'),splitTxt(r)],...ys.map(yy=>[T('cLeft')+' '+yy,D(sisaAfter(r,yy)),sisaAfter(r,yy)<0])]:[[T('cLeft'),D(sa),sa<0]]),
+    ...ys.map(yy=>[T('dTotal',yy),D(usedDays(r.nama,yy))])];
+  if(sa<0)rows.push([T('dStatus'),T('dOver',-sa),true]);
+  const nx=nextLeave(r.nama);if(nx)rows.push([T('dNext'),fmt(nx.due)]);
+  if(r.ket)rows.push([T('dNote'),r.ket]);
+  $('dBody').innerHTML=rows.map(([a,b,red])=>`<dt>${esc(a)}</dt><dd class="${red?'red':''}">${esc(b)}</dd>`).join('');
+  open('shDet');
+}
+$('dClose').onclick=closeAll;
+$('dEdit').onclick=()=>{const r=data.find(x=>x.id===detId);closeAll();setTimeout(()=>openForm(r),200)};
+$('dDel').onclick=()=>{const r=data.find(x=>x.id===detId);if(!r)return;
+  if(!confirm(T('cfDel',r.nama,fmt(r.mulai))))return;
+  data=data.filter(x=>x.id!==detId);save();closeAll();render();toast(T('tDeleted'))};
+
+$('crewList').onclick=e=>{const c=e.target.closest('.crew');if(!c)return;openCrew(c.dataset.n)};
+$('crewPick').onchange=e=>{const n=e.target.value;e.target.value='';if(n)openCrew(n)};
+
+/* ---------- Data Crew: riwayat & data cuti satu crew ---------- */
+let cpName=null;
+function openCrew(nama){cpName=nama;if(renderCrewProfile())open('shCrew')}
+function renderCrewProfile(){
+  const n=norm(cpName),recs=data.filter(r=>norm(r.nama)===n).sort((a,b)=>b.mulai.localeCompare(a.mulai)||b.created-a.created);
+  if(!recs.length){closeAll();return false}
+  const last=recs[0],ty=new Date().getFullYear(),used=usedDays(last.nama,ty),left=QUOTA-used,nx=nextLeave(last.nama);
+  const first=recs[recs.length-1],total=recs.reduce((s,r)=>s+(+r.hari||0),0);
+  const yrs=[...new Set(recs.flatMap(yearsOf))].sort((a,b)=>b-a);
+  const dl=[[T('lPos'),last.jabatan],[T('lDept'),deptName(last)],
+    [T('cpFirst'),fmt(first.mulai)],[T('cpLast'),fmt(last.mulai)+' → '+fmt(last.akhir)+' · '+typeName(last.jenis)]];
+  $('cpBody').innerHTML=`<div class="cp-h"><div class="avatar">${esc(initials(last.nama))}<span class="pbadge">${svg(posKey(last.jabatan))}</span></div>
+    <div class="who"><b>${esc(last.nama)}</b><small>${esc(last.jabatan)} · ${esc(deptName(last))}</small></div>${nextBadge(nx)}</div>
+   ${remHtml(leaveInfo(last.nama))}<div style="height:12px"></div>
+   <div class="cp-s"><div><b>${recs.length}</b><small>${T('cpTimes')}</small></div><div><b>${total}</b><small>${T('cpDays')}</small></div>
+    <div><b>${used}</b><small>${T('cpUsed',ty)}</small></div><div><b style="color:${left<0?'var(--red)':left<=6?'var(--amber)':'var(--green)'}">${left}</b><small>${T('cpLeft',ty)}</small></div></div>
+   <dl class="dl">${dl.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+   <div class="cp-t">${T('cpHist')}</div><div class="cp-n">${T('cpTap')}</div>
+   <div class="hist">${recs.map((r,i)=>{const st=status(r),sa=sisaMin(r);
+     const bl=st==='now'?`<span class="badge b-now">${T('bNow')}</span>`:st==='soon'?`<span class="badge b-soon">${T('bSoon')}</span>`:`<span class="badge b-done">${T('bDone')}</span>`;
+     return `<div class="hi ${sa<0?'over':''}" data-id="${r.id}" style="--tc:${TYPE_COLOR[r.jenis]||'var(--cyan)'}"><span class="no">${recs.length-i}</span>
+       <div class="dt"><b>${fmt(r.mulai)} → ${fmt(r.akhir)}</b><small>${esc(typeName(r.jenis))} · ${D(r.hari)} · ${T('left')} ${sa}${r.ket?' · '+esc(r.ket):''}</small>${sa<0?`<small class="w">${T('cpOver',-sa)}</small>`:''}</div>${bl}</div>`}).join('')}</div>
+   <div class="cp-t">${T('cpYears')}</div>
+   <table class="tbl"><tr><th>${T('thYear')}</th><th>${T('thTimes')}</th><th>${T('thDays')}</th><th>${T('thLeft')}</th></tr>
+    ${yrs.map(y=>{const u=usedDays(last.nama,y),k=recs.filter(r=>daysIn(r,y)>0).length;return `<tr><td>${y}</td><td>${k}</td><td>${u}</td><td class="${QUOTA-u<0?'red':''}">${QUOTA-u}</td></tr>`}).join('')}</table>`;
+  return true;
+}
+$('remPanel').onclick=e=>{const r=e.target.closest('.rem[data-n]');if(r)openCrew(r.dataset.n)};
+$('cpBody').onclick=e=>{const h=e.target.closest('.hi');if(!h)return;closeAll();setTimeout(()=>openDet(h.dataset.id),200)};
+$('cpClose').onclick=closeAll;
+$('cpRec').onclick=()=>{closeAll();$('q').value=cpName;deptFilter='all';switchView('vRecords');render()};
+$('cpAdd').onclick=()=>{const n=norm(cpName),last=data.filter(r=>norm(r.nama)===n).sort((a,b)=>b.mulai.localeCompare(a.mulai))[0];closeAll();
+  setTimeout(()=>{openForm(null);if(!last)return;$('iNama').value=last.nama;setPos(last.jabatan);setDept(last.dept,last.deptOther);markQuickCrew();calc()},200)};
+
+/* ---------- sheets / nav ---------- */
+function open(id){$('ov').classList.add('show');$(id).classList.add('show')}
+function closeAll(){$('ov').classList.remove('show');document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('show'))}
+$('ov').onclick=closeAll;
+$('bInfo').onclick=()=>open('shInfo');$('iClose').onclick=closeAll;
+function switchView(v){['vRecords','vCrew','vDash','vSet'].forEach(x=>$(x).classList.toggle('hidden',x!==v));
+  document.querySelectorAll('.nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));window.scrollTo({top:0,behavior:'smooth'});
+  if(v==='vSet')storeInfo()}
+document.querySelectorAll('.nav button[data-v]').forEach(b=>b.onclick=()=>switchView(b.dataset.v));
+$('fDept').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;deptFilter=c.dataset.d;render()};
+$('q').oninput=render;$('q2').oninput=renderCrew;
+$('yPrev').onclick=()=>{year--;render()};$('yNext').onclick=()=>{year++;render()};
+
+/* ---------- backup ---------- */
+/* APK (Capacitor): simpan file ke Documents/CrewLeaveRecord di memori HP; di browser sebagai unduhan */
+const CAP=window.Capacitor, isNative=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()), NP=(CAP&&CAP.Plugins)||{};
+const utf8b64=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(o)};
+async function download(name,text,type){
+  if(!isNative||!NP.Filesystem)return webDownload(name,text,type);
+  const FS=NP.Filesystem,data=utf8b64(text);
+  try{
+    try{await FS.requestPermissions()}catch(e){}
+    const r=await FS.writeFile({path:'CrewLeaveRecord/'+name,data,directory:'DOCUMENTS',recursive:true});
+    if(confirm(T('fileSaved',name))&&NP.Share)
+      await NP.Share.share({title:name,files:[r.uri]}).catch(()=>{});
+  }catch(e){
+    const r=await FS.writeFile({path:name,data,directory:'CACHE'});
+    if(NP.Share)await NP.Share.share({title:name,files:[r.uri],dialogTitle:T('saveTo')}).catch(()=>{});
+  }
+}
+/* iPhone/iPad (web di layar utama): tidak ada folder unduhan, jadi file dikirim lewat menu Bagikan (Simpan ke File, WhatsApp, dll.) */
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function webDownload(name,text,type){
+  if(isIOS&&navigator.canShare&&typeof File==='function'){const f=new File([text],name,{type});
+    if(navigator.canShare({files:[f]}))try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name==='AbortError')return}}
+  const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('bExport').onclick=()=>{download('crew-leave-backup-'+today()+'.json',JSON.stringify({app:'crew-leave-record',v:1,exported:new Date().toISOString(),records:data},null,1),'application/json');toast(T('tBackup'))};
+$('bImport').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const j=JSON.parse(rd.result);const recs=Array.isArray(j)?j:j.records;if(!Array.isArray(recs))throw 0;
+    const ids=new Set(data.map(r=>r.id));let n=0;
+    recs.forEach(r=>{if(r&&r.id&&r.nama&&r.mulai&&r.akhir&&!ids.has(r.id)){data.push(r);n++}});
+    save();render();storeInfo();toast(T('tRestored',n))}catch(err){toast(T('tBadFile'))}};
+  rd.readAsText(f);e.target.value=''};
+$('bCsv').onclick=()=>{
+  const rows=data.filter(r=>daysIn(r,year)>0).sort((a,b)=>a.nama.localeCompare(b.nama)||a.mulai.localeCompare(b.mulai));
+  if(!rows.length)return toast(T('tNoData',year));
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv='\ufeff'+[T('csvHead').map(q).join(',')].concat(rows.map(r=>[r.nama,r.jabatan,deptName(r),typeName(r.jenis),r.hari,daysIn(r,year),fmt(r.mulai),fmt(r.akhir),sisaAfter(r,year),sisaAfter(r,year)<0?T('csvOver'):'OK',r.ket].map(q).join(','))).join('\r\n');
+  download('crew-leave-'+year+'.csv',csv,'text/csv');toast(T('tCsv'))};
+$('bWipe').onclick=()=>{if(!data.length)return toast(T('tEmpty'));
+  if(!confirm(T('cfWipe')))return;
+  const w=T('wipeWord');const ans=prompt(T('pWipe',w));
+  if(!ans||ans.trim().toUpperCase()!==w)return;
+  data=[];save();render();storeInfo();toast(T('tWiped'))};
+function storeInfo(){const kb=(new Blob([localStorage.getItem(KEY)||'']).size/1024).toFixed(1);
+  $('storeInfo').textContent=T('storeLine',data.length,kb)}
+
+/* ---------- toast ---------- */
+let tt;function toast(m,bad){const t=$('toast');t.textContent=m;t.style.borderColor=bad?'var(--red)':'';t.style.color=bad?'var(--red)':'';
+  t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),bad?4000:2400)}
+
+/* ---------- dashboard ---------- */
+function renderDash(){
+  $('dashYear').textContent=T('yearLbl',year);
+  // next leave list
+  const crewMap=new Map();data.forEach(r=>crewMap.set(norm(r.nama),r.nama));
+  const order={due:0,soon:1,onleave:3,booked:4,later:2};
+  const nl=[...crewMap.values()].map(n=>({n,nx:nextLeave(n)})).filter(x=>x.nx)
+    .sort((a,b)=>order[a.nx.st]-order[b.nx.st]||a.nx.due.localeCompare(b.nx.due));
+  $('nextList').innerHTML=nl.length?nl.map(({n,nx})=>`<div class="nl">
+      <div class="who"><b>${esc(n)}</b><small>${T('lastLine',esc(typeName(nx.last.jenis)),fmt(nx.last.akhir))}</small></div>
+      <div class="when"><b>${fmt(nx.due)}</b>${nextBadge(nx)}</div></div>`).join('')
+    :`<p class="sub" style="margin:0">${T('noData')}</p>`;
+
+  // per crew bars
+  const yr=data.filter(r=>daysIn(r,year)>0);
+  const per=new Map();yr.forEach(r=>{const k=norm(r.nama);const o=per.get(k)||{n:r.nama,d:0};o.d+=daysIn(r,year);per.set(k,o)});
+  const arr=[...per.values()].sort((a,b)=>b.d-a.d);
+  const max=Math.max(QUOTA,...arr.map(a=>a.d));
+  const qp=QUOTA/max*100;
+  $('chCrew').innerHTML=arr.length?`<div class="hrow" style="padding:0"><span></span><div style="position:relative;height:14px"><span style="position:absolute;left:${qp}%;transform:translateX(-50%);font-size:10.5px;color:var(--muted);white-space:nowrap">${D(QUOTA)}</span></div><span></span></div>`+arr.map(a=>{
+    const inq=Math.min(a.d,QUOTA),ov=Math.max(0,a.d-QUOTA);
+    return `<div class="hrow" data-tip="${esc(a.n)}|${esc(T('tipUsed',a.d,ov,QUOTA-a.d))}">
+      <span class="lb">${esc(a.n)}</span>
+      <div class="htrack"><div class="hseg a" style="width:${inq/max*100}%;${ov?'border-radius:0':''}"></div>
+        ${ov?`<div class="hseg b" style="left:calc(${inq/max*100}% + 2px);width:calc(${ov/max*100}% - 2px)"></div>`:''}
+        <div class="q" style="left:${qp}%"></div></div>
+      <span class="val" ${ov?'style="color:var(--red)"':''}>${a.d}${ov?' ⚠':''}</span></div>`}).join('')
+    :`<p class="sub" style="margin:0">${T('noDataYear',year)}</p>`;
+  $('tbCrew').innerHTML=`<tr><th>${T('thCrew')}</th><th class="n">${T('thUsed')}</th><th class="n">${T('thLeft')}</th></tr>`+
+    arr.map(a=>`<tr><td>${esc(a.n)}</td><td class="n">${a.d}</td><td class="n" ${a.d>QUOTA?'style="color:var(--red)"':''}>${QUOTA-a.d}</td></tr>`).join('');
+
+  // per month
+  const MON=L[lang].mon;
+  const m=Array(12).fill(0);yr.forEach(r=>{for(let mo=0;mo<12;mo++){const a=year+'-'+String(mo+1).padStart(2,'0')+'-01';
+    m[mo]+=daysIn({mulai:r.mulai>a?r.mulai:a,akhir:[endOf(r),addDays(addMonths(a,1),-1)].sort()[0]},year)}});
+  const mm=Math.max(10,...m),top=Math.ceil(mm/10)*10;
+  const curM=new Date().getFullYear()===year?new Date().getMonth():-1;
+  $('chMonth').innerHTML=`<div class="vchart">${[top,top/2].map(g=>`<div class="vgrid" style="bottom:${g/top*152}px"><span>${g}</span></div>`).join('')}
+    ${m.map((v,i)=>`<div class="vcol" data-tip="${MON[i]} ${year}|${T('tipDays',v)}"><span class="vv">${v||''}</span><div class="vbar" style="height:${v/top*152}px"></div></div>`).join('')}</div>
+    <div class="vlabels">${MON.map((x,i)=>`<span class="${i===curM?'cur':''}">${x}</span>`).join('')}</div>`;
+
+  // per dept
+  const dp={Westcoast:0,Penjuru:0,Other:0};yr.forEach(r=>dp[r.dept]=(dp[r.dept]||0)+daysIn(r,year));
+  const dmax=Math.max(1,...Object.values(dp));
+  $('chDept').innerHTML=Object.entries(dp).map(([k,v])=>`<div class="hrow" data-tip="${esc(k)}|${T('tipDays',v)}">
+    <span class="lb">${esc(k)}</span><div class="htrack"><div class="hseg a" style="width:${v/dmax*100}%"></div></div><span class="val">${v}</span></div>`).join('');
+}
+/* chart tooltip (hover + tap) */
+const tip=$('tip');
+function showTip(el,x,y){const[a,b]=el.dataset.tip.split('|');tip.innerHTML=`<b>${esc(a)}</b>${esc(b)}`;tip.classList.add('show');
+  const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=(y-tip.offsetHeight-12)+'px'}
+$('vDash').addEventListener('pointermove',e=>{const el=e.target.closest('[data-tip]');if(el)showTip(el,e.clientX,e.clientY);else tip.classList.remove('show')});
+$('vDash').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-tip]');if(el)showTip(el,e.clientX,e.clientY)});
+$('vDash').addEventListener('pointerleave',()=>tip.classList.remove('show'));
+window.addEventListener('scroll',()=>tip.classList.remove('show'),{passive:true});
+
+/* back button closes sheet */
+window.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+/* tombol Back Android: tutup panel / kembali ke daftar cuti / keluar */
+if(isNative&&NP.App)NP.App.addListener('backButton',()=>{
+  if(document.querySelector('.sheet.show')){closeAll();return}
+  if($('vRecords').classList.contains('hidden')){switchView('vRecords');return}
+  NP.App.exitApp();
+});
+
+applyLang();
+})();
+</script>
+<script>
+/* PWA: simpan aplikasi untuk dipakai tanpa internet; minta penyimpanan permanen agar data tidak dihapus browser */
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
