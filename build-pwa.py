@@ -6,12 +6,12 @@ from pathlib import Path
 
 D = Path(__file__).resolve().parent
 SRC = D.parent / "crew-leave-record" / "index.html"
-ICON_SRC = D.parent / "crew-leave-record-apk" / "make_icons.py"
+LOGO = D.parent / "crew-leave-record-apk" / "logo"
 OUT = D / "docs"
 (OUT / "icons").mkdir(parents=True, exist_ok=True)
 
 html = SRC.read_text(encoding="utf-8")
-ver = hashlib.sha256(html.encode()).hexdigest()[:10]
+ver = hashlib.sha256(html.encode() + (LOGO / "full.png").read_bytes()).hexdigest()[:10]
 
 head = """<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -55,15 +55,12 @@ self.addEventListener('fetch',e=>{{
 (OUT / "sw.js").write_text(sw, encoding="utf-8")
 (OUT / ".nojekyll").write_text("", encoding="utf-8")
 
-# ikon: sama dengan ikon APK (gradasi cyan→violet + logo kapal)
-code = ICON_SRC.read_text(encoding="utf-8")
-ns = {"__file__": str(ICON_SRC)}
-exec(code.split("\nS =")[0] if "\nS =" in code else code[: code.index("grad = gradient(")], ns)
+# ikon: logo yang sama dengan APK (crew-leave-record-apk/logo/full.png)
 from PIL import Image
-def icon(size, scale):
-    g = ns["gradient"](size).convert("RGBA"); g.alpha_composite(ns["logo"](size, scale)); return g.convert("RGB")
-icon(180, 0.62).save(OUT / "icons" / "apple-touch-icon.png")
-icon(192, 0.62).save(OUT / "icons" / "icon-192.png")
-icon(512, 0.62).save(OUT / "icons" / "icon-512.png")
-icon(512, 0.46).save(OUT / "icons" / "icon-maskable-512.png")
+full = Image.open(LOGO / "full.png").convert("RGB")
+def maskable():  # gambar penuh, isi utama di zona aman
+    a = Image.open(LOGO / "bg.png").convert("RGBA"); a.alpha_composite(Image.open(LOGO / "fg.png").convert("RGBA"))
+    m = a.width // 8; return a.crop((m, m, a.width - m, a.height - m)).convert("RGB")
+def save(im, n, name): im.resize((n, n), Image.LANCZOS).save(OUT / "icons" / name)
+save(full, 180, "apple-touch-icon.png"); save(full, 192, "icon-192.png"); save(full, 512, "icon-512.png"); save(maskable(), 512, "icon-maskable-512.png")
 print("PWA siap di", OUT, "versi", ver)
