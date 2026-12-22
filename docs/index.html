@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/R16BphYYjUUFJWdMIJc9W8+M7fZC8pFmPb5rNZqfIk=' 'sha256-MWuyPANniLSpUtKp+q7ZSf5ulhl6+YTZ+a0zEDXYOVU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ol/eMJDzQT7ytm/sPY9w9IzotkM2mnROYAnpyh8OiJw=' 'sha256-MWuyPANniLSpUtKp+q7ZSf5ulhl6+YTZ+a0zEDXYOVU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#070b18">
@@ -132,11 +132,12 @@ button,input,select{font:inherit;color:inherit}
 .sheet h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
 
 .field{margin-bottom:14px}
+.tw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;align-items:end}.tw>.field{min-width:0}.tw .inp{min-width:0;min-height:48px}.tw small{display:block;font-size:12px;color:var(--cyan);margin:-2px 0 7px;min-height:15px}
 .field label{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;font-weight:600}
 .inp{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:13px 14px;outline:0;transition:.2s}
 .inp:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,228,255,.15)}
 .inp[readonly]{color:var(--cyan);font-weight:700}
-input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) hue-rotate(160deg);opacity:.8}
+input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator{filter:invert(1) hue-rotate(160deg);opacity:.8}
 .seg{display:grid;gap:8px}
 .seg.c3{grid-template-columns:repeat(3,1fr)}
 .seg.c2{grid-template-columns:repeat(2,1fr)}
@@ -578,6 +579,10 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
       <div class="qlegend" id="qlegend"></div>
       <div class="note" id="cNote"></div>
     </div>
+    <div class="tw">
+      <div class="field"><label for="iJamA" data-i18n="lJamA"></label><small id="twA"></small><input class="inp" type="time" id="iJamA" required></div>
+      <div class="field"><label for="iJamM" data-i18n="lJamM"></label><small id="twM"></small><input class="inp" type="time" id="iJamM" required></div>
+    </div>
     <div class="field" style="margin-bottom:0"><label data-i18n="lNote"></label><input class="inp" id="iKet" maxlength="500" data-i18n-ph="phNote"></div>
   </div>
 
@@ -729,13 +734,13 @@ const L={
   noteOver:(o,u,y,r)=>`⚠ MELEBIHI jatah cuti ${o} hari! Terpakai ${u} hari di ${y}, tersisa ${r} hari. Data tetap bisa disimpan.`,
   noteUsed:(u,y)=>`Terpakai sebelumnya ${u} hari di ${y} · jatah 30 hari/tahun`,noteName:'Isi nama untuk menghitung sisa cuti crew tersebut.',
   errName:'Nama wajib diisi',errPos:'Pilih jabatan',errDept:'Pilih departemen',errDeptOther:'Tulis nama departemen lain',
-  errType:'Pilih jenis cuti',errStart:'Isi tanggal mulai cuti',errIncomplete:'Lengkapi jenis cuti dan tanggal mulai',
+  errType:'Pilih jenis cuti',errStart:'Isi tanggal mulai cuti',lJamA:'Jam Terakhir Kerja *',lJamM:'Jam Mulai Kerja *',dJamA:'Terakhir Kerja',dJamM:'Mulai Kerja',errJamA:'Isi jam terakhir kerja',errJamM:'Isi jam mulai kerja',errIncomplete:'Lengkapi jenis cuti dan tanggal mulai',
   tSavedOver:o=>'⚠ Tersimpan, tapi MELEBIHI jatah cuti '+o+' hari',tUpdated:'Data diperbarui ✓',tSaved:s=>'Cuti tersimpan ✓ · sisa '+s+' hari',
   dTotal:y=>'Total Terpakai '+y,dStatus:'Status',dOver:o=>'⚠ MELEBIHI jatah '+o+' hari',dNext:'Masa Cuti Berikutnya',dNote:'Keterangan',
   cfDel:(n,d)=>'Hapus data cuti '+n+' ('+d+')?',tDeleted:'Data dihapus',
   fileSaved:n=>'File tersimpan di:\nDocuments/CrewLeaveRecord/'+n+'\n\nBagikan / kirim file ini sekarang?',saveTo:'Simpan file ke...',
   tBackup:'Backup dibuat ✓',tRestored:n=>n+' data dipulihkan ✓',tBadFile:'File backup tidak valid',tNoData:y=>'Tidak ada data di '+y,
-  csvHead:['Nama','Jabatan','Departemen','Jenis Cuti','Lama (hari)','Hari di Tahun Ini','Mulai Cuti','Berakhir Cuti','Sisa Cuti','Status','Keterangan','Persetujuan'],
+  csvHead:['Nama','Jabatan','Departemen','Jenis Cuti','Lama (hari)','Hari di Tahun Ini','Mulai Cuti','Berakhir Cuti','Sisa Cuti','Status','Keterangan','Persetujuan','Jam Terakhir Kerja','Jam Mulai Kerja'],
   csvOver:'MELEBIHI JATAH',tCsv:'CSV dibuat ✓',tEmpty:'Data sudah kosong',cfWipe:'Hapus SEMUA data cuti? Sebaiknya backup dulu.',
   wipeWord:'HAPUS',pWipe:w=>'Ketik '+w+' untuk konfirmasi',tWiped:'Semua data dihapus',storeLine:(n,kb)=>n+' data cuti · '+kb+' KB',
   yearLbl:y=>'Tahun '+y,lastLine:(t,d)=>`Terakhir: ${t} · selesai ${d}`,noData:'Belum ada data.',noDataYear:y=>`Belum ada data cuti di ${y}.`,
@@ -809,13 +814,13 @@ const L={
   noteOver:(o,u,y,r)=>`⚠ OVER the allowance by ${o} ${o===1?'day':'days'}! Used ${u} days in ${y}, ${r} days left. The record can still be saved.`,
   noteUsed:(u,y)=>`Previously used ${u} days in ${y} · 30 days/year allowance`,noteName:'Enter a name to calculate that crew member\'s remaining leave.',
   errName:'Name is required',errPos:'Choose a position',errDept:'Choose a department',errDeptOther:'Type the other department name',
-  errType:'Choose a leave type',errStart:'Enter the leave start date',errIncomplete:'Complete the leave type and start date',
+  errType:'Choose a leave type',errStart:'Enter the leave start date',lJamA:'Last Working Time *',lJamM:'Start Working Time *',dJamA:'Last Working',dJamM:'Start Working',errJamA:'Enter the last working time',errJamM:'Enter the start working time',errIncomplete:'Complete the leave type and start date',
   tSavedOver:o=>'⚠ Saved, but OVER the allowance by '+o+(o===1?' day':' days'),tUpdated:'Record updated ✓',tSaved:s=>'Leave saved ✓ · '+s+(s===1?' day':' days')+' left',
   dTotal:y=>'Total Used '+y,dStatus:'Status',dOver:o=>'⚠ OVER allowance by '+o+(o===1?' day':' days'),dNext:'Next Leave Due',dNote:'Remarks',
   cfDel:(n,d)=>'Delete the leave record of '+n+' ('+d+')?',tDeleted:'Record deleted',
   fileSaved:n=>'File saved to:\nDocuments/CrewLeaveRecord/'+n+'\n\nShare / send this file now?',saveTo:'Save file to...',
   tBackup:'Backup created ✓',tRestored:n=>n+(n===1?' record':' records')+' restored ✓',tBadFile:'Invalid backup file',tNoData:y=>'No data in '+y,
-  csvHead:['Name','Position','Department','Leave Type','Duration (days)','Days This Year','Leave Start','Leave End','Remaining Leave','Status','Remarks','Approval'],
+  csvHead:['Name','Position','Department','Leave Type','Duration (days)','Days This Year','Leave Start','Leave End','Remaining Leave','Status','Remarks','Approval','Last Working Time','Start Working Time'],
   csvOver:'OVER ALLOWANCE',tCsv:'CSV created ✓',tEmpty:'No data to delete',cfWipe:'Delete ALL leave data? Make a backup first.',
   wipeWord:'DELETE',pWipe:w=>'Type '+w+' to confirm',tWiped:'All data deleted',storeLine:(n,kb)=>n+(n===1?' leave record':' leave records')+' · '+kb+' KB',
   yearLbl:y=>'Year '+y,lastLine:(t,d)=>`Last: ${t} · ended ${d}`,noData:'No data yet.',noDataYear:y=>`No leave data in ${y}.`,
@@ -1165,6 +1170,7 @@ function calc(){
   [...$('qdRow').children].forEach(b=>b.classList.toggle('on',b.dataset.v===m));
   const yr0=m?parseD(m).getFullYear():year;
   const tmp=t&&m?{mulai:m,akhir:addDays(m,t.d-1),hari:t.d}:null;
+  $('twA').textContent=m?fmt(m):'–';$('twM').textContent=tmp&&t.d?fmt(addDays(tmp.akhir,1)):'–'; // hari terakhir kerja = mulai cuti, mulai kerja = sehari setelah cuti
   const part=y=>tmp?daysIn(tmp,y):(t?t.d:0);
   qbar(nama.trim()?usedDays(nama,yr0,editId):0,part(yr0));
   if(!t){$('cHari').textContent='–';$('cAkhir').textContent='–';$('cSisa').textContent='–';
@@ -1200,7 +1206,7 @@ function openForm(rec){
   renderQuickCrew();
   {const c=role()==='crew';$('iNama').readOnly=c&&!!rec;if(c){$('iNama').value=rec?rec.nama:sync.crewName||'';$('quickCrew').classList.add('hidden');
     if(!rec){const p=[...data].sort((a,b)=>b.mulai.localeCompare(a.mulai))[0];if(p){setPos(p.jabatan);setDept(p.dept,p.deptOther)}}}}
-  $('iMulai').value=rec?rec.mulai:today();$('iKet').value=rec?(rec.ket||''):'';
+  $('iMulai').value=rec?rec.mulai:today();$('iJamA').value=rec&&rec.lastTime||'';$('iJamM').value=rec&&rec.startTime||'';$('iKet').value=rec?(rec.ket||''):'';
   calc();open('shForm');
 }
 $('bAdd').onclick=()=>openForm(null);
@@ -1218,12 +1224,13 @@ $('bSave').onclick=()=>{
   if(!isoOk($('iMulai').value))return toast(T('errStart'));
   calc();
   if(!calcState.ok)return toast(T(form.jenis==='lain'?($('iAkhir').value?'errEnd':'noteEnd'):'errIncomplete'));
+  for(const [i,m] of [['iJamA','errJamA'],['iJamM','errJamM']])if(!timeOk($(i).value))return toast(T(m),true),$(i).scrollIntoView({block:'center'}),$(i).focus();
   if(role()==='crew'&&!strokes.length)return toast(T('needSign'),true),$('sigPad').scrollIntoView({block:'center'});
   if(role()==='crew')sync.crewName=nama;
   const wasEdit=!!editId;
   const rec={id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,7),
     nama,jabatan:jab,dept:form.dept,deptOther:form.dept==='Other'?$('iDeptOther').value.trim():'',
-    jenis:form.jenis,jenisLain:form.jenis==='lain'?$('iLain').value.trim().replace(/\s+/g,' '):'',sign:signStr(),hari:calcState.hari,mulai:$('iMulai').value,akhir:calcState.akhir,ket:$('iKet').value.trim(),
+    jenis:form.jenis,jenisLain:form.jenis==='lain'?$('iLain').value.trim().replace(/\s+/g,' '):'',sign:signStr(),lastTime:$('iJamA').value,startTime:$('iJamM').value,hari:calcState.hari,mulai:$('iMulai').value,akhir:calcState.akhir,ket:$('iKet').value.trim(),
     ...stKeep(editId),created:editId?(data.find(r=>r.id===editId)||{}).created||Date.now():Date.now(),updated:Math.max(Date.now(),((data.find(r=>r.id===editId)||{}).updated||0)+1)};
   if(editId&&data.some(r=>r.id===editId))data=data.map(r=>r.id===editId?rec:r);else data.push(rec);
   save();year=parseD(rec.mulai).getFullYear();closeAll();render();
@@ -1257,7 +1264,7 @@ function openDet(id){
   $('dTitle').textContent=r.nama;
   const y=parseD(r.mulai).getFullYear(), ys=yearsOf(r), sa=sisaMin(r);
   const rows=[[T('lPos'),r.jabatan],[T('lDept'),deptName(r)],[T('lType'),tName(r)],[T('cDur'),D(r.hari)],
-    [T('lStart'),fmt(r.mulai)],[T('cEnd'),fmt(r.akhir)],...(ys.length>1?[[T('dSplit'),splitTxt(r)],...ys.map(yy=>[T('cLeft')+' '+yy,D(sisaAfter(r,yy)),sisaAfter(r,yy)<0])]:[[T('cLeft'),D(sa),sa<0]]),
+    [T('lStart'),fmt(r.mulai)],[T('cEnd'),fmt(r.akhir)],[T('dJamA'),fmt(r.mulai)+' · '+(r.lastTime||'–')],[T('dJamM'),fmt(addDays(endOf(r),1))+' · '+(r.startTime||'–')],...(ys.length>1?[[T('dSplit'),splitTxt(r)],...ys.map(yy=>[T('cLeft')+' '+yy,D(sisaAfter(r,yy)),sisaAfter(r,yy)<0])]:[[T('cLeft'),D(sa),sa<0]]),
     ...ys.map(yy=>[T('dTotal',yy),D(usedDays(r.nama,yy))])];
   rows.push([T('lApp'),L[lang].st[stOf(r)],stOf(r)==='rejected']);
   if(r.by&&stOf(r)!=='pending')rows.push([T('lBy'),r.by+(r.at?' · '+fmt(r.at):'')]);
@@ -1368,7 +1375,7 @@ $('bCsv').onclick=()=>{
   const rows=data.filter(r=>daysIn(r,year)>0).sort((a,b)=>a.nama.localeCompare(b.nama)||a.mulai.localeCompare(b.mulai));
   if(!rows.length)return toast(T('tNoData',year));
   const q=v=>'"'+(typeof v==='string'&&/^\s*[=+\-@]/.test(v)?"'":'')+String(v??'').replace(/"/g,'""')+'"';
-  const csv='\ufeff'+[T('csvHead').map(q).join(',')].concat(rows.map(r=>[r.nama,r.jabatan,deptName(r),tName(r),r.hari,daysIn(r,year),fmt(r.mulai),fmt(r.akhir),sisaAfter(r,year),sisaAfter(r,year)<0?T('csvOver'):'OK',r.ket,L[lang].st[stOf(r)]].map(q).join(','))).join('\r\n');
+  const csv='\ufeff'+[T('csvHead').map(q).join(',')].concat(rows.map(r=>[r.nama,r.jabatan,deptName(r),tName(r),r.hari,daysIn(r,year),fmt(r.mulai),fmt(r.akhir),sisaAfter(r,year),sisaAfter(r,year)<0?T('csvOver'):'OK',r.ket,L[lang].st[stOf(r)],r.lastTime||'',r.startTime||''].map(q).join(','))).join('\r\n');
   download('crew-leave-'+year+'.csv',csv,'text/csv');toast(T('tCsv'))};
 $('bWipe').onclick=()=>{if(!data.length)return toast(T('tEmpty'));
   if(!confirm(T(sync?'cfWipeOn':'cfWipe')))return;
@@ -1455,7 +1462,7 @@ ${two(row('Name :','14mm',v(r&&r.nama)),row('Department :','25mm',v(r&&deptName(
 <tr><td colspan="2">Date (Subject to approval)</td><td rowspan="2">No of Days</td><td rowspan="2">Type of Leave</td></tr><tr><td>From</td><td>To</td></tr>
 <tr class="v"><td>${r?d(r.mulai):''}</td><td>${r?d(endOf(r)):''}</td><td>${r?+r.hari:''}</td><td>${r?esc((L.en.types[r.jenis]||r.jenis)+(r.jenis==='lain'&&r.jenisLain?': '+r.jenisLain:'')).toUpperCase():''}</td></tr>
 <tr><td colspan="2">Last working Day / Time</td><td colspan="2">Start working Day / Time</td></tr>
-<tr class="v"><td class="t">Date : ${r?d(r.mulai):''}</td><td class="t">Time :</td><td class="t">Date : ${r?d(addDays(endOf(r),1)):''}</td><td class="t">Time :</td></tr></table>
+<tr class="v"><td class="t">Date : ${r?d(r.mulai):''}</td><td class="t">Time : ${r?esc(r.lastTime||''):''}</td><td class="t">Date : ${r?d(addDays(endOf(r),1)):''}</td><td class="t">Time : ${r?esc(r.startTime||''):''}</td></tr></table>
 ${two(row('Date of Application :','37mm',r&&r.created&&iso(new Date(r.created))<=r.mulai?d(iso(new Date(r.created))):''),r&&r.sign?lab('Employee Signature :','37mm')+signLine(r.sign):row('Employee Signature :','37mm'))}
 ${two(row('Date of Approval :','37mm',r&&stOf(r)==='approved'&&r.at?d(r.at):''),row('Approved by :','37mm'))}
 <div class="of">FOR OFFICE RECORD ONLY (DO NOT FILL IN THIS PART)</div><div style="margin-bottom:5mm">Employee Particulars</div>
@@ -1495,11 +1502,12 @@ function markDirty(){
   snap=now;
 }
 function queueSync(ms){clearTimeout(syncT);if(sync&&!locked)syncT=setTimeout(()=>doSync(),ms)}
+const timeOk=s=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 const isoOk=s=>/^20\d\d-\d\d-\d\d$/.test(s)&&iso(parseD(s))===s;
 function fromServer(r){
   if(!r||!/^[A-Za-z0-9_-]{1,40}$/.test(r.id)||!r.nama||!isoOk(r.mulai)||!isoOk(r.akhir)||!TYPES.some(t=>t.k===r.jenis))return null;
   return{id:r.id,nama:String(r.nama),jabatan:String(r.jabatan||''),dept:DEPTS.includes(r.dept)?r.dept:'Other',deptOther:String(r.deptOther||''),
-    jenis:r.jenis,jenisLain:String(r.jenisLain||''),sign:signOk(r.sign)?r.sign:'',hari:+r.hari||0,mulai:r.mulai,akhir:r.akhir,ket:String(r.ket||''),status:ST.includes(r.status)?r.status:'pending',by:String(r.by||''),at:isoOk(r.at)?r.at:'',note:String(r.note||''),created:+r.created||0,updated:+r.updated||0};
+    jenis:r.jenis,jenisLain:String(r.jenisLain||''),sign:signOk(r.sign)?r.sign:'',lastTime:timeOk(r.lastTime)?r.lastTime:'',startTime:timeOk(r.startTime)?r.startTime:'',hari:+r.hari||0,mulai:r.mulai,akhir:r.akhir,ket:String(r.ket||''),status:ST.includes(r.status)?r.status:'pending',by:String(r.by||''),at:isoOk(r.at)?r.at:'',note:String(r.note||''),created:+r.created||0,updated:+r.updated||0};
 }
 async function callSync(code,changes,op,login){
   let slow=false;const ac=new AbortController(),t=setTimeout(()=>{slow=true;ac.abort()},75000); // server Google kadang perlu semenit untuk 'bangun'
