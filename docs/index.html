@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-B/Ul0FG9iy9HPa1Y9KzoDn8W94mT+8tT6RtiimmNubY=' 'sha256-MWuyPANniLSpUtKp+q7ZSf5ulhl6+YTZ+a0zEDXYOVU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-j1Os9ynBL+kqZnujtLNXyjFHJVTaktVDnAkda7TyLcE=' 'sha256-MWuyPANniLSpUtKp+q7ZSf5ulhl6+YTZ+a0zEDXYOVU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#070b18">
@@ -133,6 +133,10 @@ button,input,select{font:inherit;color:inherit}
 
 .field{margin-bottom:14px}
 #tbCrew th.n{text-align:right}
+.ubar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 16px}
+.ubar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--muted)}
+.ubar button{flex:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,84,112,.5);background:rgba(255,84,112,.12);color:#ff9aaa;font-weight:700;font-size:13.5px;cursor:pointer}
+.ubar button:hover,.ubar button:focus-visible{background:rgba(255,84,112,.24)}.ubar svg{width:17px;height:17px}
 .tw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;align-items:end}.tw>.field{min-width:0}.t12{display:grid;grid-template-columns:1fr auto 1fr 1.15fr;gap:6px;align-items:center}.t12 .inp{min-width:0;min-height:48px;padding:10px 4px;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none;color:var(--text);cursor:pointer}.t12 option{background:#111a36;color:#e8eeff}@media(max-width:560px){.tw{grid-template-columns:1fr!important;gap:0!important}}.tw small{display:block;font-size:12px;color:var(--cyan);margin:-2px 0 7px;min-height:15px}
 .field label{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;font-weight:600}
 .inp{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:13px 14px;outline:0;transition:.2s}
@@ -444,6 +448,7 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
     <button class="info-btn lang-btn" id="bLang" data-i18n-aria="langTitle"><span id="langLbl">EN</span></button>
     <button class="info-btn" id="bInfo" data-i18n-aria="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
   </header>
+  <div class="ubar hidden" id="ubar"><span id="ubMe"></span><button type="button" id="bOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9"/></svg>Log Out</button></div>
 
   <section class="stats">
     <div class="stat" style="--c:var(--cyan)"><b id="sCrew">0</b><small data-i18n="stCrew"></small></div>
@@ -705,12 +710,12 @@ const L={
   gSign:'Tanda Tangan',signHint:'Tanda tangani di kotak putih. Akan tampil di Leave Form.',signClear:'Hapus Tanda Tangan',lSign:'Tanda Tangan',
   pfBtn:'Cetak Leave Form',pfT:'Leave Form',pfP:'Cetak formulir kosong untuk diisi tangan. Untuk formulir yang terisi otomatis, buka salah satu data cuti lalu tekan Cetak Leave Form.',pfBlank:'Cetak Formulir Kosong',pfErr:'Gagal membuka menu cetak',
   onT:'Google Sheets (Online)',onP:'Hubungkan ke Google Sheets Anda supaya data sama di semua HP. Tanpa sinyal aplikasi tetap bisa dipakai, data dikirim saat internet ada lagi.',
-  onPh:'Kode sinkron, contoh ABCD-EFGH-JKLM',onConnect:'Hubungkan',onNow:'Sinkron Sekarang',onOff:'Keluar',
+  onPh:'Kode sinkron, contoh ABCD-EFGH-JKLM',onConnect:'Hubungkan',onNow:'Sinkron Sekarang',onOff:'Log Out',
   
   sWork:'Menyinkronkan...',sOk:t=>'✓ Tersinkron '+t,sWait:n=>n+' perubahan menunggu internet',sNet:'Tidak ada koneksi. Data aman di HP.',
   sCode:'Sesi berakhir atau password diganti. Silakan keluar lalu masuk lagi.',sBusy:'Server sedang sibuk, dicoba lagi otomatis.',sServer:'Server Google bermasalah, dicoba lagi otomatis.',
   sBad:n=>n+' baris di Sheet belum lengkap',tConnected:'Terhubung ke Google Sheets ✓',errCode:'Isi kode sinkron',
-  cfOff:'Putuskan dari Google Sheets? Data di HP dan di Sheet tetap ada.',cfOffPend:n=>'Ada '+n+' perubahan yang belum terkirim ke Sheet. Tetap putuskan?',tOff:'Koneksi diputus',
+  cfOff:'Putuskan dari Google Sheets? Data di HP dan di Sheet tetap ada.',cfOffPend:n=>'Ada '+n+' perubahan yang belum terkirim ke Sheet. Tetap putuskan?',tOff:'Anda sudah log out',
   cfWipeOn:'Hapus semua data dari HP ini dan putuskan dari Google Sheets? Data di Google Sheets TIDAK terhapus.',
   bkT:'Backup Data',bkP:'Simpan semua data ke file .json di HP.',bkBtn:'Backup (.json)',
   rsT:'Pulihkan Data',rsP:'Ambil data dari file backup .json. Data yang sama tidak akan dobel.',rsBtn:'Pilih File Backup',
@@ -785,12 +790,12 @@ const L={
   gSign:'Signature',signHint:'Sign in the white box. It appears on the Leave Form.',signClear:'Clear Signature',lSign:'Signature',
   pfBtn:'Print Leave Form',pfT:'Leave Form',pfP:'Print a blank form to fill in by hand. For a form that is filled in automatically, open a leave record and tap Print Leave Form.',pfBlank:'Print Blank Form',pfErr:'Could not open the print menu',
   onT:'Google Sheets (Online)',onP:'Connect to your Google Sheets so every phone shows the same data. The app still works without signal and sends changes once you are back online.',
-  onPh:'Sync code, e.g. ABCD-EFGH-JKLM',onConnect:'Connect',onNow:'Sync Now',onOff:'Sign Out',
+  onPh:'Sync code, e.g. ABCD-EFGH-JKLM',onConnect:'Connect',onNow:'Sync Now',onOff:'Log Out',
   
   sWork:'Syncing...',sOk:t=>'✓ Synced '+t,sWait:n=>n+(n===1?' change':' changes')+' waiting for internet',sNet:'No connection. Your data is safe on the phone.',
   sCode:'Session ended or the password was changed. Please sign out and sign in again.',sBusy:'The server is busy, retrying automatically.',sServer:'Google server problem, retrying automatically.',
   sBad:n=>n+(n===1?' row':' rows')+' in the Sheet incomplete',tConnected:'Connected to Google Sheets ✓',errCode:'Enter the sync code',
-  cfOff:'Disconnect from Google Sheets? The data on the phone and in the Sheet is kept.',cfOffPend:n=>n+(n===1?' change has':' changes have')+' not reached the Sheet yet. Disconnect anyway?',tOff:'Disconnected',
+  cfOff:'Disconnect from Google Sheets? The data on the phone and in the Sheet is kept.',cfOffPend:n=>n+(n===1?' change has':' changes have')+' not reached the Sheet yet. Disconnect anyway?',tOff:'You are logged out',
   cfWipeOn:'Delete all data from this phone and disconnect from Google Sheets? The data in Google Sheets is NOT deleted.',
   bkT:'Backup Data',bkP:'Save all data to a .json file on the phone.',bkBtn:'Backup (.json)',
   rsT:'Restore Data',rsP:'Load data from a .json backup file. Duplicate records are skipped.',rsBtn:'Choose Backup File',
@@ -1602,6 +1607,7 @@ function renderSync(){
   $('modeLbl').textContent=(sync&&sync.me&&role()!=='admin'?ROLE[role()].toUpperCase():'RECORD')+' · '+(!sync?'OFFLINE':syncErr?'ONLINE ⚠':syncing?'ONLINE ↻':'ONLINE ✓');
   $('onSetup').classList.toggle('hidden',!!sync);$('onLive').classList.toggle('hidden',!sync);
   $('onMe').textContent=sync&&sync.me?T('meIs',sync.me.name,ROLE[sync.me.role]):'';applyRole();
+  $('ubar').classList.toggle('hidden',!sync);$('ubMe').textContent=!sync||!sync.me?'':'👤 '+(norm(sync.me.name)===sync.me.role||!sync.me.name?ROLE[sync.me.role]:T('meIs',sync.me.name,ROLE[sync.me.role]));
   $('onStat').textContent=sync?syncMsg():'';$('onStat').style.color=syncErr?'var(--amber)':'var(--cyan)';
 }
 async function connect(){
@@ -1687,6 +1693,7 @@ $('uList').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;const u
   else if(k==='del'){if(confirm(T('uCfDel',u.name)))userOp({type:'del',id:u.id})}
   else userOp({type:'active',id:u.id,active:!u.active})};
 $('bSyncNow').onclick=()=>doSync();
+$('bOut').onclick=()=>$('bOff').click();
 $('bOff').onclick=()=>{const n=Object.keys(sync.dirty).length;if(!confirm(n?T('cfOffPend',n):T('cfOut')))return;const own=role()==='admin';sync=null;accounts=null;crewNames=[];$('cnName').value='';$('lgUser').value='';{if(own&&n)try{localStorage.setItem('crewLeave.unsent',JSON.stringify(data))}catch(e){}data=[];localStorage.setItem(KEY,'[]');localStorage.removeItem(SAFE_KEY);localStorage.removeItem('crewLeave.offline');snap=snapOf();closeAll();render()}renderUsers();lock();syncErr='';saveSync();renderSync();toast(T('tOff'))};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueSync(200)});
 window.addEventListener('online',()=>queueSync(500));
