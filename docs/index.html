@@ -388,6 +388,7 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
 .login>div{width:min(400px,100%);text-align:center}.login .logo{width:92px;height:92px;border-radius:26px;margin:0 auto 18px}.login h2{letter-spacing:.12em;margin-bottom:6px}.login p{color:var(--muted);font-size:13.5px;line-height:1.5;margin-bottom:18px}
 .login .inp{text-align:center;letter-spacing:.08em;margin-bottom:12px}.login .lk{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px;margin-top:18px;cursor:pointer}
 .usr{border-top:1px solid var(--line);padding:12px 0}.usr.off{opacity:.5}.usr .u1{display:flex;justify-content:space-between;gap:8px;align-items:center}.usr code{display:block;font:700 15px ui-monospace,Consolas,monospace;color:var(--cyan);margin:6px 0 0;letter-spacing:.06em;user-select:all}
+.usr .acts .u-del{background:rgba(255,84,112,.16);color:var(--red)!important}
 .usr .acts button{font-size:12px;padding:8px 11px;color:var(--text);font-weight:700}
 /* jenis Others + tanda tangan */
 .type-seg .opt.lain{grid-column:1/-1;padding:11px}
@@ -499,7 +500,7 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
       <div id="onSetup"><button class="btn" id="bOn" data-i18n="lgBtn"></button></div>
       <div id="onLive" class="hidden"><p id="onMe" style="color:var(--text);font-weight:700;margin-bottom:4px"></p><p id="onStat"></p><div class="btns"><button class="btn" id="bSyncNow" data-i18n="onNow"></button><button class="btn ghost" id="bOff" data-i18n="onOff"></button></div></div></div>
     <div class="set-card only-admin hidden" id="usrCard"><h4 data-i18n="uT"></h4><p data-i18n="uP"></p>
-      <div id="uList"></div><div class="field" style="margin-top:14px"><label data-i18n="uNew"></label><div class="seg c2" id="segRole" style="margin-bottom:8px"><div class="opt on" data-v="hr">HR</div><div class="opt" data-v="admin">Admin</div></div>
+      <div id="uList"></div><div class="field" style="margin-top:14px"><label data-i18n="uNew"></label><div class="seg c2" id="segRole" style="margin-bottom:8px"><div class="opt on" data-v="hr">HR</div><div class="opt" data-v="admin">Admin</div><div class="opt" data-v="crew">Crew</div></div>
         <input class="inp" id="uName" maxlength="80" data-i18n-ph="uPh" autocomplete="off" style="margin-bottom:8px"><input class="inp" id="uUser" maxlength="30" data-i18n-ph="lgUserPh" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-bottom:8px"><input class="inp" id="uPass" type="password" maxlength="100" data-i18n-ph="uPassPh" autocomplete="new-password"></div>
       <button class="btn" id="uAdd" data-i18n="uAdd"></button></div>
     <div class="set-card"><h4 data-i18n="storeT"></h4><p data-i18n="storeP"></p><p id="storeInfo" style="color:var(--cyan);margin:0"></p></div>
@@ -687,8 +688,8 @@ const L={
   needSign:'Tanda tangani dulu di kotak putih',sendReq:'Kirim Permohonan',onlyApproved:'Formulir bisa dicetak setelah disetujui',denied:n=>n+' perubahan ditolak server karena tidak diizinkan',crewNew:'Tekan <b style="color:var(--cyan)">+</b> untuk mengajukan cuti.',
   meIs:(n,r)=>n+' · '+r,lgP:'Masuk dengan akun Anda. Crew memakai akun crew bersama.',lgUserPh:'Username',lgPassPh:'Password',lgBtn:'Masuk',lgOff:'Pakai tanpa akun (offline)',lgBad:'Username atau password salah',lgLock:'Terlalu banyak percobaan. Coba lagi 10 menit lagi.',lgNeed:'Isi username dan password',
   cnT:'👤 Nama Anda',cnS:'Tulis nama lengkap Anda untuk melihat status permohonan cuti.',cnGo:'Lihat',crewNoName:'Isi nama Anda di atas, atau tekan <b style="color:var(--cyan)">+</b> untuk mengajukan cuti.',cfReplace:'Data offline di perangkat ini akan diganti dengan data dari akun ini. Lanjutkan?',cfOut:'Keluar dari akun ini? Data di perangkat ini dibersihkan, data di server tetap ada.',
-  uT:'Akun Login',uP:'HR: lihat, edit, setujui, tolak, tunda, cetak. Crew: satu akun untuk semua crew; crew dibedakan dari nama yang diisi di formulir. Akun baru bisa dipakai setelah password-nya diatur.',uNew:'Tambah akun HR / Admin',uPh:'Nama lengkap',uPassPh:'Password (minimal 6 karakter)',uAdd:'Tambah Akun',
-  uBName:'Ubah Nama',uBUser:'Ubah Username',uBPass:'Atur Password',uOff:'Nonaktifkan',uOn:'Aktifkan',uDel:'Hapus',uNoPw:'password belum diatur',uAskName:'Nama baru:',uAskUser:'Username baru (huruf kecil, angka, titik, - atau _):',uAskPass:(n,c)=>'Password baru untuk '+n+' (minimal '+c+' karakter):',uCfDel:n=>'Hapus akun '+n+'?',uExists:'Username itu sudah dipakai',uBadUser:'Username 2-30 karakter: huruf, angka, titik, - atau _',uBadPass:'Password terlalu pendek (crew minimal 4, HR/Admin minimal 6) atau diawali/diakhiri spasi',uDone:'Akun diperbarui ✓',
+  uT:'Akun Login',uP:'HR: lihat, edit, setujui, tolak, tunda, cetak. Crew: satu akun untuk semua crew; crew dibedakan dari nama yang diisi di formulir. Akun baru bisa dipakai setelah password-nya diatur.',uCrewOne:'Akun crew sudah ada, cukup satu untuk semua crew',uSelf:'Akun yang sedang Anda pakai tidak bisa dihapus atau dinonaktifkan',uNew:'Tambah akun',uPh:'Nama lengkap',uPassPh:'Password (minimal 6 karakter)',uAdd:'Tambah Akun',
+  uBName:'Ubah Nama',uBUser:'Ubah Username',uBPass:'Atur Password',uOff:'Nonaktifkan',uOn:'Aktifkan',uDel:'Hapus',uNoPw:'password belum diatur',uAskName:'Nama baru:',uAskUser:'Username baru (huruf kecil, angka, titik, - atau _):',uAskPass:(n,c)=>'Password baru untuk '+n+' (minimal '+c+' karakter):',uCfDel:n=>'Hapus akun '+n+'? Akun ini langsung tidak bisa masuk lagi di semua perangkat. Data cuti tetap ada.',uExists:'Username itu sudah dipakai',uBadUser:'Username 2-30 karakter: huruf, angka, titik, - atau _',uBadPass:'Password terlalu pendek (crew minimal 4, HR/Admin minimal 6) atau diawali/diakhiri spasi',uDone:'Akun diperbarui ✓',
   lainOpt:'Others · tanggal bebas',lainDays:'sesuai tanggal',lLain:'Keterangan jenis cuti (opsional)',phLain:'Contoh: Keluarga, Darurat, Sakit',lEnd:'Cuti Berakhir',noteEnd:'Pilih tanggal berakhir cuti.',errEnd:'Tanggal berakhir harus sama atau setelah tanggal mulai (maksimal 366 hari)',
   gSign:'Tanda Tangan',signHint:'Tanda tangani di kotak putih. Akan tampil di Leave Form.',signClear:'Hapus Tanda Tangan',lSign:'Tanda Tangan',
   pfBtn:'Cetak Leave Form',pfT:'Leave Form',pfP:'Cetak formulir kosong untuk diisi tangan. Untuk formulir yang terisi otomatis, buka salah satu data cuti lalu tekan Cetak Leave Form.',pfBlank:'Cetak Formulir Kosong',pfErr:'Gagal membuka menu cetak',
@@ -767,8 +768,8 @@ const L={
   needSign:'Please sign in the white box first',sendReq:'Send Request',onlyApproved:'The form can be printed once it is approved',denied:n=>n+(n===1?' change was':' changes were')+' refused by the server (not allowed)',crewNew:'Tap <b style="color:var(--cyan)">+</b> to request leave.',
   meIs:(n,r)=>n+' · '+r,lgP:'Sign in with your account. Crew use the shared crew account.',lgUserPh:'Username',lgPassPh:'Password',lgBtn:'Sign In',lgOff:'Use without an account (offline)',lgBad:'Wrong username or password',lgLock:'Too many attempts. Try again in 10 minutes.',lgNeed:'Enter the username and password',
   cnT:'👤 Your Name',cnS:'Enter your full name to see the status of your leave requests.',cnGo:'Show',crewNoName:'Enter your name above, or tap <b style="color:var(--cyan)">+</b> to request leave.',cfReplace:'The offline data on this device will be replaced with the data of this account. Continue?',cfOut:'Sign out of this account? The data on this device is cleared; the data on the server is kept.',
-  uT:'Login Accounts',uP:'HR: view, edit, approve, reject, postpone, print. Crew: one account shared by all crew; the name entered on the form tells crew apart. An account works once its password is set.',uNew:'Add HR / Admin account',uPh:'Full name',uPassPh:'Password (at least 6 characters)',uAdd:'Add Account',
-  uBName:'Rename',uBUser:'Change Username',uBPass:'Set Password',uOff:'Deactivate',uOn:'Activate',uDel:'Delete',uNoPw:'password not set',uAskName:'New name:',uAskUser:'New username (lowercase letters, digits, dot, - or _):',uAskPass:(n,c)=>'New password for '+n+' (at least '+c+' characters):',uCfDel:n=>'Delete the account '+n+'?',uExists:'That username is already used',uBadUser:'Username must be 2-30 characters: letters, digits, dot, - or _',uBadPass:'The password is too short (crew 4+, HR/Admin 6+) or starts/ends with a space',uDone:'Accounts updated ✓',
+  uT:'Login Accounts',uP:'HR: view, edit, approve, reject, postpone, print. Crew: one account shared by all crew; the name entered on the form tells crew apart. An account works once its password is set.',uCrewOne:'The crew account already exists; one is shared by all crew',uSelf:'You cannot delete or deactivate the account you are using',uNew:'Add account',uPh:'Full name',uPassPh:'Password (at least 6 characters)',uAdd:'Add Account',
+  uBName:'Rename',uBUser:'Change Username',uBPass:'Set Password',uOff:'Deactivate',uOn:'Activate',uDel:'Delete',uNoPw:'password not set',uAskName:'New name:',uAskUser:'New username (lowercase letters, digits, dot, - or _):',uAskPass:(n,c)=>'New password for '+n+' (at least '+c+' characters):',uCfDel:n=>'Delete the account '+n+'? It can no longer sign in on any device. The leave data is kept.',uExists:'That username is already used',uBadUser:'Username must be 2-30 characters: letters, digits, dot, - or _',uBadPass:'The password is too short (crew 4+, HR/Admin 6+) or starts/ends with a space',uDone:'Accounts updated ✓',
   lainOpt:'Others · choose dates',lainDays:'by dates',lLain:'Leave type details (optional)',phLain:'Example: Family, Emergency, Medical',lEnd:'Leave End',noteEnd:'Choose the leave end date.',errEnd:'The end date must be on or after the start date (366 days maximum)',
   gSign:'Signature',signHint:'Sign in the white box. It appears on the Leave Form.',signClear:'Clear Signature',lSign:'Signature',
   pfBtn:'Print Leave Form',pfT:'Leave Form',pfP:'Print a blank form to fill in by hand. For a form that is filled in automatically, open a leave record and tap Print Leave Form.',pfBlank:'Print Blank Form',pfErr:'Could not open the print menu',
@@ -1499,7 +1500,7 @@ async function doSync(){
   // Sheet kosong atau diganti: jangan hapus data HP, kirim ulang semuanya
   if(res.me){const was=JSON.stringify(me0.me);me0.me={name:String(res.me.name||''),role:ROLE[res.me.role]?res.me.role:'crew'};if(JSON.stringify(me0.me)!==was){saveSync();applyLang()}}
   if(res.token&&me0.code!==res.token){me0.code=res.token;saveSync()}
-  if(res.users)accounts={list:res.users};renderUsers();
+  if(res.users)accounts={list:res.users,self:res.me&&res.me.id};renderUsers();
   if(res.denied)toast(T('denied',res.denied),true);
   if(role()==='admin'&&((res.empty&&data.length)||(me0.db&&me0.db!==res.db))){
     me0.db=res.db;me0.decide=me0.decide||{};data.forEach(r=>{me0.dirty[r.id]=1;me0.decide[r.id]=stOf(r)});saveSync();renderSync();
@@ -1562,15 +1563,16 @@ $('reqPanel').onclick=e=>{const w=e.target.closest('.who');if(w)openCrew(w.datas
 let accounts=null,newRole='hr';
 function renderUsers(){
   $('usrCard').classList.toggle('hidden',!(sync&&role()==='admin'&&accounts));if(!accounts)return;
-  const main=accounts.list.find(u=>u.role==='admin');
+  // akun crew cukup satu: pilihan Crew hanya muncul kalau akunnya belum ada
+  const noCrew=!accounts.list.some(u=>u.role==='crew');$('segRole').className='seg '+(noCrew?'c3':'c2');$('segRole').lastElementChild.classList.toggle('hidden',!noCrew);if(!noCrew&&newRole==='crew'){newRole='hr';setSeg('segRole','hr')}
   $('uList').innerHTML=accounts.list.map(u=>`<div class="usr ${u.active?'':'off'}" data-id="${esc(u.id)}"><div class="u1"><b>${esc(u.name)}</b><span class="tag">${ROLE[u.role]||''}</span></div><span class="un">${T('lgUserPh')}: <b>${esc(u.user)}</b>${u.hasPw?'':' · <em>'+T('uNoPw')+'</em>'}</span>
-    <div class="acts"><button type="button" data-u="pass">${T('uBPass')}</button><button type="button" data-u="user">${T('uBUser')}</button><button type="button" data-u="name">${T('uBName')}</button>${u===main?'':`<button type="button" data-u="active">${T(u.active?'uOff':'uOn')}</button>`}${u===main||u.role==='crew'?'':`<button type="button" data-u="del">${T('uDel')}</button>`}</div></div>`).join('');
+    <div class="acts"><button type="button" data-u="pass">${T('uBPass')}</button><button type="button" data-u="user">${T('uBUser')}</button><button type="button" data-u="name">${T('uBName')}</button>${u.id===accounts.self?'':`<button type="button" data-u="active">${T(u.active?'uOff':'uOn')}</button>`}${u.id===accounts.self?'':`<button type="button" class="u-del" data-u="del">${T('uDel')}</button>`}</div></div>`).join('');
 }
 async function userOp(op){
   const r=await callSync(sync.code,[],op);
-  if(!r.ok){toast(T({net:'sNet',exists:'uExists',username:'uBadUser',password:'uBadPass',input:'errName',busy:'sBusy',code:'sCode'}[r.err]||'sServer'),true);return false}
+  if(!r.ok){toast(T({net:'sNet',exists:'uExists',crewexists:'uCrewOne',self:'uSelf',username:'uBadUser',password:'uBadPass',input:'errName',busy:'sBusy',code:'sCode'}[r.err]||'sServer'),true);return false}
   if(r.token)sync.code=r.token;if(r.me)sync.me={name:String(r.me.name),role:'admin'};saveSync();
-  accounts={list:r.users||[]};renderUsers();renderSync();toast(T('uDone'));return true;
+  accounts={list:r.users||[],self:r.me&&r.me.id};renderUsers();renderSync();toast(T('uDone'));return true;
 }
 $('segRole').onclick=e=>{const o=e.target.closest('.opt');if(o){newRole=o.dataset.v;setSeg('segRole',newRole)}};
 $('uAdd').onclick=async()=>{const name=$('uName').value.trim();if(!name)return toast(T('errName'));if(await userOp({type:'add',name,role:newRole,user:$('uUser').value.trim(),pass:$('uPass').value}))$('uName').value=$('uUser').value=$('uPass').value=''};
