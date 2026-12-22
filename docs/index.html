@@ -323,6 +323,37 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
 .pbadge{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:7px;background:var(--bg2);border:1px solid var(--line);display:grid;place-items:center;color:var(--cyan)}
 .pbadge svg{width:12px;height:12px}
 @media(max-width:380px){.icon-seg .opt{font-size:11px}.type-seg .opt .num{font-size:20px}}
+
+/* ---- tampilan PC / laptop: menu kiri, kartu beberapa kolom, formulir di tengah ---- */
+@media(min-width:1000px){
+  body{padding:0 0 32px 232px}
+  html,.sheet{scrollbar-color:#33436f transparent}
+  .toast:not(.show){opacity:0}
+  .wrap{max-width:1360px;padding:22px 32px}
+  .brand h1{font-size:22px}
+  .nav{left:0;top:0;bottom:0;transform:none;width:232px;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;border-radius:0;border-width:0 1px 0 0;padding:26px 16px;box-shadow:none}
+  .nav button{flex-direction:row;gap:12px;font-size:14.5px;padding:12px 14px;transition:.2s}
+  .nav button:hover{background:var(--card)}
+  .nav button.on{background:var(--card2)}
+  .nav .fab{order:-1;width:auto;height:50px;margin:0 0 14px;border-radius:16px;box-shadow:0 0 22px rgba(34,228,255,.35);gap:8px;font-weight:800;font-size:14.5px}
+  .nav .fab:hover{background:var(--grad);filter:brightness(1.1)}
+  .nav .fab svg{width:20px;height:20px}
+  .nav .fab::after{content:attr(aria-label)}
+  .stat{padding:18px 20px}.stat b{font-size:32px}
+  .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:14px;align-items:start}
+  .list .empty{grid-column:1/-1}
+  .rem-panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:4px 12px;align-items:start}
+  .rem-panel h4,.rem-panel>.sub,.rem-panel>p{grid-column:1/-1}
+  .rec,.crew,.hi,.rem[data-n]{transition:border-color .2s}
+  .rec:hover,.crew:hover,.hi:hover{border-color:var(--cyan)}
+  #vDash:not(.hidden),#vSet:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  #vDash>.sec-title,#vSet>.sec-title{grid-column:1/-1;margin-bottom:0}
+  #vDash .dcard,#vSet .set-card{margin:0}
+  #vSet{max-width:1080px}
+  .sheet{left:calc(50% + 116px);right:auto;top:50%;bottom:auto;width:700px;max-height:92vh;border:1px solid var(--line);border-radius:26px;padding:20px 26px 24px;transform:translate(-50%,-46%);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s}
+  .sheet.show{transform:translate(-50%,-50%);opacity:1;visibility:visible}
+  .grab{display:none}
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">

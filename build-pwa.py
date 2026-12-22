@@ -30,7 +30,7 @@ html = html.replace("</head>", head + "</head>").replace("</body>", tail + "</bo
 
 manifest = {
     "name": "Crew Leave Record", "short_name": "Crew Leave", "lang": "id",
-    "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+    "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
     "background_color": "#070b18", "theme_color": "#070b18",
     "icons": [
         {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
