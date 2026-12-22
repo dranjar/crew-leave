@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-107VdhCV3btaoi8eojoMsfujFLdBnF8JBOpKny8IwhA=' 'sha256-MWuyPANniLSpUtKp+q7ZSf5ulhl6+YTZ+a0zEDXYOVU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-B/Ul0FG9iy9HPa1Y9KzoDn8W94mT+8tT6RtiimmNubY=' 'sha256-MWuyPANniLSpUtKp+q7ZSf5ulhl6+YTZ+a0zEDXYOVU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#070b18">
@@ -132,6 +132,7 @@ button,input,select{font:inherit;color:inherit}
 .sheet h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
 
 .field{margin-bottom:14px}
+#tbCrew th.n{text-align:right}
 .tw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;align-items:end}.tw>.field{min-width:0}.t12{display:grid;grid-template-columns:1fr auto 1fr 1.15fr;gap:6px;align-items:center}.t12 .inp{min-width:0;min-height:48px;padding:10px 4px;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none;color:var(--text);cursor:pointer}.t12 option{background:#111a36;color:#e8eeff}@media(max-width:560px){.tw{grid-template-columns:1fr!important;gap:0!important}}.tw small{display:block;font-size:12px;color:var(--cyan);margin:-2px 0 7px;min-height:15px}
 .field label{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;font-weight:600}
 .inp{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:13px 14px;outline:0;transition:.2s}
@@ -573,7 +574,7 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
       <div class="calc-g">
         <div><small data-i18n="cDur"></small><b id="cHari">–</b></div>
         <div class="end"><small data-i18n="cEnd"></small><b id="cAkhir">–</b></div>
-        <div class="left"><small data-i18n="cLeft"></small><b id="cSisa">–</b></div>
+        <div class="left"><small id="cSisaL"></small><b id="cSisa">–</b></div>
       </div>
       <div class="qbar" id="qbar"><i class="u"></i><i class="t"></i><i class="o"></i></div>
       <div class="qlegend" id="qlegend"></div>
@@ -648,7 +649,7 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
 <script>
 (function(){
 'use strict';
-const KEY='crewLeave.records.v1', LANG_KEY='crewLeave.lang', QUOTA=30;
+const KEY='crewLeave.records.v1', LANG_KEY='crewLeave.lang', QUOTA=30; // QUOTA: cadangan kalau crew belum punya cuti reguler; jatah sebenarnya lihat quotaOf
 const TYPES=[
   {k:'bulanan', d:6,  m:1},
   {k:'4bulan',  d:10, m:4},
@@ -684,11 +685,11 @@ const L={
   prevYear:'Tahun sebelumnya',nextYear:'Tahun berikutnya',addAria:'Tambah cuti',
   stCrew:'Total Crew',stNow:'Sedang Cuti',stRec:'Data Cuti',stDays:'Hari Terpakai',
   qPh:'Cari nama / jabatan...',history:'Riwayat Cuti',q2Ph:'Cari crew...',
-  crewTitle:'Sisa Cuti per Crew',quotaNote:'Jatah 30 hari / tahun',resetIn:(y,n)=>`reset 1 Jan ${y} (${n} hari lagi)`,dSplit:'Pembagian per Tahun',
+  crewTitle:'Sisa Cuti per Crew',quotaNote:'Jatah per tahun sesuai jenis cuti',resetIn:(y,n)=>`reset 1 Jan ${y} (${n} hari lagi)`,dSplit:'Pembagian per Tahun',
   noteSplit:(y,d,a)=>`Cuti melewati tahun baru: ${d} hari dihitung ke ${y}, `+a.map(x=>`${x.d} hari ke ${x.y} (jatah baru, sisa ${x.l})`).join(', ')+'.',
   dashTitle:'Dashboard Cuti',nextTitle:'Crew yang Masuk Masa Cuti',nextSub:'Otomatis dari tanggal terakhir cuti + siklus jenis cuti terakhirnya',
-  usedTitle:'Cuti Terpakai per Crew',usedSub:'Hari cuti terpakai dibanding jatah 30 hari',
-  lgUsed:'Terpakai (dalam jatah)',lgOver:'Melebihi jatah',lgLimit:'Batas 30 hari',showTable:'Lihat tabel',
+  usedTitle:'Cuti Terpakai per Crew',usedSub:'Hari cuti terpakai dibanding jatah setahun (Bulanan 72 hari, lainnya 30 hari)',
+  lgUsed:'Terpakai (dalam jatah)',lgOver:'Melebihi jatah',lgLimit:'Batas jatah',showTable:'Lihat tabel',
   monthTitle:'Hari Cuti per Bulan',monthSub:'Total hari cuti seluruh crew menurut bulan mulai cuti',
   deptTitle:'Hari Cuti per Departemen',deptSub:'Total hari cuti terpakai per departemen',
   dataBackup:'Data & Pengaturan',langTitle:'Bahasa',langSub:'Pilih bahasa aplikasi.',
@@ -700,7 +701,7 @@ const L={
   cnT:'👤 Nama Anda',cnS:'Tulis nama lengkap Anda untuk melihat status permohonan cuti.',cnGo:'Lihat',crewNoName:'Isi nama Anda di atas, atau tekan <b style="color:var(--cyan)">+</b> untuk mengajukan cuti.',cfReplace:'Data offline di perangkat ini akan diganti dengan data dari akun ini. Lanjutkan?',cfOut:'Keluar dari akun ini? Data di perangkat ini dibersihkan, data di server tetap ada.',
   uT:'Akun Login',uP:'HR: lihat, edit, setujui, tolak, tunda, cetak. Crew: satu akun untuk semua crew; crew dibedakan dari nama yang diisi di formulir. Akun baru bisa dipakai setelah password-nya diatur.',uCrewOne:'Akun crew sudah ada, cukup satu untuk semua crew',uSelf:'Akun yang sedang Anda pakai tidak bisa dihapus atau dinonaktifkan',uNew:'Tambah akun',uPh:'Nama lengkap',uPassPh:'Password (minimal 6 karakter)',uAdd:'Tambah Akun',
   uBName:'Ubah Nama',uBUser:'Ubah Username',uBPass:'Atur Password',uOff:'Nonaktifkan',uOn:'Aktifkan',uDel:'Hapus',uNoPw:'password belum diatur',uAskName:'Nama baru:',uAskUser:'Username baru (huruf kecil, angka, titik, - atau _):',uAskPass:(n,c)=>'Password baru untuk '+n+' (minimal '+c+' karakter):',uCfDel:n=>'Hapus akun '+n+'? Akun ini langsung tidak bisa masuk lagi di semua perangkat. Data cuti tetap ada.',uExists:'Username itu sudah dipakai',uBadUser:'Username 2-30 karakter: huruf, angka, titik, - atau _',uBadPass:'Password terlalu pendek (crew minimal 4, HR/Admin minimal 6) atau diawali/diakhiri spasi',uDone:'Akun diperbarui ✓',
-  lainOpt:'Others · tanggal bebas',lainDays:'sesuai tanggal',lLain:'Keterangan jenis cuti (opsional)',phLain:'Contoh: Keluarga, Darurat, Sakit',lEnd:'Cuti Berakhir',noteEnd:'Pilih tanggal berakhir cuti.',noteLain:'Jenis Others tidak memotong jatah 30 hari per tahun.',noQuota:'Tidak dipotong (Others)',dQuota:'Jatah 30 Hari',tSavedLain:'Cuti tersimpan ✓ · jatah tidak dipotong',errEnd:'Tanggal berakhir harus sama atau setelah tanggal mulai (maksimal 366 hari)',
+  lainOpt:'Others · tanggal bebas',lainDays:'sesuai tanggal',lLain:'Keterangan jenis cuti (opsional)',phLain:'Contoh: Keluarga, Darurat, Sakit',lEnd:'Cuti Berakhir',noteEnd:'Pilih tanggal berakhir cuti.',noteLain:(n,y)=>`Total Others di ${y}: ${n} hari (termasuk cuti ini). Tidak memotong jatah cuti.`,lainTaken:y=>'Others Diambil '+y,perYear:n=>n+' hari/tahun',tSavedLain:'Cuti tersimpan ✓ · jatah tidak dipotong',errEnd:'Tanggal berakhir harus sama atau setelah tanggal mulai (maksimal 366 hari)',
   gSign:'Tanda Tangan',signHint:'Tanda tangani di kotak putih. Akan tampil di Leave Form.',signClear:'Hapus Tanda Tangan',lSign:'Tanda Tangan',
   pfBtn:'Cetak Leave Form',pfT:'Leave Form',pfP:'Cetak formulir kosong untuk diisi tangan. Untuk formulir yang terisi otomatis, buka salah satu data cuti lalu tekan Cetak Leave Form.',pfBlank:'Cetak Formulir Kosong',pfErr:'Gagal membuka menu cetak',
   onT:'Google Sheets (Online)',onP:'Hubungkan ke Google Sheets Anda supaya data sama di semua HP. Tanpa sinyal aplikasi tetap bisa dipakai, data dikirim saat internet ada lagi.',
@@ -723,16 +724,16 @@ const L={
   cDur:'Lama',cEnd:'Berakhir Cuti',cLeft:'Sisa Cuti',cHint:'Pilih jenis cuti & tanggal mulai — berakhir dan sisa cuti terisi otomatis.',
   lNote:'Keterangan (opsional)',phNote:'Catatan tambahan',save:'Simpan',saveOver:'Simpan (Melebihi Jatah)',cancel:'Batal',
   edit:'Edit',del:'Hapus',close:'Tutup',rules:'Aturan Cuti',rQuota:'Jatah cuti per tahun',
-  rulesHtml:`Tanggal berakhir = tanggal mulai + lama cuti − 1 (hari kalender). Jatah 30 hari di-reset setiap 1 Januari: sisa cuti tahun lalu tidak dibawa ke tahun baru. Sisa cuti = 30 − total hari cuti crew itu yang jatuh di tahun tersebut; cuti yang melewati tahun baru dibagi ke dua tahun. Crew dikenali dari namanya.<br><br>Cuti yang melebihi jatah tetap tersimpan, tetapi ditandai merah ${RED}MELEBIHI</b>.<br><br>Masa cuti berikutnya = 1 hari setelah tanggal berakhir cuti terakhir + siklus jenis cuti terakhir (Bulanan 1 bulan, 4 Bulan 4 bulan, 6 Bulan 6 bulan, Tahunan 12 bulan). Pengecualian: jenis Others tidak memotong jatah 30 hari, tidak punya peringatan cuti berikutnya dan tidak mengubah jadwal cuti rutin.`,
+  rulesHtml:`Tanggal berakhir = tanggal mulai + lama cuti − 1 (hari kalender). Jatah setahun = hari cuti × jumlah siklus dalam 12 bulan: Bulanan 6 × 12 = 72 hari; 4 Bulan, 6 Bulan, dan Tahunan 30 hari. Kalau dalam setahun ada lebih dari satu jenis, dipakai jatah yang terbesar. Jatah di-reset setiap 1 Januari: sisa cuti tahun lalu tidak dibawa ke tahun baru. Sisa cuti = jatah − total hari cuti crew itu yang jatuh di tahun tersebut; cuti yang melewati tahun baru dibagi ke dua tahun. Crew dikenali dari namanya.<br><br>Cuti yang melebihi jatah tetap tersimpan, tetapi ditandai merah ${RED}MELEBIHI</b>.<br><br>Masa cuti berikutnya = 1 hari setelah tanggal berakhir cuti terakhir + siklus jenis cuti terakhir (Bulanan 1 bulan, 4 Bulan 4 bulan, 6 Bulan 6 bulan, Tahunan 12 bulan). Pengecualian: jenis Others hanya dicatat jumlah hari yang diambil dalam tahun itu: tidak memotong jatah, tidak punya peringatan cuti berikutnya dan tidak mengubah jadwal cuti rutin.`,
   bNow:'● SEDANG CUTI',bSoon:'AKAN DATANG',bDone:'SELESAI',bOnleave:'SEDANG CUTI',bBooked:'SUDAH TERJADWAL',bDue:'● MASUK MASA CUTI',bIn:n=>n+' HARI LAGI',
   all:'Semua',nData:n=>n+' data',start:'Mulai',end:'Berakhir',left:'Sisa',
-  overLine:o=>`⚠ MELEBIHI jatah cuti ${o} hari (jatah 30 hari/tahun)`,
+  overLine:(o,q)=>`⚠ MELEBIHI jatah cuti ${o} hari (jatah ${q} hari/tahun)`,
   emptyRec:y=>`Belum ada data cuti di ${y}.<br>Tekan tombol <b style="color:var(--cyan)">+</b> untuk menambah.`,
   emptyCrew:'Belum ada crew.',ringLeft:'SISA',
-  usedOf:(u,y)=>`Terpakai ${u} / 30 hari (${y})`,overShort:o=>` · ⚠ MELEBIHI ${o} hari`,nextDue:'Masa cuti berikutnya:',
+  usedOf:(u,y,q)=>`Terpakai ${u} / ${q} hari (${y})`,overShort:o=>` · ⚠ MELEBIHI ${o} hari`,nextDue:'Masa cuti berikutnya:',
   noteStart:'Masukkan tanggal mulai cuti.',
   noteOver:(o,u,y,r)=>`⚠ MELEBIHI jatah cuti ${o} hari! Terpakai ${u} hari di ${y}, tersisa ${r} hari. Data tetap bisa disimpan.`,
-  noteUsed:(u,y)=>`Terpakai sebelumnya ${u} hari di ${y} · jatah 30 hari/tahun`,noteName:'Isi nama untuk menghitung sisa cuti crew tersebut.',
+  noteUsed:(u,y,q)=>`Terpakai sebelumnya ${u} hari di ${y} · jatah ${q} hari/tahun`,noteName:'Isi nama untuk menghitung sisa cuti crew tersebut.',
   errName:'Nama wajib diisi',errPos:'Pilih jabatan',errDept:'Pilih departemen',errDeptOther:'Tulis nama departemen lain',
   errType:'Pilih jenis cuti',errStart:'Isi tanggal mulai cuti',lJamA:'Jam Terakhir Kerja *',lJamM:'Jam Mulai Kerja *',dJamA:'Terakhir Kerja',dJamM:'Mulai Kerja',errJamA:'Isi jam terakhir kerja',errJamM:'Isi jam mulai kerja',errIncomplete:'Lengkapi jenis cuti dan tanggal mulai',
   tSavedOver:o=>'⚠ Tersimpan, tapi MELEBIHI jatah cuti '+o+' hari',tUpdated:'Data diperbarui ✓',tSaved:s=>'Cuti tersimpan ✓ · sisa '+s+' hari',
@@ -764,11 +765,11 @@ const L={
   prevYear:'Previous year',nextYear:'Next year',addAria:'Add leave',
   stCrew:'Total Crew',stNow:'On Leave',stRec:'Leave Records',stDays:'Days Used',
   qPh:'Search name / position...',history:'Leave History',q2Ph:'Search crew...',
-  crewTitle:'Remaining Leave per Crew',quotaNote:'30 days / year allowance',resetIn:(y,n)=>`resets 1 Jan ${y} (in ${n} ${n===1?'day':'days'})`,dSplit:'Split by Year',
+  crewTitle:'Remaining Leave per Crew',quotaNote:'Yearly allowance by leave type',resetIn:(y,n)=>`resets 1 Jan ${y} (in ${n} ${n===1?'day':'days'})`,dSplit:'Split by Year',
   noteSplit:(y,d,a)=>`Leave crosses the new year: ${d} days count toward ${y}, `+a.map(x=>`${x.d} days toward ${x.y} (new allowance, ${x.l} left)`).join(', ')+'.',
   dashTitle:'Leave Dashboard',nextTitle:'Crew Due for Leave',nextSub:'Automatic: last leave end date + cycle of the last leave type',
-  usedTitle:'Leave Used per Crew',usedSub:'Leave days used vs the 30-day allowance',
-  lgUsed:'Used (within allowance)',lgOver:'Over allowance',lgLimit:'30-day limit',showTable:'Show table',
+  usedTitle:'Leave Used per Crew',usedSub:'Leave days used vs the yearly allowance (Monthly 72 days, others 30 days)',
+  lgUsed:'Used (within allowance)',lgOver:'Over allowance',lgLimit:'Allowance limit',showTable:'Show table',
   monthTitle:'Leave Days per Month',monthSub:'Total leave days of all crew by start month',
   deptTitle:'Leave Days per Department',deptSub:'Total leave days used per department',
   dataBackup:'Data & Settings',langTitle:'Language',langSub:'Choose the app language.',
@@ -780,7 +781,7 @@ const L={
   cnT:'👤 Your Name',cnS:'Enter your full name to see the status of your leave requests.',cnGo:'Show',crewNoName:'Enter your name above, or tap <b style="color:var(--cyan)">+</b> to request leave.',cfReplace:'The offline data on this device will be replaced with the data of this account. Continue?',cfOut:'Sign out of this account? The data on this device is cleared; the data on the server is kept.',
   uT:'Login Accounts',uP:'HR: view, edit, approve, reject, postpone, print. Crew: one account shared by all crew; the name entered on the form tells crew apart. An account works once its password is set.',uCrewOne:'The crew account already exists; one is shared by all crew',uSelf:'You cannot delete or deactivate the account you are using',uNew:'Add account',uPh:'Full name',uPassPh:'Password (at least 6 characters)',uAdd:'Add Account',
   uBName:'Rename',uBUser:'Change Username',uBPass:'Set Password',uOff:'Deactivate',uOn:'Activate',uDel:'Delete',uNoPw:'password not set',uAskName:'New name:',uAskUser:'New username (lowercase letters, digits, dot, - or _):',uAskPass:(n,c)=>'New password for '+n+' (at least '+c+' characters):',uCfDel:n=>'Delete the account '+n+'? It can no longer sign in on any device. The leave data is kept.',uExists:'That username is already used',uBadUser:'Username must be 2-30 characters: letters, digits, dot, - or _',uBadPass:'The password is too short (crew 4+, HR/Admin 6+) or starts/ends with a space',uDone:'Accounts updated ✓',
-  lainOpt:'Others · choose dates',lainDays:'by dates',lLain:'Leave type details (optional)',phLain:'Example: Family, Emergency, Medical',lEnd:'Leave End',noteEnd:'Choose the leave end date.',noteLain:'Others does not use the 30-day yearly allowance.',noQuota:'Not deducted (Others)',dQuota:'30-Day Allowance',tSavedLain:'Leave saved ✓ · allowance not used',errEnd:'The end date must be on or after the start date (366 days maximum)',
+  lainOpt:'Others · choose dates',lainDays:'by dates',lLain:'Leave type details (optional)',phLain:'Example: Family, Emergency, Medical',lEnd:'Leave End',noteEnd:'Choose the leave end date.',noteLain:(n,y)=>`Total Others in ${y}: ${n} days (including this leave). Does not use the allowance.`,lainTaken:y=>'Others Taken '+y,perYear:n=>n+' days/year',tSavedLain:'Leave saved ✓ · allowance not used',errEnd:'The end date must be on or after the start date (366 days maximum)',
   gSign:'Signature',signHint:'Sign in the white box. It appears on the Leave Form.',signClear:'Clear Signature',lSign:'Signature',
   pfBtn:'Print Leave Form',pfT:'Leave Form',pfP:'Print a blank form to fill in by hand. For a form that is filled in automatically, open a leave record and tap Print Leave Form.',pfBlank:'Print Blank Form',pfErr:'Could not open the print menu',
   onT:'Google Sheets (Online)',onP:'Connect to your Google Sheets so every phone shows the same data. The app still works without signal and sends changes once you are back online.',
@@ -803,16 +804,16 @@ const L={
   cDur:'Duration',cEnd:'Leave End',cLeft:'Remaining',cHint:'Choose a leave type & start date — the end date and remaining leave fill in automatically.',
   lNote:'Remarks (optional)',phNote:'Additional notes',save:'Save',saveOver:'Save (Over Allowance)',cancel:'Cancel',
   edit:'Edit',del:'Delete',close:'Close',rules:'Leave Rules',rQuota:'Annual leave allowance',
-  rulesHtml:`End date = start date + leave duration − 1 (calendar days). The 30-day allowance resets every 1 January: unused leave does not carry over. Remaining leave = 30 − that crew member's leave days falling in that year; leave that crosses the new year is split between both years. Crew are identified by name.<br><br>Leave over the allowance is still saved, but marked red ${RED}OVER</b>.<br><br>Next leave due = 1 day after the last leave ends + the cycle of the last leave type (Monthly 1 month, 4-Month 4 months, 6-Month 6 months, Annual 12 months). Exception: Others does not use the 30-day allowance, has no next-leave warning and does not change the regular leave schedule.`,
+  rulesHtml:`End date = start date + leave duration − 1 (calendar days). Yearly allowance = leave days × cycles in 12 months: Monthly 6 × 12 = 72 days; 4-Month, 6-Month and Annual 30 days. With more than one type in a year, the largest allowance applies. The allowance resets every 1 January: unused leave does not carry over. Remaining leave = allowance − that crew member's leave days falling in that year; leave that crosses the new year is split between both years. Crew are identified by name.<br><br>Leave over the allowance is still saved, but marked red ${RED}OVER</b>.<br><br>Next leave due = 1 day after the last leave ends + the cycle of the last leave type (Monthly 1 month, 4-Month 4 months, 6-Month 6 months, Annual 12 months). Exception: Others only shows the days taken in that year: it does not use the allowance, has no next-leave warning and does not change the regular leave schedule.`,
   bNow:'● ON LEAVE',bSoon:'UPCOMING',bDone:'COMPLETED',bOnleave:'ON LEAVE',bBooked:'SCHEDULED',bDue:'● DUE FOR LEAVE',bIn:n=>'IN '+n+(n===1?' DAY':' DAYS'),
   all:'All',nData:n=>n+(n===1?' record':' records'),start:'Start',end:'End',left:'Left',
-  overLine:o=>`⚠ OVER the leave allowance by ${o} ${o===1?'day':'days'} (30 days/year)`,
+  overLine:(o,q)=>`⚠ OVER the leave allowance by ${o} ${o===1?'day':'days'} (${q} days/year)`,
   emptyRec:y=>`No leave records in ${y}.<br>Tap <b style="color:var(--cyan)">+</b> to add one.`,
   emptyCrew:'No crew yet.',ringLeft:'LEFT',
-  usedOf:(u,y)=>`Used ${u} / 30 days (${y})`,overShort:o=>` · ⚠ OVER by ${o} ${o===1?'day':'days'}`,nextDue:'Next leave due:',
+  usedOf:(u,y,q)=>`Used ${u} / ${q} days (${y})`,overShort:o=>` · ⚠ OVER by ${o} ${o===1?'day':'days'}`,nextDue:'Next leave due:',
   noteStart:'Enter the leave start date.',
   noteOver:(o,u,y,r)=>`⚠ OVER the allowance by ${o} ${o===1?'day':'days'}! Used ${u} days in ${y}, ${r} days left. The record can still be saved.`,
-  noteUsed:(u,y)=>`Previously used ${u} days in ${y} · 30 days/year allowance`,noteName:'Enter a name to calculate that crew member\'s remaining leave.',
+  noteUsed:(u,y,q)=>`Previously used ${u} days in ${y} · ${q} days/year allowance`,noteName:'Enter a name to calculate that crew member\'s remaining leave.',
   errName:'Name is required',errPos:'Choose a position',errDept:'Choose a department',errDeptOther:'Type the other department name',
   errType:'Choose a leave type',errStart:'Enter the leave start date',lJamA:'Last Working Time *',lJamM:'Start Working Time *',dJamA:'Last Working',dJamM:'Start Working',errJamA:'Enter the last working time',errJamM:'Enter the start working time',errIncomplete:'Complete the leave type and start date',
   tSavedOver:o=>'⚠ Saved, but OVER the allowance by '+o+(o===1?' day':' days'),tUpdated:'Record updated ✓',tSaved:s=>'Leave saved ✓ · '+s+(s===1?' day':' days')+' left',
@@ -860,7 +861,7 @@ function applyLang(){
   $('segDept').innerHTML=DEPTS.map(d=>`<div class="opt" data-v="${d}">${svg(d)}<span>${d}</span></div>`).join('');
   setSeg('segDept',form.dept);
   renderQuickDates();
-  $('rulesDl').innerHTML=`<dt>${T('rQuota')}</dt><dd>${D(QUOTA)}</dd>`+TYPES.map(t=>`<dt>${typeName(t.k)}</dt><dd>${t.k==='lain'?T('lainDays'):D(t.d)}</dd>`).join('');
+  $('rulesDl').innerHTML=TYPES.map(t=>`<dt>${typeName(t.k)}</dt><dd>${t.k==='lain'?T('lainDays'):D(t.d)+(t.m<12?' × '+12/t.m:'')+' = '+T('perYear',typeQuota(t.k))}</dd>`).join('');
   $('fTitle').textContent=T(editId?'fEdit':'fNew');
   calc();render();renderSync();renderUsers();
   if(!$('vSet').classList.contains('hidden'))storeInfo();
@@ -956,6 +957,18 @@ function daysIn(r,yr){
 }
 function yearsOf(r){const o=[];for(let y=parseD(r.mulai).getFullYear();y<=parseD(endOf(r)).getFullYear();y++)o.push(y);return o}
 const splitTxt=r=>yearsOf(r).map(y=>y+': '+D(daysIn(r,y))).join(' · ');
+/* jatah setahun mengikuti jenis cuti: hari x (12 / siklus bulan). Bulanan 6x12=72, 4 Bulan 10x3=30, 6 Bulan 15x2=30, Tahunan 30.
+   Lebih dari satu jenis dalam setahun: dipakai jatah terbesar. Tahun tanpa cuti reguler: ikut jenis reguler terakhir. */
+const typeQuota=k=>{const t=typeOf(k);return t.k==='lain'?0:t.d*12/t.m};
+function quotaOf(nama,yr,add,excludeId){
+  const n=norm(nama),reg=data.filter(r=>norm(r.nama)===n&&r.id!==excludeId&&isQ(r)),k=reg.filter(r=>daysIn(r,yr)>0).map(r=>r.jenis);
+  if(add)k.push(add);
+  if(!k.length&&reg.length)k.push(reg.reduce((a,b)=>b.mulai>a.mulai?b:a).jenis);
+  return Math.max(0,...k.map(typeQuota))||QUOTA;
+}
+// Others: hanya dicatat berapa hari yang diambil di tahun itu
+function lainDays(nama,yr,excludeId){const n=norm(nama);return data.filter(r=>norm(r.nama)===n&&r.id!==excludeId&&isAct(r)&&!isReg(r)).reduce((s,r)=>s+daysIn(r,yr),0)}
+const onlyLain=nama=>{const n=norm(nama),a=data.filter(r=>norm(r.nama)===n&&isAct(r));return a.length>0&&!a.some(isReg)};
 function usedDays(nama,yr,excludeId){
   const n=norm(nama);
   return data.filter(r=>norm(r.nama)===n&&r.id!==excludeId&&isQ(r)).reduce((s,r)=>s+daysIn(r,yr),0);
@@ -966,7 +979,7 @@ function sisaAfter(rec,yr){
   const list=data.filter(r=>norm(r.nama)===n&&isQ(r)&&daysIn(r,yr)>0)
     .sort((a,b)=>a.mulai.localeCompare(b.mulai)||a.created-b.created);
   let used=0;for(const r of list){used+=daysIn(r,yr);if(r.id===rec.id)break}
-  return QUOTA-used;
+  return quotaOf(rec.nama,yr)-used;
 }
 // worst remaining across every year the record touches
 const sisaMin=rec=>Math.min(...yearsOf(rec).map(y=>sisaAfter(rec,y)));
@@ -1067,7 +1080,7 @@ function render(){
       <div class="rec-h"><div class="avatar">${esc(initials(r.nama))}<span class="pbadge">${svg(posKey(r.jabatan))}</span></div><div class="who"><b>${esc(r.nama)}</b><small>${esc(r.jabatan)}</small></div>${act?bl:''}</div>
       <div class="rec-d"><div><small>${T('start')}</small><b>${fmt(r.mulai)}</b></div><span class="arrow">→</span><div><small>${T('end')}</small><b>${fmt(r.akhir)}</b></div></div>
       <div class="rec-f">${stTag(r)}<span class="tag t-dept">${esc(deptName(r))}</span><span class="tag">${esc(tName(r))} · ${D(r.hari)}</span>${sp?`<span class="tag" title="${esc(splitTxt(r))}">${year}: ${D(daysIn(r,year))}</span>`:''}<span class="sisa ${over?'neg':''}${qt?'':' hidden'}">${T('left')} <b>${s}</b> ${D(s).replace(/^-?\d+ /,'')}</span></div>
-      ${over?`<div class="warn-line">${T('overLine',-s)}</div>`:''}
+      ${over?`<div class="warn-line">${T('overLine',-s,quotaOf(r.nama,year))}</div>`:''}
     </article>`}).join('')
     :`<div class="empty"><div class="orb"></div><p>${role()==='crew'?T(sync.crewName?'crewNew':'crewNoName'):T('emptyRec',year)}</p></div>`;
 
@@ -1084,20 +1097,21 @@ function renderCrew(){
   const map=new Map();
   data.forEach(r=>{const k=norm(r.nama);const c=map.get(k);if(!c||r.mulai>c.last.mulai)map.set(k,{last:r})});
   const q=norm($('q2').value);
-  const arr=[...map.values()].map(c=>{const used=usedDays(c.last.nama,year);return{...c,used,left:QUOTA-used}})
+  const arr=[...map.values()].map(c=>{const used=usedDays(c.last.nama,year),q=quotaOf(c.last.nama,year);return{...c,used,q,left:q-used,o:lainDays(c.last.nama,year),ol:onlyLain(c.last.nama)}})
     .filter(c=>!q||norm(c.last.nama).includes(q)||norm(c.last.jabatan).includes(q))
     .sort((a,b)=>a.last.nama.localeCompare(b.last.nama));
   const all=[...map.values()].map(c=>c.last.nama).sort((a,b)=>a.localeCompare(b));
   $('crewPick').innerHTML=`<option value="">${esc(T('cpPick'))}</option>`+all.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
   $('crewList').innerHTML=arr.length?arr.map((c,i)=>{
-    const p=Math.max(0,Math.min(100,c.left/QUOTA*100));
-    const rc=c.left<0?'var(--red)':c.left<=6?'var(--amber)':'var(--green)';
+    const p=Math.max(0,Math.min(100,(c.ol?1:c.left/c.q)*100));
+    const rc=c.ol?TYPE_COLOR.lain:c.left<0?'var(--red)':c.left<=6?'var(--amber)':'var(--green)';
     const nx=nextLeave(c.last.nama);
     return `<div class="crew" data-n="${esc(c.last.nama)}" style="animation-delay:${Math.min(i,10)*30}ms${c.left<0?';border-color:rgba(255,84,112,.45)':''}">
-      <div class="ring" style="--p:${c.left<0?100:p};--rc:${rc}"><div><span><b style="color:${rc}">${c.left}</b><br><small>${T('ringLeft')}</small></span></div></div>
+      <div class="ring" style="--p:${c.left<0?100:p};--rc:${rc}"><div><span><b style="color:${rc}">${c.ol?c.o:c.left}</b><br><small>${c.ol?'OTHERS':T('ringLeft')}</small></span></div></div>
       <div class="info"><b>${esc(c.last.nama)}</b><small>${esc(c.last.jabatan)} · ${esc(deptName(c.last))}</small>
-      <div class="bar"><i style="width:${Math.min(100,c.used/QUOTA*100)}%${c.left<0?';background:var(--red)':''}"></i></div>
-      <small${c.left<0?' style="color:var(--red)"':''}>${T('usedOf',c.used,year)}${c.left<0?T('overShort',-c.left):''}</small>
+      ${c.ol?'':`<div class="bar"><i style="width:${Math.min(100,c.used/c.q*100)}%${c.left<0?';background:var(--red)':''}"></i></div>
+      <small${c.left<0?' style="color:var(--red)"':''}>${T('usedOf',c.used,year,c.q)}${c.left<0?T('overShort',-c.left):''}</small>`}
+      ${c.o||c.ol?`<small style="display:block;color:${TYPE_COLOR.lain}">${T('lainTaken',year)}: ${D(c.o)}</small>`:''}
       ${remHtml(leaveInfo(c.last.nama))}</div></div>`}).join('')
     :`<div class="empty"><div class="orb"></div><p>${T('emptyCrew')}</p></div>`;
 }
@@ -1156,7 +1170,7 @@ function renderQuickDates(){
 $('qdRow').onclick=e=>{const b=e.target.closest('.qd');if(!b)return;$('iMulai').value=b.dataset.v;calc()};
 $('bX').onclick=closeAll;
 
-function qbar(used,cur){
+function qbar(used,cur,QUOTA){
   const tot=Math.max(QUOTA,used+cur),pct=v=>v/tot*100;
   const inU=Math.min(used,QUOTA),inT=Math.max(0,Math.min(cur,QUOTA-used)),ov=Math.max(0,used+cur-QUOTA);
   const b=$('qbar').children;b[0].style.width=pct(inU)+'%';b[1].style.width=pct(inT)+'%';b[2].style.width=pct(ov)+'%';
@@ -1174,28 +1188,30 @@ function calc(){
   const tmp=t&&m?{mulai:m,akhir:addDays(m,t.d-1),hari:t.d}:null;
   $('twA').textContent=m?fmt(m):'–';$('twM').textContent=tmp&&t.d?fmt(addDays(tmp.akhir,1)):'–'; // hari terakhir kerja = mulai cuti, mulai kerja = sehari setelah cuti
   const lain=!!t&&t.k==='lain',part=y=>lain?0:tmp?daysIn(tmp,y):(t?t.d:0);
-  qbar(nama.trim()?usedDays(nama,yr0,editId):0,part(yr0));
+  const quo=y=>quotaOf(nama,y,t&&!lain?t.k:'',editId);
+  $('cSisaL').textContent=lain?T('lainTaken',yr0):T('cLeft');$('qbar').classList.toggle('hidden',lain);$('qlegend').classList.toggle('hidden',lain);
+  qbar(nama.trim()?usedDays(nama,yr0,editId):0,part(yr0),quo(yr0));
   if(!t){$('cHari').textContent='–';$('cAkhir').textContent='–';$('cSisa').textContent='–';
     $('cNote').textContent=T('cHint');calcState={ok:false};return}
   if(!t.d){$('cHari').textContent='–';$('cAkhir').textContent='–';$('cSisa').textContent='–';$('cNote').textContent=T($('iAkhir').value&&m?'errEnd':'noteEnd');calcState={ok:false};return}
   $('cHari').textContent=t.d+' '+T('hr');
   const yr=m?parseD(m).getFullYear():year;
   const used=nama.trim()?usedDays(nama,yr,editId):0;
-  const left=QUOTA-used-part(yr);
-  $('cSisa').textContent=left+' '+T('hr');
+  const left=quo(yr)-used-part(yr),took=lain?(nama.trim()?lainDays(nama,yr,editId):0)+(tmp?daysIn(tmp,yr):t.d):0;
+  $('cSisa').textContent=(lain?took:left)+' '+T('hr');
   if(!m){$('cAkhir').textContent='–';$('cNote').textContent=T('noteStart');calcState={ok:false};return}
   const akhir=addDays(m,t.d-1);
   $('cAkhir').textContent=fmt(akhir);
   // cuti melewati tahun baru: bagian tahun berikutnya memakai jatah baru
-  const yrs=lain?[]:yearsOf(tmp).slice(1).map(y=>({y,d:daysIn(tmp,y),l:QUOTA-(nama.trim()?usedDays(nama,y,editId):0)-daysIn(tmp,y)}));
+  const yrs=lain?[]:yearsOf(tmp).slice(1).map(y=>({y,d:daysIn(tmp,y),q:quo(y),l:quo(y)-(nama.trim()?usedDays(nama,y,editId):0)-daysIn(tmp,y)}));
   const over=!lain&&(left<0||yrs.some(x=>x.l<0));
   $('bSave').classList.toggle('over',over);
   $('bSave').textContent=T(role()==='crew'?'sendReq':over?'saveOver':'save');
   const spl=yrs.length?' '+T('noteSplit',yr,part(yr),yrs):'';
-  if(over){box.classList.add('bad');const ov=left<0?{o:-left,u:used,y:yr,r:Math.max(0,QUOTA-used)}:(x=>({o:-x.l,u:QUOTA-x.l-x.d,y:x.y,r:Math.max(0,x.l+x.d)}))(yrs.find(x=>x.l<0));
+  if(over){box.classList.add('bad');const ov=left<0?{o:-left,u:used,y:yr,r:Math.max(0,quo(yr)-used)}:(x=>({o:-x.l,u:x.q-x.l-x.d,y:x.y,r:Math.max(0,x.l+x.d)}))(yrs.find(x=>x.l<0));
     $('cNote').textContent=T('noteOver',ov.o,ov.u,ov.y,ov.r)+spl}
-  else if(lain)$('cNote').textContent=T('noteLain');
-  else $('cNote').textContent=(nama.trim()?T('noteUsed',used,yr):T('noteName'))+spl;
+  else if(lain)$('cNote').textContent=T('noteLain',took,yr);
+  else $('cNote').textContent=(nama.trim()?T('noteUsed',used,yr,quo(yr)):T('noteName'))+spl;
   calcState={ok:true,over,akhir,hari:t.d};
 }
 
@@ -1279,7 +1295,7 @@ function openDet(id){
   const y=parseD(r.mulai).getFullYear(), ys=yearsOf(r), sa=sisaMin(r);
   const rows=[[T('lPos'),r.jabatan],[T('lDept'),deptName(r)],[T('lType'),tName(r)],[T('cDur'),D(r.hari)],
     [T('lStart'),fmt(r.mulai)],[T('cEnd'),fmt(r.akhir)],[T('dJamA'),fmt(r.mulai)+' · '+(t12(r.lastTime)||'–')],[T('dJamM'),fmt(addDays(endOf(r),1))+' · '+(t12(r.startTime)||'–')],...(ys.length>1?[[T('dSplit'),splitTxt(r)],...(isReg(r)?ys.map(yy=>[T('cLeft')+' '+yy,D(sisaAfter(r,yy)),sisaAfter(r,yy)<0]):[])]:isReg(r)?[[T('cLeft'),D(sa),sa<0]]:[]),
-    ...(isReg(r)?ys.map(yy=>[T('dTotal',yy),D(usedDays(r.nama,yy))]):[[T('dQuota'),T('noQuota')]])];
+    ...(isReg(r)?ys.map(yy=>[T('dTotal',yy),D(usedDays(r.nama,yy))]):ys.map(yy=>[T('lainTaken',yy),D(lainDays(r.nama,yy))]))];
   rows.push([T('lApp'),L[lang].st[stOf(r)],stOf(r)==='rejected']);
   if(r.by&&stOf(r)!=='pending')rows.push([T('lBy'),r.by+(r.at?' · '+fmt(r.at):'')]);
   if(r.note)rows.push([T('lWhy'),r.note]);
@@ -1305,16 +1321,16 @@ function openCrew(nama){cpName=nama;if(renderCrewProfile())open('shCrew')}
 function renderCrewProfile(){
   const n=norm(cpName),recs=data.filter(r=>norm(r.nama)===n).sort((a,b)=>b.mulai.localeCompare(a.mulai)||b.created-a.created);
   if(!recs.length){closeAll();return false}
-  const last=recs[0],ty=new Date().getFullYear(),used=usedDays(last.nama,ty),left=QUOTA-used,nx=nextLeave(last.nama);
+  const last=recs[0],ty=new Date().getFullYear(),used=usedDays(last.nama,ty),quo=quotaOf(last.nama,ty),left=quo-used,ol=onlyLain(last.nama),lt=lainDays(last.nama,ty),anyL=recs.some(r=>isAct(r)&&!isReg(r)),nx=nextLeave(last.nama);
   const first=recs[recs.length-1],total=recs.reduce((s,r)=>s+(+r.hari||0),0);
   const yrs=[...new Set(recs.flatMap(yearsOf))].sort((a,b)=>b-a);
   const dl=[[T('lPos'),last.jabatan],[T('lDept'),deptName(last)],
-    [T('cpFirst'),fmt(first.mulai)],[T('cpLast'),fmt(last.mulai)+' → '+fmt(last.akhir)+' · '+tName(last)]];
+    ...(ol?[]:[[T('rQuota')+' '+ty,D(quo)]]),...(anyL&&!ol?[[T('lainTaken',ty),D(lt)]]:[]),[T('cpFirst'),fmt(first.mulai)],[T('cpLast'),fmt(last.mulai)+' → '+fmt(last.akhir)+' · '+tName(last)]];
   $('cpBody').innerHTML=`<div class="cp-h"><div class="avatar">${esc(initials(last.nama))}<span class="pbadge">${svg(posKey(last.jabatan))}</span></div>
     <div class="who"><b>${esc(last.nama)}</b><small>${esc(last.jabatan)} · ${esc(deptName(last))}</small></div>${nextBadge(nx)}</div>
    ${remHtml(leaveInfo(last.nama))}<div style="height:12px"></div>
    <div class="cp-s"><div><b>${recs.length}</b><small>${T('cpTimes')}</small></div><div><b>${total}</b><small>${T('cpDays')}</small></div>
-    <div><b>${used}</b><small>${T('cpUsed',ty)}</small></div><div><b style="color:${left<0?'var(--red)':left<=6?'var(--amber)':'var(--green)'}">${left}</b><small>${T('cpLeft',ty)}</small></div></div>
+    ${ol?`<div><b style="color:${TYPE_COLOR.lain}">${lt}</b><small>${T('lainTaken',ty)}</small></div>`:`<div><b>${used}</b><small>${T('cpUsed',ty)}</small></div><div><b style="color:${left<0?'var(--red)':left<=6?'var(--amber)':'var(--green)'}">${left}</b><small>${T('cpLeft',ty)}</small></div>`}</div>
    <dl class="dl">${dl.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
    <div class="cp-t">${T('cpHist')}</div><div class="cp-n">${T('cpTap')}</div>
    <div class="hist">${recs.map((r,i)=>{const st=status(r),ac=isAct(r),qt=isQ(r),sa=qt?sisaMin(r):0;
@@ -1322,8 +1338,8 @@ function renderCrewProfile(){
      return `<div class="hi ${sa<0?'over':''}" data-id="${r.id}" style="--tc:${TYPE_COLOR[r.jenis]||'var(--cyan)'}"><span class="no">${recs.length-i}</span>
        <div class="dt"><b>${fmt(r.mulai)} → ${fmt(r.akhir)}</b><small>${esc(tName(r))} · ${D(r.hari)}${qt?' · '+T('left')+' '+sa:''}${r.ket?' · '+esc(r.ket):''}</small>${sa<0?`<small class="w">${T('cpOver',-sa)}</small>`:''}<small style="margin-top:7px">${stTag(r)}${r.note?' '+esc(r.note):''}</small>${actBtns(r)}</div>${ac?bl:''}</div>`}).join('')}</div>
    <div class="cp-t">${T('cpYears')}</div>
-   <table class="tbl"><tr><th>${T('thYear')}</th><th>${T('thTimes')}</th><th>${T('thDays')}</th><th>${T('thLeft')}</th></tr>
-    ${yrs.map(y=>{const u=usedDays(last.nama,y),k=recs.filter(r=>daysIn(r,y)>0).length;return `<tr><td>${y}</td><td>${k}</td><td>${u}</td><td class="${QUOTA-u<0?'red':''}">${QUOTA-u}</td></tr>`}).join('')}</table>`;
+   <table class="tbl"><tr><th>${T('thYear')}</th><th>${T('thTimes')}</th><th>${T('thDays')}</th><th>${T('thLeft')}</th>${anyL?'<th>Others</th>':''}</tr>
+    ${yrs.map(y=>{const u=usedDays(last.nama,y),QUOTA=quotaOf(last.nama,y),k=recs.filter(r=>daysIn(r,y)>0).length;return `<tr><td>${y}</td><td>${k}</td><td>${u}</td><td class="${QUOTA-u<0?'red':''}">${ol?'–':QUOTA-u}</td>${anyL?`<td>${lainDays(last.nama,y)}</td>`:''}</tr>`}).join('')}</table>`;
   return true;
 }
 $('remPanel').onclick=e=>{const r=e.target.closest('.rem[data-n]');if(r)openCrew(r.dataset.n)};
@@ -1418,21 +1434,20 @@ function renderDash(){
 
   // per crew bars
   const yr=data.filter(r=>isAct(r)&&daysIn(r,year)>0);
-  const per=new Map();yr.filter(isReg).forEach(r=>{const k=norm(r.nama);const o=per.get(k)||{n:r.nama,d:0};o.d+=daysIn(r,year);per.set(k,o)});
-  const arr=[...per.values()].sort((a,b)=>b.d-a.d);
-  const max=Math.max(QUOTA,...arr.map(a=>a.d));
-  const qp=QUOTA/max*100;
-  $('chCrew').innerHTML=arr.length?`<div class="hrow" style="padding:0"><span></span><div style="position:relative;height:14px"><span style="position:absolute;left:${qp}%;transform:translateX(-50%);font-size:10.5px;color:var(--muted);white-space:nowrap">${D(QUOTA)}</span></div><span></span></div>`+arr.map(a=>{
-    const inq=Math.min(a.d,QUOTA),ov=Math.max(0,a.d-QUOTA);
-    return `<div class="hrow" data-tip="${esc(a.n)}|${esc(T('tipUsed',a.d,ov,QUOTA-a.d))}">
+  const per=new Map();yr.forEach(r=>{const k=norm(r.nama),o=per.get(k)||{n:r.nama,d:0,o:0};o[isReg(r)?'d':'o']+=daysIn(r,year);per.set(k,o)});
+  const all=[...per.values()].map(a=>({...a,q:quotaOf(a.n,year),ol:!a.d&&onlyLain(a.n)})).sort((a,b)=>b.d-a.d||b.o-a.o),arr=all.filter(a=>a.d);
+  const max=Math.max(QUOTA,...arr.map(a=>Math.max(a.d,a.q)));
+  $('chCrew').innerHTML=arr.length?arr.map(a=>{
+    const inq=Math.min(a.d,a.q),ov=Math.max(0,a.d-a.q);
+    return `<div class="hrow" data-tip="${esc(a.n)}|${esc(T('tipUsed',a.d,ov,a.q-a.d))}">
       <span class="lb">${esc(a.n)}</span>
       <div class="htrack"><div class="hseg a" style="width:${inq/max*100}%;${ov?'border-radius:0':''}"></div>
         ${ov?`<div class="hseg b" style="left:calc(${inq/max*100}% + 2px);width:calc(${ov/max*100}% - 2px)"></div>`:''}
-        <div class="q" style="left:${qp}%"></div></div>
-      <span class="val" ${ov?'style="color:var(--red)"':''}>${a.d}${ov?' ⚠':''}</span></div>`}).join('')
+        <div class="q" style="left:${a.q/max*100}%"></div></div>
+      <span class="val" style="white-space:nowrap${ov?';color:var(--red)':''}">${a.d}/${a.q}</span></div>`}).join('')
     :`<p class="sub" style="margin:0">${T('noDataYear',year)}</p>`;
-  $('tbCrew').innerHTML=`<tr><th>${T('thCrew')}</th><th class="n">${T('thUsed')}</th><th class="n">${T('thLeft')}</th></tr>`+
-    arr.map(a=>`<tr><td>${esc(a.n)}</td><td class="n">${a.d}</td><td class="n" ${a.d>QUOTA?'style="color:var(--red)"':''}>${QUOTA-a.d}</td></tr>`).join('');
+  $('tbCrew').innerHTML=`<tr><th>${T('thCrew')}</th><th class="n">${T('thUsed')}</th><th class="n">${T('thLeft')}</th><th class="n">Others</th></tr>`+
+    all.map(a=>`<tr><td>${esc(a.n)}</td><td class="n">${a.d}</td><td class="n" ${a.d>a.q?'style="color:var(--red)"':''}>${a.ol?'–':a.q-a.d}</td><td class="n">${a.o}</td></tr>`).join('');
 
   // per month
   const MON=L[lang].mon;
