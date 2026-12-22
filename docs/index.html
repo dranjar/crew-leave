@@ -522,8 +522,7 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
 
 <div id="printForm" aria-hidden="true"></div>
 <div class="login hidden" id="login"><div><div class="logo" id="loginLogo"></div><h2>CREW LEAVE</h2><p data-i18n="lgP"></p>
-  <input class="inp" id="lgUser" data-i18n-ph="lgUserPh" autocomplete="username" autocapitalize="none" spellcheck="false"><div class="pwb"><input class="inp" id="lgPass" type="password" data-i18n-ph="lgPassPh" autocomplete="current-password"><button type="button" id="lgEye" aria-label="show">👁</button></div><button class="btn" id="lgBtn" data-i18n="lgBtn"></button><p id="lgErr" style="color:var(--red);margin:14px 0 0"></p>
-  <button class="lk" id="lgOff" data-i18n="lgOff"></button></div></div>
+  <input class="inp" id="lgUser" data-i18n-ph="lgUserPh" autocomplete="username" autocapitalize="none" spellcheck="false"><div class="pwb"><input class="inp" id="lgPass" type="password" data-i18n-ph="lgPassPh" autocomplete="current-password"><button type="button" id="lgEye" aria-label="show">👁</button></div><button class="btn" id="lgBtn" data-i18n="lgBtn"></button><p id="lgErr" style="color:var(--red);margin:14px 0 0"></p></div></div>
 <div class="overlay" id="ov"></div>
 
 <!-- FORM SHEET -->
@@ -686,7 +685,7 @@ const L={
   st:{pending:'Menunggu',approved:'Disetujui',rejected:'Ditolak',postponed:'Ditunda'},doApproved:'Setujui',doRejected:'Tolak',doPostponed:'Tunda',doPrint:'Cetak Form',lApp:'Persetujuan',lBy:'Diputuskan oleh',lWhy:'Alasan',
   reqT:n=>'📋 '+n+' permohonan perlu keputusan',reqS:'Ketuk nama crew untuk melihat riwayat cutinya.',askWhy:(a,n)=>a+' permohonan '+n+'. Tulis alasannya (boleh kosong):',cfApprove:n=>'Setujui permohonan cuti '+n+'?',tDecided:a=>'Status: '+a,
   needSign:'Tanda tangani dulu di kotak putih',sendReq:'Kirim Permohonan',onlyApproved:'Formulir bisa dicetak setelah disetujui',denied:n=>n+' perubahan ditolak server karena tidak diizinkan',crewNew:'Tekan <b style="color:var(--cyan)">+</b> untuk mengajukan cuti.',
-  meIs:(n,r)=>n+' · '+r,lgP:'Masuk dengan akun Anda. Crew memakai akun crew bersama.',lgUserPh:'Username',lgPassPh:'Password',lgBtn:'Masuk',lgOff:'Pakai tanpa akun (offline)',lgBad:'Username atau password salah',lgLock:'Terlalu banyak percobaan. Coba lagi 10 menit lagi.',lgNeed:'Isi username dan password',
+  meIs:(n,r)=>n+' · '+r,lgP:'Masuk dengan akun Anda. Crew memakai akun crew bersama.',lgUserPh:'Username',lgPassPh:'Password',lgBtn:'Masuk',lgFirst:'Tidak ada internet. Login pertama di perangkat ini perlu internet.',lgEnd:'Sesi berakhir. Silakan masuk lagi.',cfPend:(n,u)=>n+' perubahan dari akun "'+u+'" belum terkirim dan akan hilang kalau Anda masuk dengan akun lain. Lanjutkan?',lgBad:'Username atau password salah',lgLock:'Terlalu banyak percobaan. Coba lagi 10 menit lagi.',lgNeed:'Isi username dan password',
   cnT:'👤 Nama Anda',cnS:'Tulis nama lengkap Anda untuk melihat status permohonan cuti.',cnGo:'Lihat',crewNoName:'Isi nama Anda di atas, atau tekan <b style="color:var(--cyan)">+</b> untuk mengajukan cuti.',cfReplace:'Data offline di perangkat ini akan diganti dengan data dari akun ini. Lanjutkan?',cfOut:'Keluar dari akun ini? Data di perangkat ini dibersihkan, data di server tetap ada.',
   uT:'Akun Login',uP:'HR: lihat, edit, setujui, tolak, tunda, cetak. Crew: satu akun untuk semua crew; crew dibedakan dari nama yang diisi di formulir. Akun baru bisa dipakai setelah password-nya diatur.',uCrewOne:'Akun crew sudah ada, cukup satu untuk semua crew',uSelf:'Akun yang sedang Anda pakai tidak bisa dihapus atau dinonaktifkan',uNew:'Tambah akun',uPh:'Nama lengkap',uPassPh:'Password (minimal 6 karakter)',uAdd:'Tambah Akun',
   uBName:'Ubah Nama',uBUser:'Ubah Username',uBPass:'Atur Password',uOff:'Nonaktifkan',uOn:'Aktifkan',uDel:'Hapus',uNoPw:'password belum diatur',uAskName:'Nama baru:',uAskUser:'Username baru (huruf kecil, angka, titik, - atau _):',uAskPass:(n,c)=>'Password baru untuk '+n+' (minimal '+c+' karakter):',uCfDel:n=>'Hapus akun '+n+'? Akun ini langsung tidak bisa masuk lagi di semua perangkat. Data cuti tetap ada.',uExists:'Username itu sudah dipakai',uBadUser:'Username 2-30 karakter: huruf, angka, titik, - atau _',uBadPass:'Password terlalu pendek (crew minimal 4, HR/Admin minimal 6) atau diawali/diakhiri spasi',uDone:'Akun diperbarui ✓',
@@ -766,7 +765,7 @@ const L={
   st:{pending:'Pending',approved:'Approved',rejected:'Rejected',postponed:'Postponed'},doApproved:'Approve',doRejected:'Reject',doPostponed:'Postpone',doPrint:'Print Form',lApp:'Approval',lBy:'Decided by',lWhy:'Reason',
   reqT:n=>'📋 '+n+(n===1?' request needs':' requests need')+' a decision',reqS:'Tap a crew name to see their leave history.',askWhy:(a,n)=>a+' the request of '+n+'. Enter a reason (optional):',cfApprove:n=>'Approve the leave request of '+n+'?',tDecided:a=>'Status: '+a,
   needSign:'Please sign in the white box first',sendReq:'Send Request',onlyApproved:'The form can be printed once it is approved',denied:n=>n+(n===1?' change was':' changes were')+' refused by the server (not allowed)',crewNew:'Tap <b style="color:var(--cyan)">+</b> to request leave.',
-  meIs:(n,r)=>n+' · '+r,lgP:'Sign in with your account. Crew use the shared crew account.',lgUserPh:'Username',lgPassPh:'Password',lgBtn:'Sign In',lgOff:'Use without an account (offline)',lgBad:'Wrong username or password',lgLock:'Too many attempts. Try again in 10 minutes.',lgNeed:'Enter the username and password',
+  meIs:(n,r)=>n+' · '+r,lgP:'Sign in with your account. Crew use the shared crew account.',lgUserPh:'Username',lgPassPh:'Password',lgBtn:'Sign In',lgFirst:'No internet. The first sign-in on this device needs internet.',lgEnd:'Session ended. Please sign in again.',cfPend:(n,u)=>n+(n===1?' change':' changes')+' of the account "'+u+'" not sent yet will be lost if you sign in with another account. Continue?',lgBad:'Wrong username or password',lgLock:'Too many attempts. Try again in 10 minutes.',lgNeed:'Enter the username and password',
   cnT:'👤 Your Name',cnS:'Enter your full name to see the status of your leave requests.',cnGo:'Show',crewNoName:'Enter your name above, or tap <b style="color:var(--cyan)">+</b> to request leave.',cfReplace:'The offline data on this device will be replaced with the data of this account. Continue?',cfOut:'Sign out of this account? The data on this device is cleared; the data on the server is kept.',
   uT:'Login Accounts',uP:'HR: view, edit, approve, reject, postpone, print. Crew: one account shared by all crew; the name entered on the form tells crew apart. An account works once its password is set.',uCrewOne:'The crew account already exists; one is shared by all crew',uSelf:'You cannot delete or deactivate the account you are using',uNew:'Add account',uPh:'Full name',uPassPh:'Password (at least 6 characters)',uAdd:'Add Account',
   uBName:'Rename',uBUser:'Change Username',uBPass:'Set Password',uOff:'Deactivate',uOn:'Activate',uDel:'Delete',uNoPw:'password not set',uAskName:'New name:',uAskUser:'New username (lowercase letters, digits, dot, - or _):',uAskPass:(n,c)=>'New password for '+n+' (at least '+c+' characters):',uCfDel:n=>'Delete the account '+n+'? It can no longer sign in on any device. The leave data is kept.',uExists:'That username is already used',uBadUser:'Username must be 2-30 characters: letters, digits, dot, - or _',uBadPass:'The password is too short (crew 4+, HR/Admin 6+) or starts/ends with a space',uDone:'Accounts updated ✓',
@@ -886,7 +885,21 @@ const deptName=r=>r.dept==='Other'?(r.deptOther||'Other'):r.dept;
 
 /* ---------- peran & status permohonan ----------
    Aturan sebenarnya diperiksa di server; di sini hanya mengatur tampilan. Tanpa akun (offline) = admin untuk data sendiri. */
-let showLogin=false,crewNames=[];
+let crewNames=[];
+/* login wajib setiap aplikasi / web dibuka. Sesi berlaku selama aplikasi terbuka; terkunci lagi setelah 15 menit di latar belakang. */
+const OPEN_KEY='crewLeave.open',LOCK_MS=15*60000;
+// sesi tab dicatat bersama username-nya: tab ini tidak bisa ikut masuk sebagai akun yang login di tab lain
+const openAge=u=>{try{const[t,n]=(sessionStorage.getItem(OPEN_KEY)||'0|').split('|');return n===u?Date.now()-t:Infinity}catch(e){return Infinity}};
+let locked=true;try{const x=JSON.parse(localStorage.getItem('crewLeave.sync')||'null');locked=!(x&&x.user&&openAge(x.user)<LOCK_MS)}catch(e){}
+const touch=()=>{if(!locked&&sync)try{sessionStorage.setItem(OPEN_KEY,Date.now()+'|'+sync.user)}catch(e){}};
+function lock(msg){locked=true;try{sessionStorage.removeItem(OPEN_KEY)}catch(e){}$('lgErr').textContent=msg||'';$('lgPass').value='';applyRole()}
+// bukti password untuk login tanpa internet (PBKDF2); password-nya sendiri tidak disimpan
+async function proof(pass,salt){
+  if(!window.crypto||!crypto.subtle)return'';
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:150000},k,256);
+  return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
 const me=()=>sync&&sync.me||{role:'admin',name:sync?'Admin':''};
 const role=()=>me().role,ROLE={admin:'Admin',hr:'HR',crew:'Crew'},ST=['pending','approved','rejected','postponed'];
 const stOf=r=>ST.includes(r.status)?r.status:(r.mulai<=today()?'approved':'pending');
@@ -917,7 +930,7 @@ function renderReq(){
 function applyRole(){
   const x=role();document.body.dataset.role=x;
   if(x==='crew'&&($('vCrew').classList.contains('hidden')===false||$('vDash').classList.contains('hidden')===false))switchView('vRecords');
-  $('login').classList.toggle('hidden',!showLogin&&!!(sync||data.length||localStorage.getItem('crewLeave.offline')));
+  const out=!sync||locked;$('login').classList.toggle('hidden',!out);if(out&&sync&&sync.user&&!$('lgUser').value)$('lgUser').value=sync.user;
   $('crewPanel').classList.toggle('hidden',x!=='crew');
 }
 
@@ -1467,7 +1480,7 @@ function markDirty(){
   }
   snap=now;
 }
-function queueSync(ms){clearTimeout(syncT);if(sync)syncT=setTimeout(()=>doSync(),ms)}
+function queueSync(ms){clearTimeout(syncT);if(sync&&!locked)syncT=setTimeout(()=>doSync(),ms)}
 const isoOk=s=>/^\d{4}-\d\d-\d\d$/.test(s);
 function fromServer(r){
   if(!r||!/^[A-Za-z0-9_-]{1,40}$/.test(r.id)||!r.nama||!isoOk(r.mulai)||!isoOk(r.akhir)||!TYPES.some(t=>t.k===r.jenis))return null;
@@ -1483,7 +1496,7 @@ async function callSync(code,changes,op,login){
   }finally{clearTimeout(t)}
 }
 async function doSync(){
-  if(!sync)return false;
+  if(!sync||locked)return false;
   if(syncing){syncAgain=true;return false}
   syncing=true;renderSync();
   const me0=sync,sent={...me0.dirty},sentDec={...me0.decide},map=new Map(data.map(r=>[r.id,r])),sentJ={};
@@ -1492,7 +1505,7 @@ async function doSync(){
   const res=await callSync(me0.code,changes);
   syncing=false;
   if(sync!==me0){renderSync();if(sync)queueSync(100);return false}
-  if(!res.ok){syncErr=res.err;renderSync();return false}
+  if(!res.ok){syncErr=res.err;renderSync();if(res.err==='code')lock(T('lgEnd'));return false}
   if(res.names)crewNames=res.names.map(String);
   if(role()==='crew'&&askName!==me0.crewName){ // nama diganti saat sinkron berjalan: yang sudah terkirim dicatat, data diambil ulang
     Object.keys(sent).forEach(id=>{const r=data.find(x=>x.id===id);if(r&&JSON.stringify(r)===sentJ[id])delete me0.dirty[id]});saveSync();syncAgain=false;queueSync(50);renderSync();return true}
@@ -1540,23 +1553,43 @@ async function connect(){
   const b=$('lgBtn'),fail=m=>{$('lgErr').textContent=m},user=$('lgUser').value.trim(),pass=$('lgPass').value;
   if(!user||!pass)return fail(T('lgNeed'));
   fail('');b.disabled=true;b.textContent=T('sWork');
-  const r=await callSync('',[],undefined,{user,pass});
+  const r=await callSync('',[],undefined,{user,pass}),uname=user.toLowerCase();
+  if(r.err==='net'){ // tanpa internet: cocokkan dengan login terakhir di perangkat ini
+    const ok=sync&&sync.user===uname&&sync.proof&&sync.proof.h===await proof(pass,sync.proof.s);
+    b.disabled=false;b.textContent=T('lgBtn');
+    if(!ok)return fail(T(sync&&sync.user===uname&&sync.proof?'lgBad':'lgFirst'));
+    locked=false;touch();$('lgPass').value='';applyLang();queueSync(300);return;
+  }
+  const salt=Date.now().toString(36)+Math.random().toString(36).slice(2),pf=r.ok?{s:salt,h:await proof(pass,salt)}:null;
   b.disabled=false;b.textContent=T('lgBtn');
   if(!r.ok||!r.token)return fail(T({net:'sNet',login:'lgBad',locked:'lgLock',busy:'sBusy'}[r.err]||'sServer'));
   const who={name:String(r.me.name||''),role:ROLE[r.me.role]?r.me.role:'crew'};
-  if(who.role!=='admin'&&data.length){ // akun HR/crew: data offline di perangkat ini tidak ikut diunggah
-    if(!confirm(T('cfReplace')))return;
-    try{localStorage.setItem(SAFE_KEY,JSON.stringify(data))}catch(e){}data=[];localStorage.setItem(KEY,'[]')}
-  sync={code:r.token,me:who,dirty:Object.fromEntries(data.map(x=>[x.id,1])),decide:Object.fromEntries(data.map(x=>[x.id,stOf(x)])),last:0};
-  syncErr='';snap=snapOf();saveSync();$('lgPass').value='';showLogin=false;applyLang();switchView('vRecords');
+  // akun yang sama (atau perangkat admin lama yang belum punya username): lanjutkan data & antrean kirim
+  const same=sync&&(sync.user?sync.user===uname:sync.me&&sync.me.role===who.role||!sync.me&&who.role==='admin');
+  if(same)Object.assign(sync,{code:r.token,me:who,user:uname,proof:pf&&pf.h?pf:null});
+  else{
+    const n=sync?Object.keys(sync.dirty).length:0;
+    if(n&&!confirm(T('cfPend',n,sync.user||sync.me&&sync.me.name||'')))return;
+    if(!sync&&who.role!=='admin'&&data.length&&!confirm(T('cfReplace')))return;
+    if(sync||who.role!=='admin'){ // ganti akun: data akun sebelumnya dibersihkan, lalu diambil ulang dari server
+      if(n||!sync&&data.length)try{localStorage.setItem(SAFE_KEY,JSON.stringify(data))}catch(e){}
+      data=[];localStorage.setItem(KEY,'[]');accounts=null;crewNames=[];$('cnName').value='';closeAll()}
+    sync={code:r.token,me:who,user:uname,proof:pf&&pf.h?pf:null,dirty:Object.fromEntries(data.map(x=>[x.id,1])),decide:Object.fromEntries(data.map(x=>[x.id,stOf(x)])),last:0};
+  }
+  locked=false;touch();
+  syncErr='';snap=snapOf();saveSync();$('lgPass').value='';applyLang();if(!same)switchView('vRecords');
   toast(T('tConnected'));doSync();
 }
-$('bOn').onclick=()=>{showLogin=true;applyRole();$('lgUser').focus()};
+$('bOn').onclick=()=>lock();
 $('lgBtn').onclick=connect;
 $('lgUser').onkeydown=e=>{if(e.key==='Enter')$('lgPass').focus()};
 $('lgPass').onkeydown=e=>{if(e.key==='Enter')connect()};
 $('lgEye').onclick=()=>{$('lgPass').type=$('lgPass').type==='password'?'text':'password'};
-$('lgOff').onclick=()=>{showLogin=false;try{localStorage.setItem('crewLeave.offline','1')}catch(e){}applyRole()};
+setInterval(()=>{if(!document.hidden)touch()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)touch();else if(!locked&&sync&&openAge(sync.user)>=LOCK_MS)lock()});
+// akun diganti di tab lain pada browser yang sama: tab ini dimuat ulang dan terkunci
+window.addEventListener('storage',e=>{if(e.key!==SYNC_KEY&&e.key!==null)return;let u;try{u=(JSON.parse(localStorage.getItem(SYNC_KEY)||'null')||{}).user}catch(x){}
+  if(u!==(sync||{}).user){sync=null;locked=true;clearTimeout(syncT);try{sessionStorage.removeItem(OPEN_KEY)}catch(x){}location.reload()}});
 $('loginLogo').innerHTML=document.querySelector('.top .logo').innerHTML;
 $('reqPanel').onclick=e=>{const w=e.target.closest('.who');if(w)openCrew(w.dataset.n)};
 /* ---------- akun (admin) ---------- */
@@ -1583,7 +1616,7 @@ $('uList').onclick=e=>{const b=e.target.closest('[data-u]');if(!b)return;const u
   else if(k==='del'){if(confirm(T('uCfDel',u.name)))userOp({type:'del',id:u.id})}
   else userOp({type:'active',id:u.id,active:!u.active})};
 $('bSyncNow').onclick=()=>doSync();
-$('bOff').onclick=()=>{const n=Object.keys(sync.dirty).length;const own=role()==='admin';if(!confirm(n?T('cfOffPend',n):T(own?'cfOff':'cfOut')))return;sync=null;accounts=null;crewNames=[];$('cnName').value='';if(!own){data=[];localStorage.setItem(KEY,'[]');localStorage.removeItem(SAFE_KEY);localStorage.removeItem('crewLeave.offline');snap=snapOf();closeAll();render()}renderUsers();syncErr='';saveSync();renderSync();toast(T('tOff'))};
+$('bOff').onclick=()=>{const n=Object.keys(sync.dirty).length;if(!confirm(n?T('cfOffPend',n):T('cfOut')))return;const own=role()==='admin';sync=null;accounts=null;crewNames=[];$('cnName').value='';$('lgUser').value='';{if(own&&n)try{localStorage.setItem('crewLeave.unsent',JSON.stringify(data))}catch(e){}data=[];localStorage.setItem(KEY,'[]');localStorage.removeItem(SAFE_KEY);localStorage.removeItem('crewLeave.offline');snap=snapOf();closeAll();render()}renderUsers();lock();syncErr='';saveSync();renderSync();toast(T('tOff'))};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueSync(200)});
 window.addEventListener('online',()=>queueSync(500));
 setInterval(()=>{if(!document.hidden&&sync&&syncErr!=='code')queueSync(0)},60000);
@@ -1593,6 +1626,7 @@ queueSync(300);
 window.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
 /* tombol Back Android: tutup panel / kembali ke daftar cuti / keluar */
 if(isNative&&NP.App)NP.App.addListener('backButton',()=>{
+  if(!sync||locked){NP.App.exitApp();return}
   if(document.querySelector('.sheet.show')){closeAll();return}
   if($('vRecords').classList.contains('hidden')){switchView('vRecords');return}
   NP.App.exitApp();
