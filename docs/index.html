@@ -2,6 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MzO2S/ztvPNhjYXKu6rSesdSwKPwC2CY2RLVfsZq+yQ=' 'sha256-MWuyPANniLSpUtKp+q7ZSf5ulhl6+YTZ+a0zEDXYOVU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#070b18">
 <meta name="mobile-web-app-capable" content="yes">
@@ -537,14 +539,14 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
     <div id="quickCrew" class="quick hidden"><small data-i18n="recentCrew"></small><div class="qc-row" id="qcRow"></div></div>
     <div class="field"><label data-i18n="lName"></label>
       <div class="inp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-      <input class="inp" id="iNama" list="dlNama" data-i18n-ph="phName" autocomplete="off"></div><datalist id="dlNama"></datalist></div>
+      <input class="inp" id="iNama" maxlength="80" list="dlNama" data-i18n-ph="phName" autocomplete="off"></div><datalist id="dlNama"></datalist></div>
     <div class="field"><label data-i18n="lPos"></label>
       <div class="seg c4 icon-seg" id="segPos"></div>
-      <input class="inp hidden" id="iPosOther" data-i18n-ph="phPosOther" style="margin-top:8px" autocomplete="off">
+      <input class="inp hidden" id="iPosOther" maxlength="60" data-i18n-ph="phPosOther" style="margin-top:8px" autocomplete="off">
     </div>
     <div class="field" style="margin-bottom:0"><label data-i18n="lDept"></label>
       <div class="seg c3 icon-seg" id="segDept"></div>
-      <input class="inp hidden" id="iDeptOther" data-i18n-ph="phDeptOther" style="margin-top:8px">
+      <input class="inp hidden" id="iDeptOther" maxlength="60" data-i18n-ph="phDeptOther" style="margin-top:8px">
     </div>
   </div>
 
@@ -572,7 +574,7 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
       <div class="qlegend" id="qlegend"></div>
       <div class="note" id="cNote"></div>
     </div>
-    <div class="field" style="margin-bottom:0"><label data-i18n="lNote"></label><input class="inp" id="iKet" data-i18n-ph="phNote"></div>
+    <div class="field" style="margin-bottom:0"><label data-i18n="lNote"></label><input class="inp" id="iKet" maxlength="500" data-i18n-ph="phNote"></div>
   </div>
 
   <!-- STEP 3: signature -->
@@ -613,7 +615,7 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
   <h3 data-i18n="cpTitle"></h3>
   <div id="cpBody"></div>
   <div class="btns">
-    <button class="btn" id="cpAdd" data-i18n="cpAdd"></button>
+    <button class="btn no-hr" id="cpAdd" data-i18n="cpAdd"></button>
     <button class="btn ghost" id="cpRec" data-i18n="cpRec"></button>
     <button class="btn ghost" id="cpClose" data-i18n="close"></button>
   </div>
@@ -685,7 +687,7 @@ const L={
   st:{pending:'Menunggu',approved:'Disetujui',rejected:'Ditolak',postponed:'Ditunda'},doApproved:'Setujui',doRejected:'Tolak',doPostponed:'Tunda',doPrint:'Cetak Form',lApp:'Persetujuan',lBy:'Diputuskan oleh',lWhy:'Alasan',
   reqT:n=>'📋 '+n+' permohonan perlu keputusan',reqS:'Ketuk nama crew untuk melihat riwayat cutinya.',askWhy:(a,n)=>a+' permohonan '+n+'. Tulis alasannya (boleh kosong):',cfApprove:n=>'Setujui permohonan cuti '+n+'?',tDecided:a=>'Status: '+a,
   needSign:'Tanda tangani dulu di kotak putih',sendReq:'Kirim Permohonan',onlyApproved:'Formulir bisa dicetak setelah disetujui',denied:n=>n+' perubahan ditolak server karena tidak diizinkan',crewNew:'Tekan <b style="color:var(--cyan)">+</b> untuk mengajukan cuti.',
-  meIs:(n,r)=>n+' · '+r,lgP:'Masuk dengan akun Anda. Crew memakai akun crew bersama.',lgUserPh:'Username',lgPassPh:'Password',lgBtn:'Masuk',lgFirst:'Tidak ada internet. Login pertama di perangkat ini perlu internet.',lgEnd:'Sesi berakhir. Silakan masuk lagi.',cfPend:(n,u)=>n+' perubahan dari akun "'+u+'" belum terkirim dan akan hilang kalau Anda masuk dengan akun lain. Lanjutkan?',lgBad:'Username atau password salah',lgLock:'Terlalu banyak percobaan. Coba lagi 10 menit lagi.',lgNeed:'Isi username dan password',
+  meIs:(n,r)=>n+' · '+r,lgP:'Masuk dengan akun Anda. Crew memakai akun crew bersama.',lgUserPh:'Username',lgPassPh:'Password',lgBtn:'Masuk',lgFirst:'Tidak ada internet. Login pertama di perangkat ini perlu internet.',lgEnd:'Sesi berakhir. Silakan masuk lagi.',cfPend:(n,u)=>n+' perubahan dari akun "'+u+'" belum terkirim dan akan hilang kalau Anda masuk dengan akun lain. Lanjutkan?',lgBad:'Username atau password salah',lgLock:'Terlalu banyak percobaan. Coba lagi 10 menit lagi.',lgNeed:'Isi username dan password',lgIdle:'Terkunci otomatis karena 15 menit tidak dipakai. Silakan masuk lagi.',lgWait:'Server Google sedang lambat, mohon tunggu...',lgSlow:'Server Google terlalu lama menjawab. Tekan Masuk sekali lagi.',sSlow:'Server Google sedang lambat, dicoba lagi otomatis.',tFull:'Penyimpanan perangkat penuh atau diblokir. Data belum tersimpan di perangkat ini!',
   cnT:'👤 Nama Anda',cnS:'Tulis nama lengkap Anda untuk melihat status permohonan cuti.',cnGo:'Lihat',crewNoName:'Isi nama Anda di atas, atau tekan <b style="color:var(--cyan)">+</b> untuk mengajukan cuti.',cfReplace:'Data offline di perangkat ini akan diganti dengan data dari akun ini. Lanjutkan?',cfOut:'Keluar dari akun ini? Data di perangkat ini dibersihkan, data di server tetap ada.',
   uT:'Akun Login',uP:'HR: lihat, edit, setujui, tolak, tunda, cetak. Crew: satu akun untuk semua crew; crew dibedakan dari nama yang diisi di formulir. Akun baru bisa dipakai setelah password-nya diatur.',uCrewOne:'Akun crew sudah ada, cukup satu untuk semua crew',uSelf:'Akun yang sedang Anda pakai tidak bisa dihapus atau dinonaktifkan',uNew:'Tambah akun',uPh:'Nama lengkap',uPassPh:'Password (minimal 6 karakter)',uAdd:'Tambah Akun',
   uBName:'Ubah Nama',uBUser:'Ubah Username',uBPass:'Atur Password',uOff:'Nonaktifkan',uOn:'Aktifkan',uDel:'Hapus',uNoPw:'password belum diatur',uAskName:'Nama baru:',uAskUser:'Username baru (huruf kecil, angka, titik, - atau _):',uAskPass:(n,c)=>'Password baru untuk '+n+' (minimal '+c+' karakter):',uCfDel:n=>'Hapus akun '+n+'? Akun ini langsung tidak bisa masuk lagi di semua perangkat. Data cuti tetap ada.',uExists:'Username itu sudah dipakai',uBadUser:'Username 2-30 karakter: huruf, angka, titik, - atau _',uBadPass:'Password terlalu pendek (crew minimal 4, HR/Admin minimal 6) atau diawali/diakhiri spasi',uDone:'Akun diperbarui ✓',
@@ -765,7 +767,7 @@ const L={
   st:{pending:'Pending',approved:'Approved',rejected:'Rejected',postponed:'Postponed'},doApproved:'Approve',doRejected:'Reject',doPostponed:'Postpone',doPrint:'Print Form',lApp:'Approval',lBy:'Decided by',lWhy:'Reason',
   reqT:n=>'📋 '+n+(n===1?' request needs':' requests need')+' a decision',reqS:'Tap a crew name to see their leave history.',askWhy:(a,n)=>a+' the request of '+n+'. Enter a reason (optional):',cfApprove:n=>'Approve the leave request of '+n+'?',tDecided:a=>'Status: '+a,
   needSign:'Please sign in the white box first',sendReq:'Send Request',onlyApproved:'The form can be printed once it is approved',denied:n=>n+(n===1?' change was':' changes were')+' refused by the server (not allowed)',crewNew:'Tap <b style="color:var(--cyan)">+</b> to request leave.',
-  meIs:(n,r)=>n+' · '+r,lgP:'Sign in with your account. Crew use the shared crew account.',lgUserPh:'Username',lgPassPh:'Password',lgBtn:'Sign In',lgFirst:'No internet. The first sign-in on this device needs internet.',lgEnd:'Session ended. Please sign in again.',cfPend:(n,u)=>n+(n===1?' change':' changes')+' of the account "'+u+'" not sent yet will be lost if you sign in with another account. Continue?',lgBad:'Wrong username or password',lgLock:'Too many attempts. Try again in 10 minutes.',lgNeed:'Enter the username and password',
+  meIs:(n,r)=>n+' · '+r,lgP:'Sign in with your account. Crew use the shared crew account.',lgUserPh:'Username',lgPassPh:'Password',lgBtn:'Sign In',lgFirst:'No internet. The first sign-in on this device needs internet.',lgEnd:'Session ended. Please sign in again.',cfPend:(n,u)=>n+(n===1?' change':' changes')+' of the account "'+u+'" not sent yet will be lost if you sign in with another account. Continue?',lgBad:'Wrong username or password',lgLock:'Too many attempts. Try again in 10 minutes.',lgNeed:'Enter the username and password',lgIdle:'Locked automatically after 15 minutes without use. Please sign in again.',lgWait:'The Google server is slow, please wait...',lgSlow:'The Google server took too long to answer. Tap Sign In again.',sSlow:'The Google server is slow, retrying automatically.',tFull:'Device storage is full or blocked. The data is not saved on this device!',
   cnT:'👤 Your Name',cnS:'Enter your full name to see the status of your leave requests.',cnGo:'Show',crewNoName:'Enter your name above, or tap <b style="color:var(--cyan)">+</b> to request leave.',cfReplace:'The offline data on this device will be replaced with the data of this account. Continue?',cfOut:'Sign out of this account? The data on this device is cleared; the data on the server is kept.',
   uT:'Login Accounts',uP:'HR: view, edit, approve, reject, postpone, print. Crew: one account shared by all crew; the name entered on the form tells crew apart. An account works once its password is set.',uCrewOne:'The crew account already exists; one is shared by all crew',uSelf:'You cannot delete or deactivate the account you are using',uNew:'Add account',uPh:'Full name',uPassPh:'Password (at least 6 characters)',uAdd:'Add Account',
   uBName:'Rename',uBUser:'Change Username',uBPass:'Set Password',uOff:'Deactivate',uOn:'Activate',uDel:'Delete',uNoPw:'password not set',uAskName:'New name:',uAskUser:'New username (lowercase letters, digits, dot, - or _):',uAskPass:(n,c)=>'New password for '+n+' (at least '+c+' characters):',uCfDel:n=>'Delete the account '+n+'? It can no longer sign in on any device. The leave data is kept.',uExists:'That username is already used',uBadUser:'Username must be 2-30 characters: letters, digits, dot, - or _',uBadPass:'The password is too short (crew 4+, HR/Admin 6+) or starts/ends with a space',uDone:'Accounts updated ✓',
@@ -865,8 +867,8 @@ let editId=null, detId=null;
 let form={pos:'',dept:'',jenis:''};
 
 /* ---------- storage ---------- */
-function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));markDirty()}
+function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(r=>r&&r.id&&typeof r.nama==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.mulai)&&/^\d{4}-\d\d-\d\d$/.test(r.akhir)):[]}catch(e){return[]}}
+function save(){let ok=true;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){ok=false}try{markDirty()}catch(e){ok=false}if(!ok)setTimeout(()=>toast(T('tFull'),true),50)}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 /* ---------- date helpers ---------- */
@@ -878,7 +880,7 @@ function today(){return iso(new Date())}
 function addMonths(s,n){const d=parseD(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);
   const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)}
 function daysBetween(a,b){return Math.round((parseD(b)-parseD(a))/864e5)}
-const norm=s=>(s||'').trim().replace(/\s+/g,' ').toLowerCase();
+const normC=new Map(),norm=s=>{s=s||'';let v=normC.get(s);if(v===undefined){if(normC.size>5000)normC.clear();normC.set(s,v=s.trim().replace(/\s+/g,' ').toLowerCase())}return v};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const typeOf=k=>TYPES.find(t=>t.k===k)||{k,d:0,m:1};
 const deptName=r=>r.dept==='Other'?(r.deptOther||'Other'):r.dept;
@@ -891,8 +893,9 @@ const OPEN_KEY='crewLeave.open',LOCK_MS=15*60000;
 // sesi tab dicatat bersama username-nya: tab ini tidak bisa ikut masuk sebagai akun yang login di tab lain
 const openAge=u=>{try{const[t,n]=(sessionStorage.getItem(OPEN_KEY)||'0|').split('|');return n===u?Date.now()-t:Infinity}catch(e){return Infinity}};
 let locked=true;try{const x=JSON.parse(localStorage.getItem('crewLeave.sync')||'null');locked=!(x&&x.user&&openAge(x.user)<LOCK_MS)}catch(e){}
+let lastAct=Date.now(),warmAt=0;
 const touch=()=>{if(!locked&&sync)try{sessionStorage.setItem(OPEN_KEY,Date.now()+'|'+sync.user)}catch(e){}};
-function lock(msg){locked=true;try{sessionStorage.removeItem(OPEN_KEY)}catch(e){}$('lgErr').textContent=msg||'';$('lgPass').value='';applyRole()}
+function lock(msg){locked=true;try{sessionStorage.removeItem(OPEN_KEY)}catch(e){}$('lgErr').textContent=msg||'';$('lgPass').value='';$('printForm').innerHTML='';applyRole();warmUp()}
 // bukti password untuk login tanpa internet (PBKDF2); password-nya sendiri tidak disimpan
 async function proof(pass,salt){
   if(!window.crypto||!crypto.subtle)return'';
@@ -930,7 +933,7 @@ function renderReq(){
 function applyRole(){
   const x=role();document.body.dataset.role=x;
   if(x==='crew'&&($('vCrew').classList.contains('hidden')===false||$('vDash').classList.contains('hidden')===false))switchView('vRecords');
-  const out=!sync||locked;$('login').classList.toggle('hidden',!out);if(out&&sync&&sync.user&&!$('lgUser').value)$('lgUser').value=sync.user;
+  const out=!sync||locked;$('login').classList.toggle('hidden',!out);document.querySelectorAll('body>.wrap,body>.nav,body>.sheet').forEach(x=>{x.inert=out});if(out&&sync&&sync.user&&!$('lgUser').value)$('lgUser').value=sync.user;
   $('crewPanel').classList.toggle('hidden',x!=='crew');
 }
 
@@ -1013,7 +1016,7 @@ function renderRem(){
   $('duePanel').classList.toggle('hidden',!due.length);
   $('nbDue').classList.toggle('hidden',!due.length);$('nbDue').textContent=due.length;
   $('duePanel').innerHTML=!due.length?'':`<h4>${T('dueTitle',due.length)}</h4><div class="sub" style="margin-bottom:4px">${T('dueSub')}</div>`+
-    (dueOpen?due:due.slice(0,DUE_MAX)).map(({n,li})=>`<div class="due" data-n="${esc(n)}"><div class="who"><b>${esc(n)}</b><small class="d">${T('dueSince',fmt(li.due),-li.left)}</small><small>${esc(li.r.jabatan)} · ${esc(deptName(li.r))}</small></div><button type="button">${T('dueAdd')}</button></div>`).join('')+
+    (dueOpen?due:due.slice(0,DUE_MAX)).map(({n,li})=>`<div class="due" data-n="${esc(n)}"><div class="who"><b>${esc(n)}</b><small class="d">${T('dueSince',fmt(li.due),-li.left)}</small><small>${esc(li.r.jabatan)} · ${esc(deptName(li.r))}</small></div><button type="button" class="no-hr">${T('dueAdd')}</button></div>`).join('')+
     (due.length>DUE_MAX?`<button type="button" class="due-more">${dueOpen?T('dueLess'):T('dueAll',due.length)}</button>`:'');
   const ord={onleave:0,booked:1,wait:3};
   const items=names.map(n=>({n,li:leaveInfo(n)})).filter(x=>x.li&&x.li.k!=='eligible'&&(x.li.k!=='wait'||x.li.left<=SOON_DAYS))
@@ -1199,6 +1202,7 @@ function openForm(rec){
 $('bAdd').onclick=()=>openForm(null);
 $('bCancel').onclick=closeAll;
 $('bSave').onclick=()=>{
+  if(!$('shForm').classList.contains('show'))return; // ketukan ganda: jangan simpan dua kali
   const nama=$('iNama').value.trim().replace(/\s+/g,' ');
   if(!nama)return toast(T('errName')),$('iNama').focus();
   if(!form.pos)return toast(T('errPos'));
@@ -1207,11 +1211,11 @@ $('bSave').onclick=()=>{
   if(!form.dept)return toast(T('errDept'));
   if(form.dept==='Other'&&!$('iDeptOther').value.trim())return toast(T('errDeptOther')),$('iDeptOther').focus();
   if(!form.jenis)return toast(T('errType'));
-  if(!$('iMulai').value)return toast(T('errStart'));
+  if(!isoOk($('iMulai').value))return toast(T('errStart'));
   calc();
   if(!calcState.ok)return toast(T(form.jenis==='lain'?($('iAkhir').value?'errEnd':'noteEnd'):'errIncomplete'));
-  if(role()==='crew')sync.crewName=nama;
   if(role()==='crew'&&!strokes.length)return toast(T('needSign'),true),$('sigPad').scrollIntoView({block:'center'});
+  if(role()==='crew')sync.crewName=nama;
   const wasEdit=!!editId;
   const rec={id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,7),
     nama,jabatan:jab,dept:form.dept,deptOther:form.dept==='Other'?$('iDeptOther').value.trim():'',
@@ -1262,7 +1266,7 @@ function openDet(id){
   open('shDet');
 }
 $('dClose').onclick=closeAll;
-$('dEdit').onclick=()=>{const r=data.find(x=>x.id===detId);closeAll();setTimeout(()=>openForm(r),200)};
+$('dEdit').onclick=()=>{const r=data.find(x=>x.id===detId);closeAll();if(!r)return;setTimeout(()=>openForm(r),200)};
 $('dDel').onclick=()=>{const r=data.find(x=>x.id===detId);if(!r)return;
   if(!confirm(T('cfDel',r.nama,fmt(r.mulai))))return;
   data=data.filter(x=>x.id!==detId);save();closeAll();render();toast(T('tDeleted'))};
@@ -1352,20 +1356,21 @@ $('bImport').onclick=()=>$('fileIn').click();
 $('fileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{try{const j=JSON.parse(rd.result);const recs=Array.isArray(j)?j:j.records;if(!Array.isArray(recs))throw 0;
     const ids=new Set(data.map(r=>r.id));let n=0;
-    recs.forEach(r=>{if(r&&r.id&&r.nama&&r.mulai&&r.akhir&&!ids.has(r.id)){data.push(sync?{...r,updated:Date.now()}:r);n++}});
+    recs.forEach(x=>{const r=x&&isoOk(x.mulai)&&x.akhir>=x.mulai&&fromServer({...x,status:stOf(x)});if(!r||ids.has(r.id))return;ids.add(r.id);
+      if(sync){r.updated=Date.now();sync.decide=sync.decide||{};sync.decide[r.id]=r.status}data.push(r);n++});
     save();render();storeInfo();toast(T('tRestored',n))}catch(err){toast(T('tBadFile'))}};
   rd.readAsText(f);e.target.value=''};
 $('bCsv').onclick=()=>{
   const rows=data.filter(r=>daysIn(r,year)>0).sort((a,b)=>a.nama.localeCompare(b.nama)||a.mulai.localeCompare(b.mulai));
   if(!rows.length)return toast(T('tNoData',year));
-  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const q=v=>'"'+(typeof v==='string'&&/^\s*[=+\-@]/.test(v)?"'":'')+String(v??'').replace(/"/g,'""')+'"';
   const csv='\ufeff'+[T('csvHead').map(q).join(',')].concat(rows.map(r=>[r.nama,r.jabatan,deptName(r),tName(r),r.hari,daysIn(r,year),fmt(r.mulai),fmt(r.akhir),sisaAfter(r,year),sisaAfter(r,year)<0?T('csvOver'):'OK',r.ket,L[lang].st[stOf(r)]].map(q).join(','))).join('\r\n');
   download('crew-leave-'+year+'.csv',csv,'text/csv');toast(T('tCsv'))};
 $('bWipe').onclick=()=>{if(!data.length)return toast(T('tEmpty'));
   if(!confirm(T(sync?'cfWipeOn':'cfWipe')))return;
   const w=T('wipeWord');const ans=prompt(T('pWipe',w));
   if(!ans||ans.trim().toUpperCase()!==w)return;
-  sync=null;syncErr='';saveSync();localStorage.removeItem(SAFE_KEY);data=[];save();render();renderSync();storeInfo();toast(T('tWiped'))};
+  sync=null;syncErr='';saveSync();localStorage.removeItem(SAFE_KEY);localStorage.removeItem('crewLeave.unsent');data=[];save();render();renderSync();storeInfo();toast(T('tWiped'))};
 function storeInfo(){const kb=(new Blob([localStorage.getItem(KEY)||'']).size/1024).toFixed(1);
   $('storeInfo').textContent=T('storeLine',data.length,kb)}
 
@@ -1481,16 +1486,16 @@ function markDirty(){
   snap=now;
 }
 function queueSync(ms){clearTimeout(syncT);if(sync&&!locked)syncT=setTimeout(()=>doSync(),ms)}
-const isoOk=s=>/^\d{4}-\d\d-\d\d$/.test(s);
+const isoOk=s=>/^20\d\d-\d\d-\d\d$/.test(s)&&iso(parseD(s))===s;
 function fromServer(r){
   if(!r||!/^[A-Za-z0-9_-]{1,40}$/.test(r.id)||!r.nama||!isoOk(r.mulai)||!isoOk(r.akhir)||!TYPES.some(t=>t.k===r.jenis))return null;
   return{id:r.id,nama:String(r.nama),jabatan:String(r.jabatan||''),dept:DEPTS.includes(r.dept)?r.dept:'Other',deptOther:String(r.deptOther||''),
     jenis:r.jenis,jenisLain:String(r.jenisLain||''),sign:signOk(r.sign)?r.sign:'',hari:+r.hari||0,mulai:r.mulai,akhir:r.akhir,ket:String(r.ket||''),status:ST.includes(r.status)?r.status:'pending',by:String(r.by||''),at:isoOk(r.at)?r.at:'',note:String(r.note||''),created:+r.created||0,updated:+r.updated||0};
 }
 async function callSync(code,changes,op,login){
-  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),45000);
+  let slow=false;const ac=new AbortController(),t=setTimeout(()=>{slow=true;ac.abort()},75000); // server Google kadang perlu semenit untuk 'bangun'
   try{
-    let res;try{res=await fetch(SYNC_URL,{method:'POST',body:JSON.stringify({code,changes,op,login,crewName:sync&&sync.crewName||undefined}),credentials:'omit',signal:ac.signal});res=await res.text()}catch(e){return{ok:false,err:'net'}}
+    let res;try{res=await fetch(SYNC_URL,{method:'POST',body:JSON.stringify({code,changes,op,login,crewName:sync&&sync.crewName||undefined}),credentials:'omit',signal:ac.signal});res=await res.text()}catch(e){return{ok:false,err:slow?'slow':'net'}}
     try{const j=JSON.parse(res);if(j&&(j.ok?Array.isArray(j.records):j.err))return j}catch(e){}
     return{ok:false,err:'server'};
   }finally{clearTimeout(t)}
@@ -1500,12 +1505,14 @@ async function doSync(){
   if(syncing){syncAgain=true;return false}
   syncing=true;renderSync();
   const me0=sync,sent={...me0.dirty},sentDec={...me0.decide},map=new Map(data.map(r=>[r.id,r])),sentJ={};
-  const changes=Object.entries(sent).map(([id,v])=>{if(v&&v.del)return{id,deleted:true,updated:v.del};const r=map.get(id);if(r)sentJ[id]=JSON.stringify(r);const dc=me0.decide&&me0.decide[id];return r&&{...r,sign:r.sign||'',signPng:r.sign?signPng(r.sign):'',status:dc,by:dc&&r.by||undefined,at:dc&&r.at||undefined,note:dc?r.note:undefined}}).filter(Boolean);
-  const askName=me0.crewName;
-  const res=await callSync(me0.code,changes);
+  const changes=Object.entries(sent).map(([id,v])=>{if(v&&v.del)return{id,deleted:true,updated:v.del};const r=map.get(id);if(r)sentJ[id]=JSON.stringify(r);const dc=me0.decide&&me0.decide[id];return r&&{...r,sign:r.sign||'',signPng:r.sign?signPng(r.sign):'',status:dc,by:dc?r.by||'':undefined,at:dc?r.at||'':undefined,note:dc?r.note:undefined}}).filter(Boolean);
+  const askName=me0.crewName,code0=me0.code;
+  const res=await callSync(code0,changes);
   syncing=false;
   if(sync!==me0){renderSync();if(sync)queueSync(100);return false}
-  if(!res.ok){syncErr=res.err;renderSync();if(res.err==='code')lock(T('lgEnd'));return false}
+  if(!res.ok){
+    if(res.err==='code'&&me0.code!==code0){queueSync(100);return false} // password sendiri baru diganti saat sinkron berjalan
+    syncErr=res.err;renderSync();if(res.err==='code'){me0.proof=null;saveSync();lock(T('lgEnd'))}return false}
   if(res.names)crewNames=res.names.map(String);
   if(role()==='crew'&&askName!==me0.crewName){ // nama diganti saat sinkron berjalan: yang sudah terkirim dicatat, data diambil ulang
     Object.keys(sent).forEach(id=>{const r=data.find(x=>x.id===id);if(r&&JSON.stringify(r)===sentJ[id])delete me0.dirty[id]});saveSync();syncAgain=false;queueSync(50);renderSync();return true}
@@ -1538,7 +1545,7 @@ async function doSync(){
 function syncMsg(){
   if(syncing)return T('sWork');
   const n=Object.keys(sync.dirty).length;
-  if(syncErr)return T({net:'sNet',code:'sCode',busy:'sBusy'}[syncErr]||'sServer')+(n&&syncErr==='net'?' '+T('sWait',n)+'.':'');
+  if(syncErr)return T({net:'sNet',code:'sCode',busy:'sBusy',slow:'sSlow'}[syncErr]||'sServer')+(n&&syncErr==='net'?' '+T('sWait',n)+'.':'');
   if(!sync.last)return'';
   const d=new Date(sync.last);
   return T('sOk',fmt(iso(d))+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))+(sync.bad?' · ⚠ '+T('sBad',sync.bad):'');
@@ -1551,18 +1558,23 @@ function renderSync(){
 }
 async function connect(){
   const b=$('lgBtn'),fail=m=>{$('lgErr').textContent=m},user=$('lgUser').value.trim(),pass=$('lgPass').value;
+  if(b.disabled)return;
   if(!user||!pass)return fail(T('lgNeed'));
-  fail('');b.disabled=true;b.textContent=T('sWork');
-  const r=await callSync('',[],undefined,{user,pass}),uname=user.toLowerCase();
+  fail('');b.disabled=true;b.textContent=T('sWork');const uname=user.toLowerCase();
+  // akun & password sama dengan login terakhir di perangkat ini: langsung buka, server memeriksa lewat sinkron (ditolak = terkunci lagi)
+  const p0=sync&&sync.user===uname&&sync.proof;
+  if(p0&&p0.h===await proof(pass,p0.s)){b.disabled=false;b.textContent=T('lgBtn');locked=false;act();touch();$('lgPass').value='';applyLang();queueSync(50);return}
+  const w=setTimeout(()=>fail(T('lgWait')),8000);
+  const r=await callSync('',[],undefined,{user,pass});clearTimeout(w);fail('');
   if(r.err==='net'){ // tanpa internet: cocokkan dengan login terakhir di perangkat ini
     const ok=sync&&sync.user===uname&&sync.proof&&sync.proof.h===await proof(pass,sync.proof.s);
     b.disabled=false;b.textContent=T('lgBtn');
     if(!ok)return fail(T(sync&&sync.user===uname&&sync.proof?'lgBad':'lgFirst'));
-    locked=false;touch();$('lgPass').value='';applyLang();queueSync(300);return;
+    locked=false;act();touch();$('lgPass').value='';applyLang();queueSync(300);return;
   }
   const salt=Date.now().toString(36)+Math.random().toString(36).slice(2),pf=r.ok?{s:salt,h:await proof(pass,salt)}:null;
   b.disabled=false;b.textContent=T('lgBtn');
-  if(!r.ok||!r.token)return fail(T({net:'sNet',login:'lgBad',locked:'lgLock',busy:'sBusy'}[r.err]||'sServer'));
+  if(!r.ok||!r.token)return fail(T({net:'sNet',login:'lgBad',locked:'lgLock',busy:'sBusy',slow:'lgSlow'}[r.err]||'sServer'));
   const who={name:String(r.me.name||''),role:ROLE[r.me.role]?r.me.role:'crew'};
   // akun yang sama (atau perangkat admin lama yang belum punya username): lanjutkan data & antrean kirim
   const same=sync&&(sync.user?sync.user===uname:sync.me&&sync.me.role===who.role||!sync.me&&who.role==='admin');
@@ -1572,11 +1584,11 @@ async function connect(){
     if(n&&!confirm(T('cfPend',n,sync.user||sync.me&&sync.me.name||'')))return;
     if(!sync&&who.role!=='admin'&&data.length&&!confirm(T('cfReplace')))return;
     if(sync||who.role!=='admin'){ // ganti akun: data akun sebelumnya dibersihkan, lalu diambil ulang dari server
-      if(n||!sync&&data.length)try{localStorage.setItem(SAFE_KEY,JSON.stringify(data))}catch(e){}
+      try{sync?localStorage.removeItem(SAFE_KEY):data.length&&localStorage.setItem(SAFE_KEY,JSON.stringify(data))}catch(e){} // salinan data akun lain tidak ditinggal di perangkat
       data=[];localStorage.setItem(KEY,'[]');accounts=null;crewNames=[];$('cnName').value='';closeAll()}
     sync={code:r.token,me:who,user:uname,proof:pf&&pf.h?pf:null,dirty:Object.fromEntries(data.map(x=>[x.id,1])),decide:Object.fromEntries(data.map(x=>[x.id,stOf(x)])),last:0};
   }
-  locked=false;touch();
+  locked=false;act();touch();
   syncErr='';snap=snapOf();saveSync();$('lgPass').value='';applyLang();if(!same)switchView('vRecords');
   toast(T('tConnected'));doSync();
 }
@@ -1585,11 +1597,18 @@ $('lgBtn').onclick=connect;
 $('lgUser').onkeydown=e=>{if(e.key==='Enter')$('lgPass').focus()};
 $('lgPass').onkeydown=e=>{if(e.key==='Enter')connect()};
 $('lgEye').onclick=()=>{$('lgPass').type=$('lgPass').type==='password'?'text':'password'};
-setInterval(()=>{if(!document.hidden)touch()},30000);
+/* terkunci juga kalau dibiarkan terbuka 15 menit tanpa disentuh (misalnya PC kantor) */
+function act(){lastAct=Date.now()}
+['pointerdown','keydown','wheel','touchmove'].forEach(k=>window.addEventListener(k,act,{passive:true,capture:true}));
+setInterval(()=>{if(document.hidden||locked||!sync)return;if(Date.now()-lastAct>=LOCK_MS)lock(T('lgIdle'));else touch()},30000);
+/* bangunkan server selagi pengguna mengetik password, supaya login tidak menunggu lama */
+function warmUp(){if(Date.now()-warmAt<240000||navigator.onLine===false)return;warmAt=Date.now();fetch(SYNC_URL,{method:'POST',body:'{"code":""}',credentials:'omit'}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)touch();else if(!locked&&sync&&openAge(sync.user)>=LOCK_MS)lock()});
 // akun diganti di tab lain pada browser yang sama: tab ini dimuat ulang dan terkunci
 window.addEventListener('storage',e=>{if(e.key!==SYNC_KEY&&e.key!==null)return;let u;try{u=(JSON.parse(localStorage.getItem(SYNC_KEY)||'null')||{}).user}catch(x){}
-  if(u!==(sync||{}).user){sync=null;locked=true;clearTimeout(syncT);try{sessionStorage.removeItem(OPEN_KEY)}catch(x){}location.reload()}});
+  if(u!==(sync||{}).user){sync=null;locked=true;clearTimeout(syncT);try{sessionStorage.removeItem(OPEN_KEY)}catch(x){}location.reload();return}
+  // akun sama di tab lain: pakai data & antrean kirim terbaru, supaya tab ini tidak menimpanya dengan yang lama
+  if(sync&&e.key===SYNC_KEY&&e.newValue){let n;try{n=JSON.parse(e.newValue)}catch(x){}if(!n||!n.code||!n.dirty)return;sync=n;data=load();snap=snapOf();render();renderSync();if(Object.keys(n.dirty).length)queueSync(3000)}});
 $('loginLogo').innerHTML=document.querySelector('.top .logo').innerHTML;
 $('reqPanel').onclick=e=>{const w=e.target.closest('.who');if(w)openCrew(w.dataset.n)};
 /* ---------- akun (admin) ---------- */
@@ -1603,7 +1622,11 @@ function renderUsers(){
 }
 async function userOp(op){
   const r=await callSync(sync.code,[],op);
-  if(!r.ok){toast(T({net:'sNet',exists:'uExists',crewexists:'uCrewOne',self:'uSelf',username:'uBadUser',password:'uBadPass',input:'errName',busy:'sBusy',code:'sCode'}[r.err]||'sServer'),true);return false}
+  if(!r.ok){toast(T({net:'sNet',slow:'sSlow',exists:'uExists',crewexists:'uCrewOne',self:'uSelf',username:'uBadUser',password:'uBadPass',input:'errName',busy:'sBusy',code:'sCode'}[r.err]||'sServer'),true);return false}
+  if(!sync)return false;
+  if(accounts&&op.id&&op.id===accounts.self){ // akun sendiri: login cepat & tanpa internet ikut password / username baru
+    if(op.type==='pass'){const s=Date.now().toString(36)+Math.random().toString(36).slice(2),h=await proof(op.pass,s);if(!sync)return false;sync.proof=h?{s,h}:null}
+    if(op.type==='user'){sync.user=op.user.trim().toLowerCase();touch()}}
   if(r.token)sync.code=r.token;if(r.me)sync.me={name:String(r.me.name),role:'admin'};saveSync();
   accounts={list:r.users||[],self:r.me&&r.me.id};renderUsers();renderSync();toast(T('uDone'));return true;
 }
@@ -1632,7 +1655,7 @@ if(isNative&&NP.App)NP.App.addListener('backButton',()=>{
   NP.App.exitApp();
 });
 
-applyLang();
+applyLang();if(!sync||locked)warmUp();
 })();
 </script>
 <script>
