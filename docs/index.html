@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-MzO2S/ztvPNhjYXKu6rSesdSwKPwC2CY2RLVfsZq+yQ=' 'sha256-MWuyPANniLSpUtKp+q7ZSf5ulhl6+YTZ+a0zEDXYOVU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/R16BphYYjUUFJWdMIJc9W8+M7fZC8pFmPb5rNZqfIk=' 'sha256-MWuyPANniLSpUtKp+q7ZSf5ulhl6+YTZ+a0zEDXYOVU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#070b18">
@@ -409,18 +409,22 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
   #printForm{display:block;color:#000;font:bold 11pt Calibri,Carlito,Arial,sans-serif;padding:20mm 19mm 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #printForm .co{color:#ff6600;font-size:18pt;padding-left:14mm}
   #printForm h1{font-size:18pt;text-align:center;margin:12mm 0 11mm}
-  #printForm .r{display:flex;align-items:flex-end;gap:2mm;min-height:6mm}
+  #printForm .r{display:flex;align-items:baseline;gap:2mm;min-height:6mm;line-height:1.3}
   #printForm .r+.r{margin-top:4mm}
-  #printForm .l{flex:1;border-bottom:1.2pt solid #000;min-height:5.5mm;padding:0 1.5mm .5mm;overflow-wrap:anywhere}
-  #printForm .g{flex:none;width:9mm}
-  #printForm .sg{display:block;position:relative;height:0}#printForm .sg svg{position:absolute;left:0;bottom:-5.5mm;height:15mm;width:100%}
+  /* .l = garis kosong untuk diisi tangan; .f = isian, garisnya sepanjang tulisan (juga kalau lebih dari satu baris) */
+  #printForm .l{flex:1;border-bottom:1.2pt solid #000}
+  #printForm .f{flex:0 1 auto;min-width:0;overflow-wrap:anywhere;line-height:1.55}
+  #printForm .f u{text-decoration:underline;text-decoration-thickness:.8pt;text-underline-offset:1.1mm;text-decoration-skip-ink:none}
+  #printForm .a,#printForm .b{display:flex;align-items:baseline;gap:2mm;min-width:0}
+  #printForm .a{flex:none;width:90mm;padding-right:8mm;box-sizing:border-box}#printForm .b{flex:1}
+  #printForm .sg{flex:none;position:relative;border-bottom:1.2pt solid #000}#printForm .sg svg{position:absolute;left:0;bottom:.4mm;width:100%}
   #printForm table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12mm 0 15mm;border:2pt solid #000}
   #printForm td{border:1.2pt solid #000;text-align:center;padding:1.2mm 1.5mm;height:7mm}
   #printForm tr.v td{height:12mm}
   #printForm td.t{text-align:left}
   #printForm .of{background:#c5d9f1;text-align:center;font-size:16pt;padding:2.5mm;margin:22mm 0 9mm}
   #printForm .n{font-weight:400}
-  #printForm .n .r{gap:1mm}#printForm .n .r+.r{margin-top:0}
+  #printForm .n .r+.r{margin-top:2mm}
 }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1437,21 +1441,26 @@ window.addEventListener('scroll',()=>tip.classList.remove('show'),{passive:true}
 
 /* ---------- cetak Leave Application Form ----------
    Formulir selalu berbahasa Inggris. Hari kerja terakhir = tanggal mulai cuti, mulai kerja = sehari setelah cuti (cara pengisian formulir kantor). */
+// tanda tangan dipotong pas goresannya, duduk di atas garis, dan garisnya selebar tanda tangan (paling besar 40 x 14 mm)
+function signLine(x){
+  const q=signParse(x).flat();if(!q.length)return'<span class="l">&nbsp;</span>';const X=q.map(a=>a[0]),Y=q.map(a=>a[1]),m=5,x0=Math.min(...X)-m,y0=Math.min(...Y)-m,w=Math.max(...X)+m-x0,h=Math.max(...Y)+m-y0,k=Math.min(40/w,14/h,.12);
+  return`<span class="sg" style="width:${Math.max(20,w*k).toFixed(1)}mm">&nbsp;${signSvg(x).replace('viewBox="0 0 600 200"',`viewBox="${x0} ${y0} ${w} ${h}" style="height:${(h*k).toFixed(1)}mm"`)}</span>`;
+}
 function formHtml(r){
   const d=s=>{if(!s)return'';const x=parseD(s);return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')+'/'+x.getFullYear()},v=x=>r?esc(x).toUpperCase():'';
-  const row=(a,w,b='')=>`<span style="flex:none;width:${w}">${a}</span><span class="l">${b}</span>`;
+  const lab=(a,w)=>`<span style="flex:none;width:${w}">${a}</span>`,row=(a,w,b='')=>lab(a,w)+(b?`<span class="f"><u>${b}</u></span>`:'<span class="l">&nbsp;</span>'),two=(a,b)=>`<div class="r"><span class="a">${a}</span><span class="b">${b}</span></div>`;
   return `<div class="co">KANLIAN FERRY PTE LTD</div><h1>LEAVE APPLICATION FORM</h1>
-<div class="r">${row('Name :','14mm',v(r&&r.nama))}<span class="g"></span>${row('Department :','25mm',v(r&&deptName(r)))}</div>
+${two(row('Name :','14mm',v(r&&r.nama)),row('Department :','25mm',v(r&&deptName(r))))}
 <table><colgroup><col style="width:23%"><col style="width:25%"><col style="width:26%"><col style="width:26%"></colgroup>
 <tr><td colspan="2">Date (Subject to approval)</td><td rowspan="2">No of Days</td><td rowspan="2">Type of Leave</td></tr><tr><td>From</td><td>To</td></tr>
 <tr class="v"><td>${r?d(r.mulai):''}</td><td>${r?d(endOf(r)):''}</td><td>${r?+r.hari:''}</td><td>${r?esc((L.en.types[r.jenis]||r.jenis)+(r.jenis==='lain'&&r.jenisLain?': '+r.jenisLain:'')).toUpperCase():''}</td></tr>
 <tr><td colspan="2">Last working Day / Time</td><td colspan="2">Start working Day / Time</td></tr>
 <tr class="v"><td class="t">Date : ${r?d(r.mulai):''}</td><td class="t">Time :</td><td class="t">Date : ${r?d(addDays(endOf(r),1)):''}</td><td class="t">Time :</td></tr></table>
-<div class="r">${row('Date of Application :','39mm',r&&r.created&&iso(new Date(r.created))<=r.mulai?d(iso(new Date(r.created))):'')}<span class="g"></span>${row('Employee Signature :','37mm',r&&r.sign?'<i class="sg">'+signSvg(r.sign)+'</i>':'')}</div>
-<div class="r">${row('Date of Approval :','39mm',r&&stOf(r)==='approved'&&r.at?d(r.at):'')}<span class="g"></span>${row('Approved by :','37mm')}</div>
+${two(row('Date of Application :','37mm',r&&r.created&&iso(new Date(r.created))<=r.mulai?d(iso(new Date(r.created))):''),r&&r.sign?lab('Employee Signature :','37mm')+signLine(r.sign):row('Employee Signature :','37mm'))}
+${two(row('Date of Approval :','37mm',r&&stOf(r)==='approved'&&r.at?d(r.at):''),row('Approved by :','37mm'))}
 <div class="of">FOR OFFICE RECORD ONLY (DO NOT FILL IN THIS PART)</div><div style="margin-bottom:5mm">Employee Particulars</div>
 <div class="n"><div class="r">${row('Name','39mm')}</div><div class="r">${row('Work Pass No','39mm')}${row('FIN','7mm')}</div><div class="r">${row('Passport No','39mm')}</div><div class="r">${row('Purpose','39mm')}</div>
-<div class="r" style="margin-top:12mm">${row('Leave recorded period','39mm').split('<span class="l">')[0]}${row('From','11mm')}${row('To','6mm')}${row('No of day','17mm')}</div><div class="r" style="margin-top:4mm">${row('Submitted on','39mm')}${row('Ref','7mm')}</div></div>`;
+<div class="r" style="margin-top:12mm">${lab('Leave recorded period','39mm')}${row('From','11mm')}${row('To','6mm')}${row('No of day','17mm')}</div><div class="r" style="margin-top:4mm">${row('Submitted on','39mm')}${row('Ref','7mm')}</div></div>`;
 }
 let titleBefore=null;
 window.addEventListener('afterprint',()=>{if(titleBefore!==null){document.title=titleBefore;titleBefore=null}});
