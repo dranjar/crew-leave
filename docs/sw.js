@@ -1,5 +1,5 @@
-// Crew Leave service worker — versi 2c9c3807c5 (berubah otomatis tiap index.html berubah)
-const CACHE='crew-leave-2c9c3807c5', FILES=["./", "index.html", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
+// Crew Leave service worker — versi b6b6737a8f (berubah otomatis tiap index.html berubah)
+const CACHE='crew-leave-b6b6737a8f', FILES=["./", "index.html", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('crew-leave-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 // halaman: coba internet dulu (agar pembaruan cepat masuk); offline, server error, atau lebih dari 4 detik -> pakai simpanan
