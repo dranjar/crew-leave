@@ -334,7 +334,7 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
 <div class="wrap">
   <header class="top">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#05101f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20"/><path d="M4 16l2-6h12l2 6"/><path d="M12 10V3l5 4"/></svg></div>
-    <div class="brand"><h1>Crew Leave</h1><p>RECORD · OFFLINE</p></div>
+    <div class="brand"><h1>Crew Leave</h1><p id="modeLbl">RECORD · OFFLINE</p></div>
     <div class="yearsel"><button id="yPrev" data-i18n-aria="prevYear">‹</button><span id="yLbl"></span><button id="yNext" data-i18n-aria="nextYear">›</button></div>
     <button class="info-btn lang-btn" id="bLang" data-i18n-aria="langTitle"><span id="langLbl">EN</span></button>
     <button class="info-btn" id="bInfo" data-i18n-aria="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
@@ -396,6 +396,9 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
     <div class="sec-title"><h2 data-i18n="dataBackup"></h2></div>
     <div class="set-card"><h4 data-i18n="langTitle"></h4><p data-i18n="langSub"></p>
       <div class="seg c2" id="segLang"><div class="opt" data-v="id">Bahasa Indonesia<small>ID</small></div><div class="opt" data-v="en">English<small>EN</small></div></div></div>
+    <div class="set-card"><h4 data-i18n="onT"></h4><p data-i18n="onP"></p>
+      <div id="onSetup"><input class="inp" id="iCode" data-i18n-ph="onPh" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin-bottom:8px"><p data-i18n="onHint"></p><button class="btn" id="bOn" data-i18n="onConnect"></button></div>
+      <div id="onLive" class="hidden"><p id="onStat"></p><div class="btns"><button class="btn" id="bSyncNow" data-i18n="onNow"></button><button class="btn ghost" id="bOff" data-i18n="onOff"></button></div></div></div>
     <div class="set-card"><h4 data-i18n="storeT"></h4><p data-i18n="storeP"></p><p id="storeInfo" style="color:var(--cyan);margin:0"></p></div>
     <div class="set-card"><h4 data-i18n="bkT"></h4><p data-i18n="bkP"></p><button class="btn" id="bExport" data-i18n="bkBtn"></button></div>
     <div class="set-card"><h4 data-i18n="rsT"></h4><p data-i18n="rsP"></p><button class="btn ghost" id="bImport" data-i18n="rsBtn"></button><input type="file" id="fileIn" accept=".json,application/json" class="hidden"></div>
@@ -555,7 +558,15 @@ const L={
   monthTitle:'Hari Cuti per Bulan',monthSub:'Total hari cuti seluruh crew menurut bulan mulai cuti',
   deptTitle:'Hari Cuti per Departemen',deptSub:'Total hari cuti terpakai per departemen',
   dataBackup:'Data & Pengaturan',langTitle:'Bahasa',langSub:'Pilih bahasa aplikasi.',
-  storeT:'Penyimpanan',storeP:'Semua data tersimpan di HP ini saja (penyimpanan browser/aplikasi). Tidak ada internet atau cloud. Buat backup secara berkala agar data aman.',
+  storeT:'Penyimpanan',storeP:'Data tersimpan di HP ini. Data hanya dikirim ke internet kalau Anda menghubungkan Google Sheets di atas. Buat backup secara berkala agar data aman.',
+  onT:'Google Sheets (Online)',onP:'Hubungkan ke Google Sheets Anda supaya data sama di semua HP. Tanpa sinyal aplikasi tetap bisa dipakai, data dikirim saat internet ada lagi.',
+  onPh:'Kode sinkron, contoh ABCD-EFGH-JKLM',onConnect:'Hubungkan',onNow:'Sinkron Sekarang',onOff:'Putuskan',
+  onHint:'Kode ada di Google Drive: file "Crew Leave - Database", tab Pengaturan.',
+  sWork:'Menyinkronkan...',sOk:t=>'✓ Tersinkron '+t,sWait:n=>n+' perubahan menunggu internet',sNet:'Tidak ada koneksi. Data aman di HP.',
+  sCode:'Kode sinkron salah atau sudah diganti.',sBusy:'Server sedang sibuk, dicoba lagi otomatis.',sServer:'Server Google bermasalah, dicoba lagi otomatis.',
+  sBad:n=>n+' baris di Sheet belum lengkap',tConnected:'Terhubung ke Google Sheets ✓',errCode:'Isi kode sinkron',
+  cfOff:'Putuskan dari Google Sheets? Data di HP dan di Sheet tetap ada.',cfOffPend:n=>'Ada '+n+' perubahan yang belum terkirim ke Sheet. Tetap putuskan?',tOff:'Koneksi diputus',
+  cfWipeOn:'Hapus semua data dari HP ini dan putuskan dari Google Sheets? Data di Google Sheets TIDAK terhapus.',
   bkT:'Backup Data',bkP:'Simpan semua data ke file .json di HP.',bkBtn:'Backup (.json)',
   rsT:'Pulihkan Data',rsP:'Ambil data dari file backup .json. Data yang sama tidak akan dobel.',rsBtn:'Pilih File Backup',
   csvT:'Export Excel (CSV)',csvP:'Export data tahun terpilih ke file .csv untuk dibuka di Excel.',csvBtn:'Export CSV',
@@ -615,7 +626,15 @@ const L={
   monthTitle:'Leave Days per Month',monthSub:'Total leave days of all crew by start month',
   deptTitle:'Leave Days per Department',deptSub:'Total leave days used per department',
   dataBackup:'Data & Settings',langTitle:'Language',langSub:'Choose the app language.',
-  storeT:'Storage',storeP:'All data is stored on this phone only (browser/app storage). No internet or cloud. Make regular backups to keep your data safe.',
+  storeT:'Storage',storeP:'Data is stored on this phone. It is only sent online if you connect Google Sheets above. Make regular backups to keep your data safe.',
+  onT:'Google Sheets (Online)',onP:'Connect to your Google Sheets so every phone shows the same data. The app still works without signal and sends changes once you are back online.',
+  onPh:'Sync code, e.g. ABCD-EFGH-JKLM',onConnect:'Connect',onNow:'Sync Now',onOff:'Disconnect',
+  onHint:'The code is in Google Drive: file "Crew Leave - Database", tab Pengaturan.',
+  sWork:'Syncing...',sOk:t=>'✓ Synced '+t,sWait:n=>n+(n===1?' change':' changes')+' waiting for internet',sNet:'No connection. Your data is safe on the phone.',
+  sCode:'The sync code is wrong or was changed.',sBusy:'The server is busy, retrying automatically.',sServer:'Google server problem, retrying automatically.',
+  sBad:n=>n+(n===1?' row':' rows')+' in the Sheet incomplete',tConnected:'Connected to Google Sheets ✓',errCode:'Enter the sync code',
+  cfOff:'Disconnect from Google Sheets? The data on the phone and in the Sheet is kept.',cfOffPend:n=>n+(n===1?' change has':' changes have')+' not reached the Sheet yet. Disconnect anyway?',tOff:'Disconnected',
+  cfWipeOn:'Delete all data from this phone and disconnect from Google Sheets? The data in Google Sheets is NOT deleted.',
   bkT:'Backup Data',bkP:'Save all data to a .json file on the phone.',bkBtn:'Backup (.json)',
   rsT:'Restore Data',rsP:'Load data from a .json backup file. Duplicate records are skipped.',rsBtn:'Choose Backup File',
   csvT:'Export Excel (CSV)',csvP:'Export the selected year to a .csv file to open in Excel.',csvBtn:'Export CSV',
@@ -684,7 +703,7 @@ function applyLang(){
   renderQuickDates();
   $('rulesDl').innerHTML=`<dt>${T('rQuota')}</dt><dd>${D(QUOTA)}</dd>`+TYPES.map(t=>`<dt>${typeName(t.k)}</dt><dd>${D(t.d)}</dd>`).join('');
   $('fTitle').textContent=T(editId?'fEdit':'fNew');
-  calc();render();
+  calc();render();renderSync();
   if(!$('vSet').classList.contains('hidden'))storeInfo();
   if($('shDet').classList.contains('show')&&detId)openDet(detId);
   if($('shCrew').classList.contains('show')&&cpName)renderCrewProfile();
@@ -699,7 +718,7 @@ let form={pos:'',dept:'',jenis:''};
 
 /* ---------- storage ---------- */
 function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
-function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));markDirty()}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 /* ---------- date helpers ---------- */
@@ -972,8 +991,8 @@ $('bSave').onclick=()=>{
   const rec={id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,7),
     nama,jabatan:jab,dept:form.dept,deptOther:form.dept==='Other'?$('iDeptOther').value.trim():'',
     jenis:form.jenis,hari:calcState.hari,mulai:$('iMulai').value,akhir:calcState.akhir,ket:$('iKet').value.trim(),
-    created:editId?(data.find(r=>r.id===editId)||{}).created||Date.now():Date.now(),updated:Date.now()};
-  if(editId)data=data.map(r=>r.id===editId?rec:r);else data.push(rec);
+    created:editId?(data.find(r=>r.id===editId)||{}).created||Date.now():Date.now(),updated:Math.max(Date.now(),((data.find(r=>r.id===editId)||{}).updated||0)+1)};
+  if(editId&&data.some(r=>r.id===editId))data=data.map(r=>r.id===editId?rec:r);else data.push(rec);
   save();year=parseD(rec.mulai).getFullYear();closeAll();render();
   const sa=sisaMin(rec);
   toast(sa<0?T('tSavedOver',-sa):(wasEdit?T('tUpdated'):T('tSaved',sa)),sa<0);
@@ -1078,7 +1097,7 @@ $('bImport').onclick=()=>$('fileIn').click();
 $('fileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{try{const j=JSON.parse(rd.result);const recs=Array.isArray(j)?j:j.records;if(!Array.isArray(recs))throw 0;
     const ids=new Set(data.map(r=>r.id));let n=0;
-    recs.forEach(r=>{if(r&&r.id&&r.nama&&r.mulai&&r.akhir&&!ids.has(r.id)){data.push(r);n++}});
+    recs.forEach(r=>{if(r&&r.id&&r.nama&&r.mulai&&r.akhir&&!ids.has(r.id)){data.push(sync?{...r,updated:Date.now()}:r);n++}});
     save();render();storeInfo();toast(T('tRestored',n))}catch(err){toast(T('tBadFile'))}};
   rd.readAsText(f);e.target.value=''};
 $('bCsv').onclick=()=>{
@@ -1088,10 +1107,10 @@ $('bCsv').onclick=()=>{
   const csv='\ufeff'+[T('csvHead').map(q).join(',')].concat(rows.map(r=>[r.nama,r.jabatan,deptName(r),typeName(r.jenis),r.hari,daysIn(r,year),fmt(r.mulai),fmt(r.akhir),sisaAfter(r,year),sisaAfter(r,year)<0?T('csvOver'):'OK',r.ket].map(q).join(','))).join('\r\n');
   download('crew-leave-'+year+'.csv',csv,'text/csv');toast(T('tCsv'))};
 $('bWipe').onclick=()=>{if(!data.length)return toast(T('tEmpty'));
-  if(!confirm(T('cfWipe')))return;
+  if(!confirm(T(sync?'cfWipeOn':'cfWipe')))return;
   const w=T('wipeWord');const ans=prompt(T('pWipe',w));
   if(!ans||ans.trim().toUpperCase()!==w)return;
-  data=[];save();render();storeInfo();toast(T('tWiped'))};
+  sync=null;syncErr='';saveSync();localStorage.removeItem(SAFE_KEY);data=[];save();render();renderSync();storeInfo();toast(T('tWiped'))};
 function storeInfo(){const kb=(new Blob([localStorage.getItem(KEY)||'']).size/1024).toFixed(1);
   $('storeInfo').textContent=T('storeLine',data.length,kb)}
 
@@ -1154,6 +1173,101 @@ $('vDash').addEventListener('pointermove',e=>{const el=e.target.closest('[data-t
 $('vDash').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-tip]');if(el)showTip(el,e.clientX,e.clientY)});
 $('vDash').addEventListener('pointerleave',()=>tip.classList.remove('show'));
 window.addEventListener('scroll',()=>tip.classList.remove('show'),{passive:true});
+
+
+/* ---------- online: sinkron dengan Google Sheets ----------
+   Data tetap di HP; perubahan ditandai di sync.dirty (id -> waktu, atau {del:waktu}) lalu dikirim.
+   Untuk data yang tidak sedang menunggu kirim, isi Sheet yang berlaku. */
+const SYNC_KEY='crewLeave.sync', SAFE_KEY='crewLeave.beforeSync';
+const SYNC_URL='https://script.google.com/macros/s/AKfycbzG2qGGSMcVUhUoeUw1OI7w_FqyiX7eirrKCo7Tio24Cu_vfy_AtpCXw1wgKgb461zXYA/exec';
+let sync=null;try{sync=JSON.parse(localStorage.getItem(SYNC_KEY)||'null')}catch(e){}
+if(sync&&(!sync.code||typeof sync.dirty!=='object'||!sync.dirty))sync=null;
+let snap=snapOf(),syncing=false,syncAgain=false,syncErr='',syncT;
+function snapOf(){return new Map(data.map(r=>[r.id,JSON.stringify(r)]))}
+function saveSync(){sync?localStorage.setItem(SYNC_KEY,JSON.stringify(sync)):localStorage.removeItem(SYNC_KEY)}
+function markDirty(){
+  const now=snapOf();
+  if(sync){
+    now.forEach((j,id)=>{if(snap.get(id)!==j)sync.dirty[id]=1});
+    snap.forEach((j,id)=>{if(!now.has(id))sync.dirty[id]={del:Math.max(Date.now(),(JSON.parse(j).updated||0)+1)}});
+    saveSync();queueSync(400);
+  }
+  snap=now;
+}
+function queueSync(ms){clearTimeout(syncT);if(sync)syncT=setTimeout(()=>doSync(),ms)}
+const isoOk=s=>/^\d{4}-\d\d-\d\d$/.test(s);
+function fromServer(r){
+  if(!r||!/^[A-Za-z0-9_-]{1,40}$/.test(r.id)||!r.nama||!isoOk(r.mulai)||!isoOk(r.akhir)||!TYPES.some(t=>t.k===r.jenis))return null;
+  return{id:r.id,nama:String(r.nama),jabatan:String(r.jabatan||''),dept:DEPTS.includes(r.dept)?r.dept:'Other',deptOther:String(r.deptOther||''),
+    jenis:r.jenis,hari:+r.hari||0,mulai:r.mulai,akhir:r.akhir,ket:String(r.ket||''),created:+r.created||0,updated:+r.updated||0};
+}
+async function callSync(code,changes){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),45000);
+  try{
+    let res;try{res=await fetch(SYNC_URL,{method:'POST',body:JSON.stringify({code,changes}),credentials:'omit',signal:ac.signal});res=await res.text()}catch(e){return{ok:false,err:'net'}}
+    try{const j=JSON.parse(res);if(j&&(j.ok?Array.isArray(j.records):j.err))return j}catch(e){}
+    return{ok:false,err:'server'};
+  }finally{clearTimeout(t)}
+}
+async function doSync(){
+  if(!sync)return false;
+  if(syncing){syncAgain=true;return false}
+  syncing=true;renderSync();
+  const me=sync,sent={...me.dirty},map=new Map(data.map(r=>[r.id,r])),sentJ={};
+  const changes=Object.entries(sent).map(([id,v])=>{if(v&&v.del)return{id,deleted:true,updated:v.del};const r=map.get(id);if(r)sentJ[id]=JSON.stringify(r);return r}).filter(Boolean);
+  const res=await callSync(me.code,changes);
+  syncing=false;
+  if(sync!==me){renderSync();if(sync)queueSync(100);return false}
+  if(!res.ok){syncErr=res.err;renderSync();return false}
+  syncErr='';
+  // Sheet kosong atau diganti: jangan hapus data HP, kirim ulang semuanya
+  if((res.empty&&data.length)||(me.db&&me.db!==res.db)){
+    me.db=res.db;data.forEach(r=>me.dirty[r.id]=1);saveSync();renderSync();
+    if(data.length){queueSync(300);return true}
+  }
+  const cur=new Map(data.map(r=>[r.id,r]));
+  Object.keys(sent).forEach(id=>{const v=me.dirty[id];
+    if(v&&v.del?(sent[id].del===v.del):(!cur.has(id)||JSON.stringify(cur.get(id))===sentJ[id]))delete me.dirty[id]});
+  const next=res.records.map(fromServer).filter(r=>r&&!me.dirty[r.id]);
+  Object.entries(me.dirty).forEach(([id,v])=>{if(!(v&&v.del)&&cur.has(id))next.push(cur.get(id))});
+  const key=a=>JSON.stringify([...a].sort((x,y)=>x.id<y.id?-1:1));
+  const changed=key(next)!==key(data);
+  if(changed){try{localStorage.setItem(SAFE_KEY,JSON.stringify(data))}catch(e){}data=next;localStorage.setItem(KEY,JSON.stringify(data));snap=snapOf()}
+  me.db=res.db;me.last=Date.now();me.bad=res.bad||0;saveSync();
+  if(changed){render();if($('shCrew').classList.contains('show')&&cpName)renderCrewProfile();if(!$('vSet').classList.contains('hidden'))storeInfo()}
+  renderSync();
+  if(syncAgain||Object.keys(me.dirty).length){syncAgain=false;queueSync(500)}
+  return true;
+}
+function syncMsg(){
+  if(syncing)return T('sWork');
+  const n=Object.keys(sync.dirty).length;
+  if(syncErr)return T({net:'sNet',code:'sCode',busy:'sBusy'}[syncErr]||'sServer')+(n&&syncErr==='net'?' '+T('sWait',n)+'.':'');
+  if(!sync.last)return'';
+  const d=new Date(sync.last);
+  return T('sOk',fmt(iso(d))+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))+(sync.bad?' · ⚠ '+T('sBad',sync.bad):'');
+}
+function renderSync(){
+  $('modeLbl').textContent='RECORD · '+(!sync?'OFFLINE':syncErr?'ONLINE ⚠':syncing?'ONLINE ↻':'ONLINE ✓');
+  $('onSetup').classList.toggle('hidden',!!sync);$('onLive').classList.toggle('hidden',!sync);
+  $('onStat').textContent=sync?syncMsg():'';$('onStat').style.color=syncErr?'var(--amber)':'var(--cyan)';
+}
+$('bOn').onclick=async()=>{
+  const code=$('iCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!code)return toast(T('errCode')),$('iCode').focus();
+  const b=$('bOn');b.disabled=true;b.textContent=T('sWork');
+  const r=await callSync(code,[]);
+  b.disabled=false;b.textContent=T('onConnect');
+  if(!r.ok)return toast(T({net:'sNet',code:'sCode',busy:'sBusy'}[r.err]||'sServer'),true);
+  sync={code,db:r.db,dirty:Object.fromEntries(data.map(x=>[x.id,1])),last:0};syncErr='';snap=snapOf();saveSync();$('iCode').value='';
+  toast(T('tConnected'));doSync();
+};
+$('bSyncNow').onclick=()=>doSync();
+$('bOff').onclick=()=>{const n=Object.keys(sync.dirty).length;if(!confirm(n?T('cfOffPend',n):T('cfOff')))return;sync=null;syncErr='';saveSync();renderSync();toast(T('tOff'))};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueSync(200)});
+window.addEventListener('online',()=>queueSync(500));
+setInterval(()=>{if(!document.hidden&&sync&&syncErr!=='code')queueSync(0)},60000);
+queueSync(300);
 
 /* back button closes sheet */
 window.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
