@@ -199,11 +199,24 @@ input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) hue-rotate(
 .rem small{display:block;color:var(--muted);margin-top:2px}
 .r-booked{--rc:var(--amber);--rb:rgba(255,201,77,.08)}
 .r-onleave{--rc:var(--green);--rb:rgba(43,255,168,.07)}
-.r-eligible{--rc:var(--pink);--rb:rgba(255,79,216,.08)}
+.r-eligible{--rc:#ff8a9c;--rb:rgba(255,84,112,.1)}
 .r-wait{--rc:#5fb0ff;--rb:rgba(61,155,255,.08)}
 .rem-panel{margin-top:16px}
 .rem-panel .rem[data-n]{cursor:pointer}
 .rem-panel .rem[data-n]:active{transform:scale(.98)}
+
+/* peringatan: sudah masuk masa cuti, belum ada permohonan */
+.due-panel{border-color:rgba(255,84,112,.6);background:linear-gradient(135deg,rgba(255,84,112,.16),rgba(255,138,77,.07));box-shadow:0 0 24px rgba(255,84,112,.16)}
+.due-panel h4{color:#ff8a9c;font-size:15px}
+.due{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid rgba(255,84,112,.35);border-radius:14px;padding:10px 12px;margin-top:8px}
+.due .who{flex:1;min-width:0;cursor:pointer}
+.due .who b{display:block;font-size:14.5px}
+.due .who small{display:block;font-size:12px;color:var(--muted);line-height:1.45}
+.due .who small.d{color:#ff8a9c;font-weight:700}
+.due button{flex:none;border:0;border-radius:12px;padding:10px 12px;font-weight:800;font-size:12.5px;cursor:pointer;background:linear-gradient(135deg,#ff5470,#ff8a4d);color:#1a0508}
+.due-more{width:100%;margin-top:10px;background:none;border:1px solid rgba(255,84,112,.4);border-radius:12px;padding:9px;font-size:12.5px;font-weight:700;color:#ff8a9c;cursor:pointer}
+.nav button[data-v]{position:relative}
+.nb{position:absolute;top:0;right:2px;min-width:18px;height:18px;border-radius:9px;padding:0 5px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;letter-spacing:0}
 
 /* crew profile (Data Crew) */
 .pick{margin:0 0 14px;appearance:none;cursor:pointer;font-weight:600;background:rgba(0,0,0,.28) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322e4ff' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/18px}
@@ -342,8 +355,9 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
   .stat{padding:18px 20px}.stat b{font-size:32px}
   .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:14px;align-items:start}
   .list .empty{grid-column:1/-1}
-  .rem-panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:4px 12px;align-items:start}
-  .rem-panel h4,.rem-panel>.sub,.rem-panel>p{grid-column:1/-1}
+  .nb{position:static;margin-left:auto}
+  .rem-panel,.due-panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:4px 12px;align-items:start}
+  .rem-panel h4,.rem-panel>.sub,.rem-panel>p,.due-panel h4,.due-panel>.sub,.due-more{grid-column:1/-1}
   .rec,.crew,.hi,.rem[data-n]{transition:border-color .2s}
   .rec:hover,.crew:hover,.hi:hover{border-color:var(--cyan)}
   #vDash:not(.hidden),#vSet:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
@@ -380,6 +394,7 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
 
   <!-- VIEW: records -->
   <main id="vRecords">
+    <div class="dcard due-panel hidden" id="duePanel" role="alert"></div>
     <div class="dcard rem-panel hidden" id="remPanel"></div>
     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" data-i18n-ph="qPh" autocomplete="off"></div>
     <div class="chips" id="fDept"></div>
@@ -439,7 +454,7 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
 </div>
 
 <nav class="nav">
-  <button data-v="vRecords" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span data-i18n="navLeave"></span></button>
+  <button data-v="vRecords" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span data-i18n="navLeave"></span><i class="nb hidden" id="nbDue" style="font-style:normal"></i></button>
   <button data-v="vCrew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 010 8M22 21c0-3-2-5-4-5.5"/></svg><span data-i18n="navCrew"></span></button>
   <button class="fab" id="bAdd" data-i18n-aria="addAria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   <button data-v="vDash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i18n="navDash"></span></button>
@@ -638,7 +653,9 @@ const L={
   cpYears:'Rekap per Tahun',cpHist:'Riwayat Tanggal Cuti',cpTap:'Ketuk salah satu riwayat untuk detail, edit atau hapus.',
   remTitle:'🔔 Pengingat Cuti',remSub:'Ketuk nama untuk melihat Data Crew',remEmpty:'Tidak ada pengingat saat ini.',
   rBooked:(a,b,n)=>`Akan cuti ${a} – ${b} · `+(n===1?'besok':n+' hari lagi'),rOnleave:(b,c)=>`Sedang cuti s/d ${b} · masuk kerja ${c}`,
-  rEligible:d=>`Sudah bisa ambil cuti lagi sejak ${d}`,rWait:(d,n)=>`Paling cepat bisa cuti lagi: ${d} · `+(n===1?'besok':n+' hari lagi'),
+  rEligible:(d,n)=>`Sudah masuk masa cuti sejak ${d}`+(n?` (${n} hari)`:' (hari ini)')+' · belum ada permohonan cuti',
+  dueTitle:n=>`⚠️ ${n} crew masuk masa cuti, belum ada permohonan`,dueSub:'Segera masukkan permohonan cutinya. Peringatan hilang setelah cuti diinput.',
+  dueSince:(d,n)=>'Masa cuti sejak '+d+(n?' · sudah '+n+' hari':' · mulai hari ini'),dueAdd:'Ajukan Cuti',dueAll:n=>'Tampilkan semua ('+n+')',dueLess:'Tampilkan sedikit',rWait:(d,n)=>`Paling cepat bisa cuti lagi: ${d} · `+(n===1?'besok':n+' hari lagi'),
   rAfter:d=>`Setelah cuti ini, paling cepat cuti lagi: ${d}`,
   thYear:'Tahun',thTimes:'Cuti',thDays:'Hari',cpOver:o=>'⚠ melebihi jatah '+o+' hari'
  },
@@ -706,7 +723,9 @@ const L={
   cpYears:'Summary by Year',cpHist:'Leave Dates History',cpTap:'Tap an entry for details, edit or delete.',
   remTitle:'🔔 Leave Reminders',remSub:'Tap a name to open Crew Data',remEmpty:'No reminders right now.',
   rBooked:(a,b,n)=>`Will be on leave ${a} – ${b} · `+(n===1?'tomorrow':'in '+n+' days'),rOnleave:(b,c)=>`On leave until ${b} · back to work ${c}`,
-  rEligible:d=>`Can take leave again since ${d}`,rWait:(d,n)=>`Earliest next leave: ${d} · `+(n===1?'tomorrow':'in '+n+' days'),
+  rEligible:(d,n)=>`Due for leave since ${d}`+(n?` (${n} ${n===1?'day':'days'})`:' (today)')+' · no leave request yet',
+  dueTitle:n=>`⚠️ ${n} crew due for leave with no request`,dueSub:'Please enter their leave request. The warning goes away once the leave is entered.',
+  dueSince:(d,n)=>'Due since '+d+(n?' · '+n+(n===1?' day':' days')+' ago':' · starts today'),dueAdd:'Add Leave',dueAll:n=>'Show all ('+n+')',dueLess:'Show less',rWait:(d,n)=>`Earliest next leave: ${d} · `+(n===1?'tomorrow':'in '+n+' days'),
   rAfter:d=>`After this leave, earliest next leave: ${d}`,
   thYear:'Year',thTimes:'Leaves',thDays:'Days',cpOver:o=>'⚠ over allowance by '+o+(o===1?' day':' days')
  }
@@ -829,17 +848,25 @@ function leaveInfo(nama){
 }
 function remHtml(li,nama){
   if(!li)return'';
-  const ic={booked:'🗓️',onleave:'🌴',eligible:'✅',wait:'⏳'}[li.k];
+  const ic={booked:'🗓️',onleave:'🌴',eligible:'⚠️',wait:'⏳'}[li.k];
   const main=li.k==='booked'?T('rBooked',fmt(li.r.mulai),fmt(li.r.akhir),li.left):li.k==='onleave'?T('rOnleave',fmt(li.r.akhir),fmt(li.back))
-    :li.k==='eligible'?T('rEligible',fmt(li.due)):T('rWait',fmt(li.due),li.left);
+    :li.k==='eligible'?T('rEligible',fmt(li.due),-li.left):T('rWait',fmt(li.due),li.left);
   const sub=li.k==='booked'||li.k==='onleave'?`<small>${T('rAfter',fmt(li.due))}</small>`:'';
   return `<div class="rem r-${li.k}"${nama?` data-n="${esc(nama)}"`:''}><span class="ri">${ic}</span><div>${nama?`<b>${esc(nama)}</b>`:''}<span>${main}</span>${sub}</div></div>`;
 }
+const DUE_MAX=4;let dueOpen=false;
 function renderRem(){
   const names=[...new Map(data.map(r=>[norm(r.nama),r.nama])).values()];
   $('remPanel').classList.toggle('hidden',!names.length);
-  const ord={onleave:0,booked:1,eligible:2,wait:3};
-  const items=names.map(n=>({n,li:leaveInfo(n)})).filter(x=>x.li&&(x.li.k!=='wait'||x.li.left<=SOON_DAYS))
+  // sudah masuk masa cuti, tetapi belum ada cuti yang diajukan / sedang berjalan
+  const due=names.map(n=>({n,li:leaveInfo(n)})).filter(x=>x.li&&x.li.k==='eligible').sort((a,b)=>a.li.due.localeCompare(b.li.due)||a.n.localeCompare(b.n));
+  $('duePanel').classList.toggle('hidden',!due.length);
+  $('nbDue').classList.toggle('hidden',!due.length);$('nbDue').textContent=due.length;
+  $('duePanel').innerHTML=!due.length?'':`<h4>${T('dueTitle',due.length)}</h4><div class="sub" style="margin-bottom:4px">${T('dueSub')}</div>`+
+    (dueOpen?due:due.slice(0,DUE_MAX)).map(({n,li})=>`<div class="due" data-n="${esc(n)}"><div class="who"><b>${esc(n)}</b><small class="d">${T('dueSince',fmt(li.due),-li.left)}</small><small>${esc(li.r.jabatan)} · ${esc(deptName(li.r))}</small></div><button type="button">${T('dueAdd')}</button></div>`).join('')+
+    (due.length>DUE_MAX?`<button type="button" class="due-more">${dueOpen?T('dueLess'):T('dueAll',due.length)}</button>`:'');
+  const ord={onleave:0,booked:1,wait:3};
+  const items=names.map(n=>({n,li:leaveInfo(n)})).filter(x=>x.li&&x.li.k!=='eligible'&&(x.li.k!=='wait'||x.li.left<=SOON_DAYS))
     .sort((a,b)=>ord[a.li.k]-ord[b.li.k]||(a.li.k==='booked'?a.li.r.mulai.localeCompare(b.li.r.mulai):a.li.due.localeCompare(b.li.due)));
   $('remPanel').innerHTML=`<h4>${T('remTitle')}</h4><div class="sub" style="margin-bottom:4px">${T('remSub')}</div>`+
     (items.length?items.map(x=>remHtml(x.li,x.n)).join(''):`<p class="sub" style="margin:8px 0 0">${T('remEmpty')}</p>`);
@@ -1084,8 +1111,15 @@ $('remPanel').onclick=e=>{const r=e.target.closest('.rem[data-n]');if(r)openCrew
 $('cpBody').onclick=e=>{const h=e.target.closest('.hi');if(!h)return;closeAll();setTimeout(()=>openDet(h.dataset.id),200)};
 $('cpClose').onclick=closeAll;
 $('cpRec').onclick=()=>{closeAll();$('q').value=cpName;deptFilter='all';switchView('vRecords');render()};
-$('cpAdd').onclick=()=>{const n=norm(cpName),last=data.filter(r=>norm(r.nama)===n).sort((a,b)=>b.mulai.localeCompare(a.mulai))[0];closeAll();
-  setTimeout(()=>{openForm(null);if(!last)return;$('iNama').value=last.nama;setPos(last.jabatan);setDept(last.dept,last.deptOther);markQuickCrew();calc()},200)};
+function addFor(nama){const n=norm(nama),last=data.filter(r=>norm(r.nama)===n).sort((a,b)=>b.mulai.localeCompare(a.mulai))[0];
+  openForm(null);if(!last)return;$('iNama').value=last.nama;setPos(last.jabatan);setDept(last.dept,last.deptOther);markQuickCrew();calc()}
+$('cpAdd').onclick=()=>{const n=cpName;closeAll();setTimeout(()=>addFor(n),200)};
+$('duePanel').onclick=e=>{if(e.target.closest('.due-more')){dueOpen=!dueOpen;renderRem();return}
+  const d=e.target.closest('.due');if(d)e.target.closest('button')?addFor(d.dataset.n):openCrew(d.dataset.n)};
+/* ganti hari saat aplikasi masih terbuka: hitung ulang peringatan & pengingat */
+let dayShown=today();
+const checkDay=()=>{if(!document.hidden&&dayShown!==today()){dayShown=today();render()}};
+document.addEventListener('visibilitychange',checkDay);setInterval(checkDay,60000);
 
 /* ---------- sheets / nav ---------- */
 function open(id){$('ov').classList.add('show');$(id).classList.add('show')}
