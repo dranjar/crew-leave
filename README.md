@@ -1,4 +1,4 @@
-# Crew Leave Record (web)
+# Crew on Leave (web)
 
 Aplikasi pencatat cuti crew. Bisa dibuka di browser laptop, Android, dan iPhone, juga tanpa internet setelah pernah dibuka sekali.
 

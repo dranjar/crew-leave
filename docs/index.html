@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Crew Leave Record</title>
+<title>Crew on Leave</title>
 <style>
 :root{
   --bg:#070b18; --bg2:#0c1226; --card:rgba(255,255,255,.055); --card2:rgba(255,255,255,.09);
@@ -37,7 +37,7 @@ button,input,select{font:inherit;color:inherit}
 .top{display:flex;align-items:center;gap:12px;padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
 .logo{width:46px;height:46px;border-radius:14px;background:var(--grad);display:grid;place-items:center;box-shadow:0 0 24px rgba(34,228,255,.45)}
 .logo{overflow:hidden}.logo svg{width:100%;height:100%;display:block}
-.brand h1{font-size:19px;letter-spacing:.14em;font-weight:800;text-transform:uppercase}
+.brand h1{font-size:19px;letter-spacing:.04em;font-weight:800}
 .brand p{font-size:12px;color:var(--muted);letter-spacing:.08em}
 .yearsel{margin-left:auto;display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
 .yearsel button{background:none;border:0;width:30px;height:30px;border-radius:10px;cursor:pointer;color:var(--cyan);font-size:18px}
@@ -292,7 +292,7 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
 .lang-btn{font-weight:800;font-size:13px;letter-spacing:.04em}
 .brand{min-width:0}
 .brand h1{white-space:nowrap}
-@media(max-width:430px){.top{gap:8px}.brand h1{font-size:15px;letter-spacing:.08em}.brand p{font-size:9.5px;letter-spacing:.04em}
+@media(max-width:430px){.top{gap:8px}.brand h1{font-size:15px;letter-spacing:0}.brand p{font-size:9.5px;letter-spacing:.04em}
   .logo{width:40px;height:40px}.yearsel button{width:24px}.yearsel span{min-width:40px}.info-btn{width:34px;height:34px}}
 
 /* ---- form v4: groups, icon buttons, quick picks ---- */
@@ -389,7 +389,7 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
 .req .who{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;cursor:pointer}.req b{font-size:14.5px}.req small{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}
 .nb.am{background:var(--amber);color:#1b1300}
 .login{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:24px;overflow:auto}
-.login>div{width:min(400px,100%);text-align:center}.login .logo{width:92px;height:92px;border-radius:26px;margin:0 auto 18px}.login h2{letter-spacing:.12em;margin-bottom:6px}.login p{color:var(--muted);font-size:13.5px;line-height:1.5;margin-bottom:18px}
+.login>div{width:min(400px,100%);text-align:center}.login .logo{width:92px;height:92px;border-radius:26px;margin:0 auto 18px}.login h2{letter-spacing:.04em;margin-bottom:6px}.login p{color:var(--muted);font-size:13.5px;line-height:1.5;margin-bottom:18px}
 .login .inp{text-align:center;letter-spacing:.08em;margin-bottom:12px}.login .lk{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px;margin-top:18px;cursor:pointer}
 .usr{border-top:1px solid var(--line);padding:12px 0}.usr.off{opacity:.5}.usr .u1{display:flex;justify-content:space-between;gap:8px;align-items:center}.usr code{display:block;font:700 15px ui-monospace,Consolas,monospace;color:var(--cyan);margin:6px 0 0;letter-spacing:.06em;user-select:all}
 .usr .acts .u-del{background:rgba(255,84,112,.16);color:var(--red)!important}
@@ -432,14 +432,14 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Crew Leave">
+<meta name="apple-mobile-web-app-title" content="Crew on Leave">
 </head>
 
 <body>
 <div class="wrap">
   <header class="top">
     <div class="logo"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs><linearGradient id="clSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1060"/><stop offset=".42" stop-color="#6a2fd6"/><stop offset=".72" stop-color="#ff4fa3"/><stop offset="1" stop-color="#ff9a5a"/></linearGradient><linearGradient id="clSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a6"/><stop offset=".55" stop-color="#ffc23d"/><stop offset="1" stop-color="#ff7a4d"/></linearGradient><radialGradient id="clGlow"><stop offset=".5" stop-color="#ffd76a" stop-opacity=".55"/><stop offset="1" stop-color="#ff8f5a" stop-opacity="0"/></radialGradient><linearGradient id="clSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22e4ff"/><stop offset="1" stop-color="#1463d8"/></linearGradient><linearGradient id="clHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfdcff"/></linearGradient></defs><rect x="-256" y="-256" width="1536" height="1536" fill="url(#clSky)"/><circle cx="512" cy="430" r="430" fill="url(#clGlow)"/><circle cx="512" cy="430" r="285" fill="url(#clSun)"/><path d="M-85 690q85-34 170 0t170 0 170 0 170 0 170 0 170 0 170 0V1024H-85Z" fill="#0f7fe0"/><path d="M452 330h92l-12-96h-68z" fill="#ff4f6d"/><path d="M460 288h78l-4-28h-70z" fill="#fff"/><path d="M352 330h262q18 0 28 15l52 85H352z" fill="url(#clHull)"/><path d="M590 354h16q10 0 16 9l28 43h-60z" fill="#17256b"/><rect x="392" y="356" width="164" height="42" rx="14" fill="#17256b"/><path d="M262 430h494l28 110H262z" fill="url(#clHull)"/><g fill="#17256b"><rect x="304" y="460" width="72" height="50" rx="14"/><rect x="404" y="460" width="72" height="50" rx="14"/><rect x="504" y="460" width="72" height="50" rx="14"/><rect x="604" y="460" width="72" height="50" rx="14"/></g><path d="M176 540h700q-26 130-112 230H268q-74-88-92-230z" fill="#17256b"/><path d="M176 540h700q-5 27-13 52H184q-6-25-8-52z" fill="#ff4f6d"/><path d="M-150 742q75-36 150 0t150 0 150 0 150 0 150 0 150 0 150 0 150 0V1024H-150Z" fill="url(#clSea)"/><path d="M150 850q45-26 90 0t90 0 90 0M610 890q45-26 90 0t90 0 90 0" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="24" stroke-linecap="round"/></svg></div>
-    <div class="brand"><h1>Crew Leave</h1><p id="modeLbl">RECORD · OFFLINE</p></div>
+    <div class="brand"><h1>Crew on Leave</h1><p id="modeLbl">RECORD · OFFLINE</p></div>
     <div class="yearsel"><button id="yPrev" data-i18n-aria="prevYear">‹</button><span id="yLbl"></span><button id="yNext" data-i18n-aria="nextYear">›</button></div>
     <button class="info-btn lang-btn" id="bLang" data-i18n-aria="langTitle"><span id="langLbl">EN</span></button>
     <button class="info-btn" id="bInfo" data-i18n-aria="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button>
@@ -529,7 +529,7 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
 </nav>
 
 <div id="printForm" aria-hidden="true"></div>
-<div class="login hidden" id="login"><div><div class="logo" id="loginLogo"></div><h2>CREW LEAVE</h2><p data-i18n="lgP"></p>
+<div class="login hidden" id="login"><div><div class="logo" id="loginLogo"></div><h2>Crew on Leave</h2><p data-i18n="lgP"></p>
   <input class="inp" id="lgUser" data-i18n-ph="lgUserPh" autocomplete="username" autocapitalize="none" spellcheck="false"><div class="pwb"><input class="inp" id="lgPass" type="password" data-i18n-ph="lgPassPh" autocomplete="current-password"><button type="button" id="lgEye" aria-label="show">👁</button></div><button class="btn" id="lgBtn" data-i18n="lgBtn"></button><p id="lgErr" style="color:var(--red);margin:14px 0 0"></p></div></div>
 <div class="overlay" id="ov"></div>
 

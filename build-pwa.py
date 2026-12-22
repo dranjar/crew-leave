@@ -16,7 +16,7 @@ ver = hashlib.sha256(html.encode() + Path(__file__).read_bytes() + (LOGO / "full
 head = """<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Crew Leave">
+<meta name="apple-mobile-web-app-title" content="Crew on Leave">
 """
 tail = """<script>
 /* PWA: simpan aplikasi untuk dipakai tanpa internet; minta penyimpanan permanen agar data tidak dihapus browser */
@@ -38,7 +38,7 @@ html = with_csp(html)
 (OUT / "index.html").write_text(html, encoding="utf-8", newline="\n")
 
 manifest = {
-    "name": "Crew Leave Record", "short_name": "Crew Leave", "lang": "id",
+    "name": "Crew on Leave", "short_name": "Crew on Leave", "lang": "id",
     "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
     "background_color": "#070b18", "theme_color": "#070b18",
     "icons": [

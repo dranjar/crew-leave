@@ -1,6 +1,6 @@
 {
- "name": "Crew Leave Record",
- "short_name": "Crew Leave",
+ "name": "Crew on Leave",
+ "short_name": "Crew on Leave",
  "lang": "id",
  "start_url": "./",
  "scope": "./",
