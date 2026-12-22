@@ -356,8 +356,8 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
   .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:14px;align-items:start}
   .list .empty{grid-column:1/-1}
   .nb{position:static;margin-left:auto}
-  .rem-panel,.due-panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:4px 12px;align-items:start}
-  .rem-panel h4,.rem-panel>.sub,.rem-panel>p,.due-panel h4,.due-panel>.sub,.due-more{grid-column:1/-1}
+  .rem-panel,.due-panel,.req-panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:4px 12px;align-items:start}
+  .rem-panel h4,.rem-panel>.sub,.rem-panel>p,.due-panel h4,.due-panel>.sub,.due-more,.req-panel h4,.req-panel>.sub{grid-column:1/-1}
   .rec,.crew,.hi,.rem[data-n]{transition:border-color .2s}
   .rec:hover,.crew:hover,.hi:hover{border-color:var(--cyan)}
   #vDash:not(.hidden),#vSet:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
@@ -369,6 +369,24 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
   .grab{display:none}
 }
 
+/* peran, status permohonan, akun */
+body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-role=hr] .no-hr,body[data-role=crew] .stats,body[data-role=crew] .search,body[data-role=crew] #fDept{display:none!important}
+.st{font-size:11px;font-weight:800;padding:4px 9px;border-radius:8px;white-space:nowrap}
+.st-pending{color:#1b1300;background:var(--amber)}.st-approved{color:#00291a;background:var(--green)}.st-rejected{color:#fff;background:#e0304e}.st-postponed{color:#fff;background:#7a5cff}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts button{border:0;border-radius:11px;padding:10px 13px;font-weight:800;font-size:12.5px;cursor:pointer;color:#fff;background:var(--card2)}
+.acts .a-approved{background:var(--green);color:#00291a}.acts .a-rejected{background:#e0304e}.acts .a-postponed{background:#7a5cff}.acts .a-print{background:var(--grad);color:#05101f}
+#dAct .acts{margin:0 0 10px}#dAct .acts button{flex:1;padding:13px 10px}
+.req-panel{border-color:rgba(255,201,77,.55);background:linear-gradient(135deg,rgba(255,201,77,.13),rgba(139,92,255,.07))}
+.req-panel h4{color:var(--amber);font-size:15px}
+.req{background:rgba(0,0,0,.25);border:1px solid rgba(255,201,77,.3);border-radius:14px;padding:11px 12px;margin-top:8px}
+.req .who{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;cursor:pointer}.req b{font-size:14.5px}.req small{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}
+.nb.am{background:var(--amber);color:#1b1300}
+.login{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:24px;overflow:auto}
+.login>div{width:min(400px,100%);text-align:center}.login .logo{width:92px;height:92px;border-radius:26px;margin:0 auto 18px}.login h2{letter-spacing:.12em;margin-bottom:6px}.login p{color:var(--muted);font-size:13.5px;line-height:1.5;margin-bottom:18px}
+.login .inp{text-align:center;letter-spacing:.08em;margin-bottom:12px}.login .lk{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px;margin-top:18px;cursor:pointer}
+.usr{border-top:1px solid var(--line);padding:12px 0}.usr.off{opacity:.5}.usr .u1{display:flex;justify-content:space-between;gap:8px;align-items:center}.usr code{display:block;font:700 15px ui-monospace,Consolas,monospace;color:var(--cyan);margin:6px 0 0;letter-spacing:.06em;user-select:all}
+.usr .acts button{font-size:12px;padding:8px 11px;color:var(--text);font-weight:700}
 /* jenis Others + tanda tangan */
 .type-seg .opt.lain{grid-column:1/-1;padding:11px}
 .type-seg .opt.lain .tn{font-size:13px;color:var(--tc)}
@@ -425,6 +443,7 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
 
   <!-- VIEW: records -->
   <main id="vRecords">
+    <div class="dcard req-panel hidden" id="reqPanel"></div>
     <div class="dcard due-panel hidden" id="duePanel" role="alert"></div>
     <div class="dcard rem-panel hidden" id="remPanel"></div>
     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" data-i18n-ph="qPh" autocomplete="off"></div>
@@ -475,25 +494,32 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
       <div class="seg c2" id="segLang"><div class="opt" data-v="id">Bahasa Indonesia<small>ID</small></div><div class="opt" data-v="en">English<small>EN</small></div></div></div>
     <div class="set-card"><h4 data-i18n="onT"></h4><p data-i18n="onP"></p>
       <div id="onSetup"><input class="inp" id="iCode" data-i18n-ph="onPh" autocomplete="off" autocapitalize="characters" spellcheck="false" style="margin-bottom:8px"><p data-i18n="onHint"></p><button class="btn" id="bOn" data-i18n="onConnect"></button></div>
-      <div id="onLive" class="hidden"><p id="onStat"></p><div class="btns"><button class="btn" id="bSyncNow" data-i18n="onNow"></button><button class="btn ghost" id="bOff" data-i18n="onOff"></button></div></div></div>
+      <div id="onLive" class="hidden"><p id="onMe" style="color:var(--text);font-weight:700;margin-bottom:4px"></p><p id="onStat"></p><div class="btns"><button class="btn" id="bSyncNow" data-i18n="onNow"></button><button class="btn ghost" id="bOff" data-i18n="onOff"></button></div></div></div>
+    <div class="set-card only-admin hidden" id="usrCard"><h4 data-i18n="uT"></h4><p data-i18n="uP"></p>
+      <div class="field"><label data-i18n="uAdmin"></label><div style="display:flex;gap:8px"><input class="inp" id="uAdminName" maxlength="80" autocomplete="off"><button class="btn ghost" id="uAdminSave" style="width:auto;padding:0 18px" data-i18n="save"></button></div></div>
+      <div class="field"><label data-i18n="uNew"></label><input class="inp" id="uName" maxlength="80" data-i18n-ph="uPh" autocomplete="off" list="dlNama" style="margin-bottom:8px"><div class="seg c3" id="segRole"><div class="opt on" data-v="crew">Crew</div><div class="opt" data-v="hr">HR</div><div class="opt" data-v="admin">Admin</div></div></div>
+      <div class="btns" style="margin-bottom:10px"><button class="btn" id="uAdd" data-i18n="uAdd"></button><button class="btn ghost" id="uBulk" data-i18n="uBulk"></button></div><div id="uList"></div></div>
     <div class="set-card"><h4 data-i18n="storeT"></h4><p data-i18n="storeP"></p><p id="storeInfo" style="color:var(--cyan);margin:0"></p></div>
-    <div class="set-card"><h4 data-i18n="bkT"></h4><p data-i18n="bkP"></p><button class="btn" id="bExport" data-i18n="bkBtn"></button></div>
-    <div class="set-card"><h4 data-i18n="rsT"></h4><p data-i18n="rsP"></p><button class="btn ghost" id="bImport" data-i18n="rsBtn"></button><input type="file" id="fileIn" accept=".json,application/json" class="hidden"></div>
-    <div class="set-card"><h4 data-i18n="csvT"></h4><p data-i18n="csvP"></p><button class="btn ghost" id="bCsv" data-i18n="csvBtn"></button></div>
-    <div class="set-card"><h4 data-i18n="pfT"></h4><p data-i18n="pfP"></p><button class="btn ghost" id="bBlank" data-i18n="pfBlank"></button></div>
-    <div class="set-card"><h4 data-i18n="wipeT"></h4><p data-i18n="wipeP"></p><button class="btn danger" id="bWipe" data-i18n="wipeBtn"></button></div>
+    <div class="set-card no-crew"><h4 data-i18n="bkT"></h4><p data-i18n="bkP"></p><button class="btn" id="bExport" data-i18n="bkBtn"></button></div>
+    <div class="set-card only-admin"><h4 data-i18n="rsT"></h4><p data-i18n="rsP"></p><button class="btn ghost" id="bImport" data-i18n="rsBtn"></button><input type="file" id="fileIn" accept=".json,application/json" class="hidden"></div>
+    <div class="set-card no-crew"><h4 data-i18n="csvT"></h4><p data-i18n="csvP"></p><button class="btn ghost" id="bCsv" data-i18n="csvBtn"></button></div>
+    <div class="set-card no-crew"><h4 data-i18n="pfT"></h4><p data-i18n="pfP"></p><button class="btn ghost" id="bBlank" data-i18n="pfBlank"></button></div>
+    <div class="set-card only-admin"><h4 data-i18n="wipeT"></h4><p data-i18n="wipeP"></p><button class="btn danger" id="bWipe" data-i18n="wipeBtn"></button></div>
   </main>
 </div>
 
 <nav class="nav">
   <button data-v="vRecords" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span data-i18n="navLeave"></span><i class="nb hidden" id="nbDue" style="font-style:normal"></i></button>
-  <button data-v="vCrew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 010 8M22 21c0-3-2-5-4-5.5"/></svg><span data-i18n="navCrew"></span></button>
-  <button class="fab" id="bAdd" data-i18n-aria="addAria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button data-v="vDash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i18n="navDash"></span></button>
+  <button data-v="vCrew" class="no-crew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 010 8M22 21c0-3-2-5-4-5.5"/></svg><span data-i18n="navCrew"></span><i class="nb am hidden" id="nbReq" style="font-style:normal"></i></button>
+  <button class="fab no-hr" id="bAdd" data-i18n-aria="addAria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-v="vDash" class="no-crew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i18n="navDash"></span></button>
   <button data-v="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span data-i18n="navBackup"></span></button>
 </nav>
 
 <div id="printForm" aria-hidden="true"></div>
+<div class="login hidden" id="login"><div><div class="logo" id="loginLogo"></div><h2>CREW LEAVE</h2><p data-i18n="lgP"></p>
+  <input class="inp" id="lgCode" data-i18n-ph="onPh" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="lgBtn" data-i18n="lgBtn"></button><p id="lgErr" style="color:var(--red);margin:14px 0 0"></p>
+  <button class="lk" id="lgOff" data-i18n="lgOff"></button></div></div>
 <div class="overlay" id="ov"></div>
 
 <!-- FORM SHEET -->
@@ -547,7 +573,7 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
   </div>
 
   <!-- STEP 3: signature -->
-  <div class="group">
+  <div class="group no-hr">
     <div class="g-title"><span class="step">3</span><span data-i18n="gSign"></span></div>
     <div class="sig-h" data-i18n="signHint"></div>
     <canvas id="sigPad" width="900" height="300"></canvas>
@@ -568,6 +594,7 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
   <h3 id="dTitle"></h3>
   <dl class="dl" id="dBody"></dl>
   <div class="btns">
+    <div id="dAct"></div>
     <button class="btn" id="dPrint" data-i18n="pfBtn"></button>
     <button class="btn ghost" id="dEdit" data-i18n="edit"></button>
     <button class="btn danger" id="dDel" data-i18n="del"></button>
@@ -652,11 +679,17 @@ const L={
   deptTitle:'Hari Cuti per Departemen',deptSub:'Total hari cuti terpakai per departemen',
   dataBackup:'Data & Pengaturan',langTitle:'Bahasa',langSub:'Pilih bahasa aplikasi.',
   storeT:'Penyimpanan',storeP:'Data tersimpan di HP ini. Data hanya dikirim ke internet kalau Anda menghubungkan Google Sheets di atas. Buat backup secara berkala agar data aman.',
+  st:{pending:'Menunggu',approved:'Disetujui',rejected:'Ditolak',postponed:'Ditunda'},doApproved:'Setujui',doRejected:'Tolak',doPostponed:'Tunda',doPrint:'Cetak Form',lApp:'Persetujuan',lBy:'Diputuskan oleh',lWhy:'Alasan',
+  reqT:n=>'📋 '+n+' permohonan perlu keputusan',reqS:'Ketuk nama crew untuk melihat riwayat cutinya.',askWhy:(a,n)=>a+' permohonan '+n+'. Tulis alasannya (boleh kosong):',cfApprove:n=>'Setujui permohonan cuti '+n+'?',tDecided:a=>'Status: '+a,
+  needSign:'Tanda tangani dulu di kotak putih',sendReq:'Kirim Permohonan',onlyApproved:'Formulir bisa dicetak setelah disetujui',denied:n=>n+' perubahan ditolak server karena tidak diizinkan',crewNew:'Tekan <b style="color:var(--cyan)">+</b> untuk mengajukan cuti.',
+  meIs:(n,r)=>n+' · '+r,lgP:'Masukkan kode akun Anda. Kode diberikan oleh Admin.',lgBtn:'Masuk',lgOff:'Pakai tanpa akun (offline)',cfReplace:'Data offline di perangkat ini akan diganti dengan data dari akun ini. Lanjutkan?',cfOut:'Keluar dari akun ini? Data di perangkat ini dibersihkan, data di server tetap ada.',
+  uT:'Akun & Peran',uP:'Tiap orang masuk dengan kodenya sendiri. HR: lihat, edit, setujui, tolak, tunda, cetak. Crew: mengisi permohonan dan melihat statusnya sendiri. Nama akun crew harus sama dengan nama di data cuti.',uAdmin:'Nama Anda (tercetak di Approved by)',uNew:'Tambah akun',uPh:'Nama lengkap',uAdd:'Tambah Akun',uBulk:'Buat Akun untuk Semua Crew',
+  uSend:'Kirim',uCode:'Ganti Kode',uOff:'Nonaktifkan',uOn:'Aktifkan',uDel:'Hapus',uNone:'Belum ada akun.',uCfCode:n=>'Ganti kode '+n+'? Kode lama langsung tidak berlaku.',uCfDel:n=>'Hapus akun '+n+'? Data cutinya tetap ada.',uExists:'Akun dengan nama dan peran itu sudah ada',uDone:'Akun diperbarui ✓',uCopied:'Pesan disalin ✓',uMsg:(n,c)=>'Crew Leave - akun '+n+'\nBuka: https://tinyurl.com/kanlian-crew-leave\nKode masuk: '+c+'\nKode ini rahasia, jangan dibagikan.',
   lainOpt:'Others · tanggal bebas',lainDays:'sesuai tanggal',lLain:'Keterangan jenis cuti (opsional)',phLain:'Contoh: Keluarga, Darurat, Sakit',lEnd:'Cuti Berakhir',noteEnd:'Pilih tanggal berakhir cuti.',errEnd:'Tanggal berakhir harus sama atau setelah tanggal mulai (maksimal 366 hari)',
   gSign:'Tanda Tangan',signHint:'Tanda tangani di kotak putih. Akan tampil di Leave Form.',signClear:'Hapus Tanda Tangan',lSign:'Tanda Tangan',
   pfBtn:'Cetak Leave Form',pfT:'Leave Form',pfP:'Cetak formulir kosong untuk diisi tangan. Untuk formulir yang terisi otomatis, buka salah satu data cuti lalu tekan Cetak Leave Form.',pfBlank:'Cetak Formulir Kosong',pfErr:'Gagal membuka menu cetak',
   onT:'Google Sheets (Online)',onP:'Hubungkan ke Google Sheets Anda supaya data sama di semua HP. Tanpa sinyal aplikasi tetap bisa dipakai, data dikirim saat internet ada lagi.',
-  onPh:'Kode sinkron, contoh ABCD-EFGH-JKLM',onConnect:'Hubungkan',onNow:'Sinkron Sekarang',onOff:'Putuskan',
+  onPh:'Kode sinkron, contoh ABCD-EFGH-JKLM',onConnect:'Hubungkan',onNow:'Sinkron Sekarang',onOff:'Keluar',
   onHint:'Kode ada di Google Drive: file "Crew Leave - Database", tab Settings.',
   sWork:'Menyinkronkan...',sOk:t=>'✓ Tersinkron '+t,sWait:n=>n+' perubahan menunggu internet',sNet:'Tidak ada koneksi. Data aman di HP.',
   sCode:'Kode sinkron salah atau sudah diganti.',sBusy:'Server sedang sibuk, dicoba lagi otomatis.',sServer:'Server Google bermasalah, dicoba lagi otomatis.',
@@ -692,7 +725,7 @@ const L={
   cfDel:(n,d)=>'Hapus data cuti '+n+' ('+d+')?',tDeleted:'Data dihapus',
   fileSaved:n=>'File tersimpan di:\nDocuments/CrewLeaveRecord/'+n+'\n\nBagikan / kirim file ini sekarang?',saveTo:'Simpan file ke...',
   tBackup:'Backup dibuat ✓',tRestored:n=>n+' data dipulihkan ✓',tBadFile:'File backup tidak valid',tNoData:y=>'Tidak ada data di '+y,
-  csvHead:['Nama','Jabatan','Departemen','Jenis Cuti','Lama (hari)','Hari di Tahun Ini','Mulai Cuti','Berakhir Cuti','Sisa Cuti','Status','Keterangan'],
+  csvHead:['Nama','Jabatan','Departemen','Jenis Cuti','Lama (hari)','Hari di Tahun Ini','Mulai Cuti','Berakhir Cuti','Sisa Cuti','Status','Keterangan','Persetujuan'],
   csvOver:'MELEBIHI JATAH',tCsv:'CSV dibuat ✓',tEmpty:'Data sudah kosong',cfWipe:'Hapus SEMUA data cuti? Sebaiknya backup dulu.',
   wipeWord:'HAPUS',pWipe:w=>'Ketik '+w+' untuk konfirmasi',tWiped:'Semua data dihapus',storeLine:(n,kb)=>n+' data cuti · '+kb+' KB',
   yearLbl:y=>'Tahun '+y,lastLine:(t,d)=>`Terakhir: ${t} · selesai ${d}`,noData:'Belum ada data.',noDataYear:y=>`Belum ada data cuti di ${y}.`,
@@ -725,11 +758,17 @@ const L={
   deptTitle:'Leave Days per Department',deptSub:'Total leave days used per department',
   dataBackup:'Data & Settings',langTitle:'Language',langSub:'Choose the app language.',
   storeT:'Storage',storeP:'Data is stored on this phone. It is only sent online if you connect Google Sheets above. Make regular backups to keep your data safe.',
+  st:{pending:'Pending',approved:'Approved',rejected:'Rejected',postponed:'Postponed'},doApproved:'Approve',doRejected:'Reject',doPostponed:'Postpone',doPrint:'Print Form',lApp:'Approval',lBy:'Decided by',lWhy:'Reason',
+  reqT:n=>'📋 '+n+(n===1?' request needs':' requests need')+' a decision',reqS:'Tap a crew name to see their leave history.',askWhy:(a,n)=>a+' the request of '+n+'. Enter a reason (optional):',cfApprove:n=>'Approve the leave request of '+n+'?',tDecided:a=>'Status: '+a,
+  needSign:'Please sign in the white box first',sendReq:'Send Request',onlyApproved:'The form can be printed once it is approved',denied:n=>n+(n===1?' change was':' changes were')+' refused by the server (not allowed)',crewNew:'Tap <b style="color:var(--cyan)">+</b> to request leave.',
+  meIs:(n,r)=>n+' · '+r,lgP:'Enter your account code. Your Admin gives you this code.',lgBtn:'Sign In',lgOff:'Use without an account (offline)',cfReplace:'The offline data on this device will be replaced with the data of this account. Continue?',cfOut:'Sign out of this account? The data on this device is cleared; the data on the server is kept.',
+  uT:'Accounts & Roles',uP:'Everyone signs in with their own code. HR: view, edit, approve, reject, postpone, print. Crew: send requests and see their own status. A crew account name must match the name in the leave data.',uAdmin:'Your name (printed as Approved by)',uNew:'Add account',uPh:'Full name',uAdd:'Add Account',uBulk:'Create Accounts for All Crew',
+  uSend:'Send',uCode:'New Code',uOff:'Deactivate',uOn:'Activate',uDel:'Delete',uNone:'No accounts yet.',uCfCode:n=>'Change the code of '+n+'? The old code stops working immediately.',uCfDel:n=>'Delete the account of '+n+'? The leave data is kept.',uExists:'An account with that name and role already exists',uDone:'Accounts updated ✓',uCopied:'Message copied ✓',uMsg:(n,c)=>'Crew Leave - account '+n+'\nOpen: https://tinyurl.com/kanlian-crew-leave\nSign-in code: '+c+'\nThis code is private, do not share it.',
   lainOpt:'Others · choose dates',lainDays:'by dates',lLain:'Leave type details (optional)',phLain:'Example: Family, Emergency, Medical',lEnd:'Leave End',noteEnd:'Choose the leave end date.',errEnd:'The end date must be on or after the start date (366 days maximum)',
   gSign:'Signature',signHint:'Sign in the white box. It appears on the Leave Form.',signClear:'Clear Signature',lSign:'Signature',
   pfBtn:'Print Leave Form',pfT:'Leave Form',pfP:'Print a blank form to fill in by hand. For a form that is filled in automatically, open a leave record and tap Print Leave Form.',pfBlank:'Print Blank Form',pfErr:'Could not open the print menu',
   onT:'Google Sheets (Online)',onP:'Connect to your Google Sheets so every phone shows the same data. The app still works without signal and sends changes once you are back online.',
-  onPh:'Sync code, e.g. ABCD-EFGH-JKLM',onConnect:'Connect',onNow:'Sync Now',onOff:'Disconnect',
+  onPh:'Sync code, e.g. ABCD-EFGH-JKLM',onConnect:'Connect',onNow:'Sync Now',onOff:'Sign Out',
   onHint:'The code is in Google Drive: file "Crew Leave - Database", tab Settings.',
   sWork:'Syncing...',sOk:t=>'✓ Synced '+t,sWait:n=>n+(n===1?' change':' changes')+' waiting for internet',sNet:'No connection. Your data is safe on the phone.',
   sCode:'The sync code is wrong or was changed.',sBusy:'The server is busy, retrying automatically.',sServer:'Google server problem, retrying automatically.',
@@ -765,7 +804,7 @@ const L={
   cfDel:(n,d)=>'Delete the leave record of '+n+' ('+d+')?',tDeleted:'Record deleted',
   fileSaved:n=>'File saved to:\nDocuments/CrewLeaveRecord/'+n+'\n\nShare / send this file now?',saveTo:'Save file to...',
   tBackup:'Backup created ✓',tRestored:n=>n+(n===1?' record':' records')+' restored ✓',tBadFile:'Invalid backup file',tNoData:y=>'No data in '+y,
-  csvHead:['Name','Position','Department','Leave Type','Duration (days)','Days This Year','Leave Start','Leave End','Remaining Leave','Status','Remarks'],
+  csvHead:['Name','Position','Department','Leave Type','Duration (days)','Days This Year','Leave Start','Leave End','Remaining Leave','Status','Remarks','Approval'],
   csvOver:'OVER ALLOWANCE',tCsv:'CSV created ✓',tEmpty:'No data to delete',cfWipe:'Delete ALL leave data? Make a backup first.',
   wipeWord:'DELETE',pWipe:w=>'Type '+w+' to confirm',tWiped:'All data deleted',storeLine:(n,kb)=>n+(n===1?' leave record':' leave records')+' · '+kb+' KB',
   yearLbl:y=>'Year '+y,lastLine:(t,d)=>`Last: ${t} · ended ${d}`,noData:'No data yet.',noDataYear:y=>`No leave data in ${y}.`,
@@ -807,7 +846,7 @@ function applyLang(){
   renderQuickDates();
   $('rulesDl').innerHTML=`<dt>${T('rQuota')}</dt><dd>${D(QUOTA)}</dd>`+TYPES.map(t=>`<dt>${typeName(t.k)}</dt><dd>${t.k==='lain'?T('lainDays'):D(t.d)}</dd>`).join('');
   $('fTitle').textContent=T(editId?'fEdit':'fNew');
-  calc();render();renderSync();
+  calc();render();renderSync();renderUsers();
   if(!$('vSet').classList.contains('hidden'))storeInfo();
   if($('shDet').classList.contains('show')&&detId)openDet(detId);
   if($('shCrew').classList.contains('show')&&cpName)renderCrewProfile();
@@ -839,6 +878,41 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const typeOf=k=>TYPES.find(t=>t.k===k)||{k,d:0,m:1};
 const deptName=r=>r.dept==='Other'?(r.deptOther||'Other'):r.dept;
 
+/* ---------- peran & status permohonan ----------
+   Aturan sebenarnya diperiksa di server; di sini hanya mengatur tampilan. Tanpa akun (offline) = admin untuk data sendiri. */
+const me=()=>sync&&sync.me||{role:'admin',name:sync?'Admin':''};
+const role=()=>me().role,ROLE={admin:'Admin',hr:'HR',crew:'Crew'},ST=['pending','approved','rejected','postponed'];
+const stOf=r=>ST.includes(r.status)?r.status:(r.mulai<=today()?'approved':'pending');
+const isAct=r=>{const x=stOf(r);return x==='approved'||x==='pending'};   // ditolak & ditunda tidak memakai jatah
+const canEdit=r=>role()!=='crew'||['pending','postponed'].includes(stOf(r)),canDecide=()=>role()!=='crew';
+const canPrint=r=>role()==='admin'||(role()==='hr'&&stOf(r)==='approved');
+const stTag=r=>`<span class="st st-${stOf(r)}">${L[lang].st[stOf(r)]}</span>`;
+const cap=x=>x[0].toUpperCase()+x.slice(1);
+const actBtns=(r,all)=>{if(!canDecide())return'';const x=stOf(r),a=['approved','postponed','rejected'].filter(k=>k!==x&&(all||x!=='approved'&&x!=='rejected'));
+  const h=a.map(k=>`<button type="button" class="a-${k}" data-act="${k}" data-id="${r.id}">${T('do'+cap(k))}</button>`).join('')+(!all&&canPrint(r)&&x==='approved'?`<button type="button" class="a-print" data-act="print" data-id="${r.id}">${T('doPrint')}</button>`:'');
+  return h?`<div class="acts">${h}</div>`:''};
+function decide(id,k){
+  const r=data.find(x=>x.id===id);if(!r||!canDecide())return;let note='';
+  if(k==='approved'){if(!confirm(T('cfApprove',r.nama)))return}
+  else{note=prompt(T('askWhy',T('do'+cap(k)),r.nama),'');if(note===null)return}
+  if(sync){sync.decide=sync.decide||{};sync.decide[id]=k}
+  data=data.map(x=>x.id===id?{...x,status:k,by:me().name,at:today(),note:note.trim().slice(0,300),updated:Math.max(Date.now(),(x.updated||0)+1)}:x);
+  save();render();if($('shCrew').classList.contains('show')&&cpName)renderCrewProfile();if($('shDet').classList.contains('show')&&detId===id)openDet(id);
+  toast(T('tDecided',L[lang].st[k]));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;e.stopPropagation();
+  if(b.dataset.act==='print'){const r=data.find(x=>x.id===b.dataset.id);if(r&&canPrint(r))printForm(r)}else decide(b.dataset.id,b.dataset.act)},true);
+function renderReq(){
+  const list=canDecide()?data.filter(r=>['pending','postponed'].includes(stOf(r))).sort((a,b)=>stOf(a).localeCompare(stOf(b))||a.mulai.localeCompare(b.mulai)):[];
+  $('reqPanel').classList.toggle('hidden',!list.length);$('nbReq').classList.toggle('hidden',!list.length);$('nbReq').textContent=list.length;
+  $('reqPanel').innerHTML=!list.length?'':`<h4>${T('reqT',list.length)}</h4><div class="sub" style="margin-bottom:4px">${T('reqS')}</div>`+list.map(r=>`<div class="req"><div class="who" data-n="${esc(r.nama)}"><div><b>${esc(r.nama)}</b><small>${fmt(r.mulai)} → ${fmt(r.akhir)} · ${D(r.hari)} · ${esc(tName(r))}${r.sign?' · ✍':''}${r.note?'<br>'+esc(r.note):''}</small></div>${stTag(r)}</div>${actBtns(r)}</div>`).join('');
+}
+function applyRole(){
+  const x=role();document.body.dataset.role=x;
+  if(x==='crew'&&($('vCrew').classList.contains('hidden')===false||$('vDash').classList.contains('hidden')===false))switchView('vRecords');
+  $('login').classList.toggle('hidden',!!(sync||data.length||localStorage.getItem('crewLeave.offline')));
+}
+
 /* ---------- quota ---------- */
 /* jatah reset tiap 1 Januari: hari cuti dihitung ke tahun kalender tempat hari itu jatuh
    (cuti yang melewati tahun baru dibagi ke dua tahun) */
@@ -851,12 +925,12 @@ function yearsOf(r){const o=[];for(let y=parseD(r.mulai).getFullYear();y<=parseD
 const splitTxt=r=>yearsOf(r).map(y=>y+': '+D(daysIn(r,y))).join(' · ');
 function usedDays(nama,yr,excludeId){
   const n=norm(nama);
-  return data.filter(r=>norm(r.nama)===n&&r.id!==excludeId).reduce((s,r)=>s+daysIn(r,yr),0);
+  return data.filter(r=>norm(r.nama)===n&&r.id!==excludeId&&isAct(r)).reduce((s,r)=>s+daysIn(r,yr),0);
 }
 // sisa after a given record in year yr (default: start year), chronological within year
 function sisaAfter(rec,yr){
   const n=norm(rec.nama);yr=yr||parseD(rec.mulai).getFullYear();
-  const list=data.filter(r=>norm(r.nama)===n&&daysIn(r,yr)>0)
+  const list=data.filter(r=>norm(r.nama)===n&&isAct(r)&&daysIn(r,yr)>0)
     .sort((a,b)=>a.mulai.localeCompare(b.mulai)||a.created-b.created);
   let used=0;for(const r of list){used+=daysIn(r,yr);if(r.id===rec.id)break}
   return QUOTA-used;
@@ -866,7 +940,7 @@ const sisaMin=rec=>Math.min(...yearsOf(rec).map(y=>sisaAfter(rec,y)));
 /* next leave: (last end date + 1 day) + cycle months of last leave type */
 function nextLeave(nama){
   const n=norm(nama);
-  const recs=data.filter(r=>norm(r.nama)===n).sort((a,b)=>b.akhir.localeCompare(a.akhir));
+  const recs=data.filter(r=>norm(r.nama)===n&&isAct(r)).sort((a,b)=>b.akhir.localeCompare(a.akhir));
   if(!recs.length)return null;
   const last=recs[0],t=today();
   // Others tidak punya siklus sendiri: ikut siklus cuti reguler terakhir crew itu
@@ -891,7 +965,7 @@ function nextBadge(nx){
 }
 /* pengingat: akan cuti (sudah diajukan) / sedang cuti / paling cepat cuti berikutnya */
 function leaveInfo(nama){
-  const n=norm(nama),t=today(),recs=data.filter(r=>norm(r.nama)===n);
+  const n=norm(nama),t=today(),recs=data.filter(r=>norm(r.nama)===n&&isAct(r));
   if(!recs.length)return null;
   const nx=nextLeave(nama);
   const cur=recs.filter(r=>t>=r.mulai&&t<=r.akhir).sort((a,b)=>b.akhir.localeCompare(a.akhir))[0];
@@ -914,7 +988,7 @@ function renderRem(){
   const names=[...new Map(data.map(r=>[norm(r.nama),r.nama])).values()];
   $('remPanel').classList.toggle('hidden',!names.length);
   // sudah masuk masa cuti, tetapi belum ada cuti yang diajukan / sedang berjalan
-  const due=names.map(n=>({n,li:leaveInfo(n)})).filter(x=>x.li&&x.li.k==='eligible').sort((a,b)=>a.li.due.localeCompare(b.li.due)||a.n.localeCompare(b.n));
+  const due=names.map(n=>({n,li:leaveInfo(n)})).filter(x=>x.li&&x.li.k==='eligible'&&!data.some(r=>norm(r.nama)===norm(x.n)&&stOf(r)==='postponed'&&r.mulai>x.li.r.akhir)).sort((a,b)=>a.li.due.localeCompare(b.li.due)||a.n.localeCompare(b.n));
   $('duePanel').classList.toggle('hidden',!due.length);
   $('nbDue').classList.toggle('hidden',!due.length);$('nbDue').textContent=due.length;
   $('duePanel').innerHTML=!due.length?'':`<h4>${T('dueTitle',due.length)}</h4><div class="sub" style="margin-bottom:4px">${T('dueSub')}</div>`+
@@ -934,9 +1008,9 @@ function render(){
   const yrData=data.filter(r=>daysIn(r,year)>0);
   const crews=new Set(data.map(r=>norm(r.nama)));
   $('sCrew').textContent=crews.size;
-  $('sNow').textContent=data.filter(r=>status(r)==='now').length;
+  $('sNow').textContent=data.filter(r=>isAct(r)&&status(r)==='now').length;
   $('sRec').textContent=yrData.length;
-  $('sDays').textContent=yrData.reduce((s,r)=>s+daysIn(r,year),0);
+  $('sDays').textContent=yrData.filter(isAct).reduce((s,r)=>s+daysIn(r,year),0);
   const ty=new Date().getFullYear();
   $('resetNote').textContent=T('quotaNote')+(year===ty?' · '+T('resetIn',ty+1,daysBetween(today(),(ty+1)+'-01-01')):'');
 
@@ -953,19 +1027,21 @@ function render(){
   $('list').innerHTML=rows.length?rows.map((r,i)=>{
     const st=status(r), s=sisaAfter(r,year), sp=yearsOf(r).length>1;
     const bl=st==='now'?`<span class="badge b-now">${T('bNow')}</span>`:st==='soon'?`<span class="badge b-soon">${T('bSoon')}</span>`:`<span class="badge b-done">${T('bDone')}</span>`;
-    const over=s<0;
+    const act=isAct(r),over=act&&s<0;
     return `<article class="rec ${over?'over':''}" data-id="${r.id}" style="--acc:${over?'var(--red)':DEPT_COLOR[r.dept]||'var(--cyan)'};animation-delay:${Math.min(i,10)*30}ms">
-      <div class="rec-h"><div class="avatar">${esc(initials(r.nama))}<span class="pbadge">${svg(posKey(r.jabatan))}</span></div><div class="who"><b>${esc(r.nama)}</b><small>${esc(r.jabatan)}</small></div>${bl}</div>
+      <div class="rec-h"><div class="avatar">${esc(initials(r.nama))}<span class="pbadge">${svg(posKey(r.jabatan))}</span></div><div class="who"><b>${esc(r.nama)}</b><small>${esc(r.jabatan)}</small></div>${act?bl:''}</div>
       <div class="rec-d"><div><small>${T('start')}</small><b>${fmt(r.mulai)}</b></div><span class="arrow">→</span><div><small>${T('end')}</small><b>${fmt(r.akhir)}</b></div></div>
-      <div class="rec-f"><span class="tag t-dept">${esc(deptName(r))}</span><span class="tag">${esc(tName(r))} · ${D(r.hari)}</span>${sp?`<span class="tag" title="${esc(splitTxt(r))}">${year}: ${D(daysIn(r,year))}</span>`:''}<span class="sisa ${over?'neg':''}">${T('left')} <b>${s}</b> ${D(s).replace(/^-?\d+ /,'')}</span></div>
+      <div class="rec-f">${stTag(r)}<span class="tag t-dept">${esc(deptName(r))}</span><span class="tag">${esc(tName(r))} · ${D(r.hari)}</span>${sp?`<span class="tag" title="${esc(splitTxt(r))}">${year}: ${D(daysIn(r,year))}</span>`:''}<span class="sisa ${over?'neg':''}${act?'':' hidden'}">${T('left')} <b>${s}</b> ${D(s).replace(/^-?\d+ /,'')}</span></div>
       ${over?`<div class="warn-line">${T('overLine',-s)}</div>`:''}
     </article>`}).join('')
-    :`<div class="empty"><div class="orb"></div><p>${T('emptyRec',year)}</p></div>`;
+    :`<div class="empty"><div class="orb"></div><p>${role()==='crew'?T('crewNew'):T('emptyRec',year)}</p></div>`;
 
   renderRem();
+  renderReq();
   renderCrew();
   renderDash();
   updateNames();
+  applyRole();
 }
 function initials(n){return (n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()}
 
@@ -1051,7 +1127,7 @@ let calcState={ok:false};
 function calc(){
   let t=TYPES.find(x=>x.k===form.jenis);const m=$('iMulai').value, nama=$('iNama').value;
   if(t&&t.k==='lain'){const e=$('iAkhir').value,n=m&&e?daysBetween(m,e)+1:0;$('iAkhir').min=m;t={...t,d:n>=1&&n<=366?n:0}}
-  const box=$('calc');box.classList.remove('bad');$('bSave').classList.remove('over');$('bSave').textContent=T('save');
+  const box=$('calc');box.classList.remove('bad');$('bSave').classList.remove('over');$('bSave').textContent=T(role()==='crew'?'sendReq':'save');
   [...$('qdRow').children].forEach(b=>b.classList.toggle('on',b.dataset.v===m));
   const yr0=m?parseD(m).getFullYear():year;
   const tmp=t&&m?{mulai:m,akhir:addDays(m,t.d-1),hari:t.d}:null;
@@ -1072,7 +1148,7 @@ function calc(){
   const yrs=yearsOf(tmp).slice(1).map(y=>({y,d:daysIn(tmp,y),l:QUOTA-(nama.trim()?usedDays(nama,y,editId):0)-daysIn(tmp,y)}));
   const over=left<0||yrs.some(x=>x.l<0);
   $('bSave').classList.toggle('over',over);
-  $('bSave').textContent=T(over?'saveOver':'save');
+  $('bSave').textContent=T(role()==='crew'?'sendReq':over?'saveOver':'save');
   const spl=yrs.length?' '+T('noteSplit',yr,part(yr),yrs):'';
   if(over){box.classList.add('bad');const ov=left<0?{o:-left,u:used,y:yr,r:Math.max(0,QUOTA-used)}:(x=>({o:-x.l,u:QUOTA-x.l-x.d,y:x.y,r:Math.max(0,x.l+x.d)}))(yrs.find(x=>x.l<0));
     $('cNote').textContent=T('noteOver',ov.o,ov.u,ov.y,ov.r)+spl}
@@ -1088,6 +1164,8 @@ function openForm(rec){
   $('iAkhir').value=rec&&rec.jenis==='lain'?rec.akhir:'';$('iLain').value=rec?rec.jenisLain||'':'';setJenis(rec?rec.jenis:'');
   setSign(rec?rec.sign:'');
   renderQuickCrew();
+  {const c=role()==='crew';$('iNama').readOnly=c;if(c){$('iNama').value=me().name;$('quickCrew').classList.add('hidden');
+    if(!rec){const p=[...data].sort((a,b)=>b.mulai.localeCompare(a.mulai))[0];if(p){setPos(p.jabatan);setDept(p.dept,p.deptOther)}}}}
   $('iMulai').value=rec?rec.mulai:today();$('iKet').value=rec?(rec.ket||''):'';
   calc();open('shForm');
 }
@@ -1105,11 +1183,12 @@ $('bSave').onclick=()=>{
   if(!$('iMulai').value)return toast(T('errStart'));
   calc();
   if(!calcState.ok)return toast(T(form.jenis==='lain'?($('iAkhir').value?'errEnd':'noteEnd'):'errIncomplete'));
+  if(role()==='crew'&&!strokes.length)return toast(T('needSign'),true),$('sigPad').scrollIntoView({block:'center'});
   const wasEdit=!!editId;
   const rec={id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,7),
     nama,jabatan:jab,dept:form.dept,deptOther:form.dept==='Other'?$('iDeptOther').value.trim():'',
     jenis:form.jenis,jenisLain:form.jenis==='lain'?$('iLain').value.trim().replace(/\s+/g,' '):'',sign:signStr(),hari:calcState.hari,mulai:$('iMulai').value,akhir:calcState.akhir,ket:$('iKet').value.trim(),
-    created:editId?(data.find(r=>r.id===editId)||{}).created||Date.now():Date.now(),updated:Math.max(Date.now(),((data.find(r=>r.id===editId)||{}).updated||0)+1)};
+    ...stKeep(editId),created:editId?(data.find(r=>r.id===editId)||{}).created||Date.now():Date.now(),updated:Math.max(Date.now(),((data.find(r=>r.id===editId)||{}).updated||0)+1)};
   if(editId&&data.some(r=>r.id===editId))data=data.map(r=>r.id===editId?rec:r);else data.push(rec);
   save();year=parseD(rec.mulai).getFullYear();closeAll();render();
   const sa=sisaMin(rec);
@@ -1133,6 +1212,8 @@ function setSign(s){strokes=signParse(s||'');pen=null;signDraw($('sigPad'),strok
  const up=e=>{if(pen&&pen.id===e.pointerId)pen=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  $('sigClear').onclick=()=>setSign('')}
 
+const stKeep=id=>{const o=id&&data.find(r=>r.id===id);return !o||role()==='crew'?{status:'pending',by:'',at:'',note:''}:{status:stOf(o),by:o.by||'',at:o.at||'',note:o.note||''}};
+
 /* ---------- detail ---------- */
 $('list').onclick=e=>{const c=e.target.closest('.rec');if(!c)return;openDet(c.dataset.id)};
 function openDet(id){
@@ -1142,7 +1223,11 @@ function openDet(id){
   const rows=[[T('lPos'),r.jabatan],[T('lDept'),deptName(r)],[T('lType'),tName(r)],[T('cDur'),D(r.hari)],
     [T('lStart'),fmt(r.mulai)],[T('cEnd'),fmt(r.akhir)],...(ys.length>1?[[T('dSplit'),splitTxt(r)],...ys.map(yy=>[T('cLeft')+' '+yy,D(sisaAfter(r,yy)),sisaAfter(r,yy)<0])]:[[T('cLeft'),D(sa),sa<0]]),
     ...ys.map(yy=>[T('dTotal',yy),D(usedDays(r.nama,yy))])];
-  if(sa<0)rows.push([T('dStatus'),T('dOver',-sa),true]);
+  rows.push([T('lApp'),L[lang].st[stOf(r)],stOf(r)==='rejected']);
+  if(r.by&&stOf(r)!=='pending')rows.push([T('lBy'),r.by+(r.at?' · '+fmt(r.at):'')]);
+  if(r.note)rows.push([T('lWhy'),r.note]);
+  if(sa<0&&isAct(r))rows.push([T('dStatus'),T('dOver',-sa),true]);
+  $('dAct').innerHTML=actBtns(r,true);$('dPrint').classList.toggle('hidden',!canPrint(r));$('dEdit').classList.toggle('hidden',!canEdit(r));$('dDel').classList.toggle('hidden',role()!=='admin');
   const nx=nextLeave(r.nama);if(nx)rows.push([T('dNext'),fmt(nx.due)]);
   if(r.ket)rows.push([T('dNote'),r.ket]);
   $('dBody').innerHTML=rows.map(([a,b,red])=>`<dt>${esc(a)}</dt><dd class="${red?'red':''}">${esc(b)}</dd>`).join('')+(r.sign?`<dt>${T('lSign')}</dt><dd><span class="sigv">${signSvg(r.sign)}</span></dd>`:'');
@@ -1175,10 +1260,10 @@ function renderCrewProfile(){
     <div><b>${used}</b><small>${T('cpUsed',ty)}</small></div><div><b style="color:${left<0?'var(--red)':left<=6?'var(--amber)':'var(--green)'}">${left}</b><small>${T('cpLeft',ty)}</small></div></div>
    <dl class="dl">${dl.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
    <div class="cp-t">${T('cpHist')}</div><div class="cp-n">${T('cpTap')}</div>
-   <div class="hist">${recs.map((r,i)=>{const st=status(r),sa=sisaMin(r);
+   <div class="hist">${recs.map((r,i)=>{const st=status(r),ac=isAct(r),sa=ac?sisaMin(r):0;
      const bl=st==='now'?`<span class="badge b-now">${T('bNow')}</span>`:st==='soon'?`<span class="badge b-soon">${T('bSoon')}</span>`:`<span class="badge b-done">${T('bDone')}</span>`;
      return `<div class="hi ${sa<0?'over':''}" data-id="${r.id}" style="--tc:${TYPE_COLOR[r.jenis]||'var(--cyan)'}"><span class="no">${recs.length-i}</span>
-       <div class="dt"><b>${fmt(r.mulai)} → ${fmt(r.akhir)}</b><small>${esc(tName(r))} · ${D(r.hari)} · ${T('left')} ${sa}${r.ket?' · '+esc(r.ket):''}</small>${sa<0?`<small class="w">${T('cpOver',-sa)}</small>`:''}</div>${bl}</div>`}).join('')}</div>
+       <div class="dt"><b>${fmt(r.mulai)} → ${fmt(r.akhir)}</b><small>${esc(tName(r))} · ${D(r.hari)}${ac?' · '+T('left')+' '+sa:''}${r.ket?' · '+esc(r.ket):''}</small>${sa<0?`<small class="w">${T('cpOver',-sa)}</small>`:''}<small style="margin-top:7px">${stTag(r)}${r.note?' '+esc(r.note):''}</small>${actBtns(r)}</div>${ac?bl:''}</div>`}).join('')}</div>
    <div class="cp-t">${T('cpYears')}</div>
    <table class="tbl"><tr><th>${T('thYear')}</th><th>${T('thTimes')}</th><th>${T('thDays')}</th><th>${T('thLeft')}</th></tr>
     ${yrs.map(y=>{const u=usedDays(last.nama,y),k=recs.filter(r=>daysIn(r,y)>0).length;return `<tr><td>${y}</td><td>${k}</td><td>${u}</td><td class="${QUOTA-u<0?'red':''}">${QUOTA-u}</td></tr>`}).join('')}</table>`;
@@ -1246,7 +1331,7 @@ $('bCsv').onclick=()=>{
   const rows=data.filter(r=>daysIn(r,year)>0).sort((a,b)=>a.nama.localeCompare(b.nama)||a.mulai.localeCompare(b.mulai));
   if(!rows.length)return toast(T('tNoData',year));
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const csv='\ufeff'+[T('csvHead').map(q).join(',')].concat(rows.map(r=>[r.nama,r.jabatan,deptName(r),tName(r),r.hari,daysIn(r,year),fmt(r.mulai),fmt(r.akhir),sisaAfter(r,year),sisaAfter(r,year)<0?T('csvOver'):'OK',r.ket].map(q).join(','))).join('\r\n');
+  const csv='\ufeff'+[T('csvHead').map(q).join(',')].concat(rows.map(r=>[r.nama,r.jabatan,deptName(r),tName(r),r.hari,daysIn(r,year),fmt(r.mulai),fmt(r.akhir),sisaAfter(r,year),sisaAfter(r,year)<0?T('csvOver'):'OK',r.ket,L[lang].st[stOf(r)]].map(q).join(','))).join('\r\n');
   download('crew-leave-'+year+'.csv',csv,'text/csv');toast(T('tCsv'))};
 $('bWipe').onclick=()=>{if(!data.length)return toast(T('tEmpty'));
   if(!confirm(T(sync?'cfWipeOn':'cfWipe')))return;
@@ -1274,7 +1359,7 @@ function renderDash(){
     :`<p class="sub" style="margin:0">${T('noData')}</p>`;
 
   // per crew bars
-  const yr=data.filter(r=>daysIn(r,year)>0);
+  const yr=data.filter(r=>isAct(r)&&daysIn(r,year)>0);
   const per=new Map();yr.forEach(r=>{const k=norm(r.nama);const o=per.get(k)||{n:r.nama,d:0};o.d+=daysIn(r,year);per.set(k,o)});
   const arr=[...per.values()].sort((a,b)=>b.d-a.d);
   const max=Math.max(QUOTA,...arr.map(a=>a.d));
@@ -1330,7 +1415,7 @@ function formHtml(r){
 <tr><td colspan="2">Last working Day / Time</td><td colspan="2">Start working Day / Time</td></tr>
 <tr class="v"><td class="t">Date : ${r?d(r.mulai):''}</td><td class="t">Time :</td><td class="t">Date : ${r?d(addDays(endOf(r),1)):''}</td><td class="t">Time :</td></tr></table>
 <div class="r">${row('Date of Application :','39mm',r&&r.created&&iso(new Date(r.created))<=r.mulai?d(iso(new Date(r.created))):'')}<span class="g"></span>${row('Employee Signature :','37mm',r&&r.sign?'<i class="sg">'+signSvg(r.sign)+'</i>':'')}</div>
-<div class="r">${row('Date of Approval :','39mm')}<span class="g"></span>${row('Approved by :','37mm')}</div>
+<div class="r">${row('Date of Approval :','39mm',r&&stOf(r)==='approved'&&r.at?d(r.at):'')}<span class="g"></span>${row('Approved by :','37mm',r&&stOf(r)==='approved'?v(r.by||''):'')}</div>
 <div class="of">FOR OFFICE RECORD ONLY (DO NOT FILL IN THIS PART)</div><div style="margin-bottom:5mm">Employee Particulars</div>
 <div class="n"><div class="r">${row('Name','39mm')}</div><div class="r">${row('Work Pass No','39mm')}${row('FIN','7mm')}</div><div class="r">${row('Passport No','39mm')}</div><div class="r">${row('Purpose','39mm')}</div>
 <div class="r" style="margin-top:12mm">${row('Leave recorded period','39mm').split('<span class="l">')[0]}${row('From','11mm')}${row('To','6mm')}${row('No of day','17mm')}</div><div class="r" style="margin-top:4mm">${row('Submitted on','39mm')}${row('Ref','7mm')}</div></div>`;
@@ -1345,7 +1430,7 @@ async function printForm(r){
     else{if(titleBefore===null)titleBefore=document.title;document.title=name;window.print()}
   }catch(e){toast(T('pfErr'),true)}
 }
-$('dPrint').onclick=()=>{const r=data.find(x=>x.id===detId);if(r)printForm(r)};
+$('dPrint').onclick=()=>{const r=data.find(x=>x.id===detId);if(r&&canPrint(r))printForm(r)};
 $('bBlank').onclick=()=>printForm(null);
 
 /* ---------- online: sinkron dengan Google Sheets ----------
@@ -1372,12 +1457,12 @@ const isoOk=s=>/^\d{4}-\d\d-\d\d$/.test(s);
 function fromServer(r){
   if(!r||!/^[A-Za-z0-9_-]{1,40}$/.test(r.id)||!r.nama||!isoOk(r.mulai)||!isoOk(r.akhir)||!TYPES.some(t=>t.k===r.jenis))return null;
   return{id:r.id,nama:String(r.nama),jabatan:String(r.jabatan||''),dept:DEPTS.includes(r.dept)?r.dept:'Other',deptOther:String(r.deptOther||''),
-    jenis:r.jenis,jenisLain:String(r.jenisLain||''),sign:signOk(r.sign)?r.sign:'',hari:+r.hari||0,mulai:r.mulai,akhir:r.akhir,ket:String(r.ket||''),created:+r.created||0,updated:+r.updated||0};
+    jenis:r.jenis,jenisLain:String(r.jenisLain||''),sign:signOk(r.sign)?r.sign:'',hari:+r.hari||0,mulai:r.mulai,akhir:r.akhir,ket:String(r.ket||''),status:ST.includes(r.status)?r.status:'pending',by:String(r.by||''),at:isoOk(r.at)?r.at:'',note:String(r.note||''),created:+r.created||0,updated:+r.updated||0};
 }
-async function callSync(code,changes){
+async function callSync(code,changes,op){
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),45000);
   try{
-    let res;try{res=await fetch(SYNC_URL,{method:'POST',body:JSON.stringify({code,changes}),credentials:'omit',signal:ac.signal});res=await res.text()}catch(e){return{ok:false,err:'net'}}
+    let res;try{res=await fetch(SYNC_URL,{method:'POST',body:JSON.stringify({code,changes,op}),credentials:'omit',signal:ac.signal});res=await res.text()}catch(e){return{ok:false,err:'net'}}
     try{const j=JSON.parse(res);if(j&&(j.ok?Array.isArray(j.records):j.err))return j}catch(e){}
     return{ok:false,err:'server'};
   }finally{clearTimeout(t)}
@@ -1386,30 +1471,34 @@ async function doSync(){
   if(!sync)return false;
   if(syncing){syncAgain=true;return false}
   syncing=true;renderSync();
-  const me=sync,sent={...me.dirty},map=new Map(data.map(r=>[r.id,r])),sentJ={};
-  const changes=Object.entries(sent).map(([id,v])=>{if(v&&v.del)return{id,deleted:true,updated:v.del};const r=map.get(id);if(r)sentJ[id]=JSON.stringify(r);return r&&{...r,sign:r.sign||'',signPng:r.sign?signPng(r.sign):''}}).filter(Boolean);
-  const res=await callSync(me.code,changes);
+  const me0=sync,sent={...me0.dirty},sentDec={...me0.decide},map=new Map(data.map(r=>[r.id,r])),sentJ={};
+  const changes=Object.entries(sent).map(([id,v])=>{if(v&&v.del)return{id,deleted:true,updated:v.del};const r=map.get(id);if(r)sentJ[id]=JSON.stringify(r);const dc=me0.decide&&me0.decide[id];return r&&{...r,sign:r.sign||'',signPng:r.sign?signPng(r.sign):'',status:dc,by:dc&&r.by||undefined,at:dc&&r.at||undefined,note:dc?r.note:undefined}}).filter(Boolean);
+  const res=await callSync(me0.code,changes);
   syncing=false;
-  if(sync!==me){renderSync();if(sync)queueSync(100);return false}
+  if(sync!==me0){renderSync();if(sync)queueSync(100);return false}
   if(!res.ok){syncErr=res.err;renderSync();return false}
   syncErr='';
   // Sheet kosong atau diganti: jangan hapus data HP, kirim ulang semuanya
-  if((res.empty&&data.length)||(me.db&&me.db!==res.db)){
-    me.db=res.db;data.forEach(r=>me.dirty[r.id]=1);saveSync();renderSync();
+  if(res.me){const was=JSON.stringify(me0.me);me0.me={name:String(res.me.name||''),role:ROLE[res.me.role]?res.me.role:'crew'};if(JSON.stringify(me0.me)!==was){saveSync();applyLang()}}
+  if(res.users)accounts={list:res.users,admin:res.adminName||''};renderUsers();
+  if(res.denied)toast(T('denied',res.denied),true);
+  if(role()==='admin'&&((res.empty&&data.length)||(me0.db&&me0.db!==res.db))){
+    me0.db=res.db;me0.decide=me0.decide||{};data.forEach(r=>{me0.dirty[r.id]=1;me0.decide[r.id]=stOf(r)});saveSync();renderSync();
     if(data.length){queueSync(300);return true}
   }
   const cur=new Map(data.map(r=>[r.id,r]));
-  Object.keys(sent).forEach(id=>{const v=me.dirty[id];
-    if(v&&v.del?(sent[id].del===v.del):(!cur.has(id)||JSON.stringify(cur.get(id))===sentJ[id]))delete me.dirty[id]});
-  const next=res.records.map(fromServer).filter(r=>r&&!me.dirty[r.id]);
-  Object.entries(me.dirty).forEach(([id,v])=>{if(!(v&&v.del)&&cur.has(id))next.push(cur.get(id))});
+  Object.keys(sent).forEach(id=>{const v=me0.dirty[id];
+    if(v&&v.del?(sent[id].del===v.del):(!cur.has(id)||JSON.stringify(cur.get(id))===sentJ[id]))delete me0.dirty[id]});
+  if(me0.decide)Object.keys(sentDec).forEach(id=>{if(!me0.dirty[id]&&me0.decide[id]===sentDec[id])delete me0.decide[id]});
+  const next=res.records.map(fromServer).filter(r=>r&&!me0.dirty[r.id]);
+  Object.entries(me0.dirty).forEach(([id,v])=>{if(!(v&&v.del)&&cur.has(id))next.push(cur.get(id))});
   const key=a=>JSON.stringify([...a].sort((x,y)=>x.id<y.id?-1:1));
   const changed=key(next)!==key(data);
   if(changed){try{localStorage.setItem(SAFE_KEY,JSON.stringify(data))}catch(e){}data=next;localStorage.setItem(KEY,JSON.stringify(data));snap=snapOf()}
-  me.db=res.db;me.last=Date.now();me.bad=res.bad||0;saveSync();
+  me0.db=res.db;me0.last=Date.now();me0.bad=res.bad||0;saveSync();
   if(changed){render();if($('shCrew').classList.contains('show')&&cpName)renderCrewProfile();if(!$('vSet').classList.contains('hidden'))storeInfo()}
   renderSync();
-  if(syncAgain||Object.keys(me.dirty).length){syncAgain=false;queueSync(500)}
+  if(syncAgain||Object.keys(me0.dirty).length){syncAgain=false;queueSync(500)}
   return true;
 }
 function syncMsg(){
@@ -1421,22 +1510,58 @@ function syncMsg(){
   return T('sOk',fmt(iso(d))+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))+(sync.bad?' · ⚠ '+T('sBad',sync.bad):'');
 }
 function renderSync(){
-  $('modeLbl').textContent='RECORD · '+(!sync?'OFFLINE':syncErr?'ONLINE ⚠':syncing?'ONLINE ↻':'ONLINE ✓');
+  $('modeLbl').textContent=(sync&&sync.me&&role()!=='admin'?ROLE[role()].toUpperCase():'RECORD')+' · '+(!sync?'OFFLINE':syncErr?'ONLINE ⚠':syncing?'ONLINE ↻':'ONLINE ✓');
   $('onSetup').classList.toggle('hidden',!!sync);$('onLive').classList.toggle('hidden',!sync);
+  $('onMe').textContent=sync&&sync.me?T('meIs',sync.me.name,ROLE[sync.me.role]):'';applyRole();
   $('onStat').textContent=sync?syncMsg():'';$('onStat').style.color=syncErr?'var(--amber)':'var(--cyan)';
 }
-$('bOn').onclick=async()=>{
-  const code=$('iCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(!code)return toast(T('errCode')),$('iCode').focus();
-  const b=$('bOn');b.disabled=true;b.textContent=T('sWork');
+async function connect(input,b,label,fail){
+  const code=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!code)return fail(T('errCode')),input.focus();
+  b.disabled=true;b.textContent=T('sWork');
   const r=await callSync(code,[]);
-  b.disabled=false;b.textContent=T('onConnect');
-  if(!r.ok)return toast(T({net:'sNet',code:'sCode',busy:'sBusy'}[r.err]||'sServer'),true);
-  sync={code,db:r.db,dirty:Object.fromEntries(data.map(x=>[x.id,1])),last:0};syncErr='';snap=snapOf();saveSync();$('iCode').value='';
+  b.disabled=false;b.textContent=T(label);
+  if(!r.ok)return fail(T({net:'sNet',code:'sCode',busy:'sBusy'}[r.err]||'sServer'));
+  const who={name:String(r.me&&r.me.name||'Admin'),role:r.me&&ROLE[r.me.role]?r.me.role:'admin'};
+  if(who.role!=='admin'&&data.length){ // akun HR/crew: data offline di perangkat ini tidak ikut diunggah
+    if(!confirm(T('cfReplace')))return;
+    try{localStorage.setItem(SAFE_KEY,JSON.stringify(data))}catch(e){}data=[];localStorage.setItem(KEY,'[]')}
+  sync={code,db:r.db,me:who,dirty:Object.fromEntries(data.map(x=>[x.id,1])),decide:Object.fromEntries(data.map(x=>[x.id,stOf(x)])),last:0};
+  syncErr='';snap=snapOf();saveSync();input.value='';fail('');applyLang();
   toast(T('tConnected'));doSync();
-};
+}
+$('bOn').onclick=()=>connect($('iCode'),$('bOn'),'onConnect',m=>m&&toast(m,true));
+$('lgBtn').onclick=()=>connect($('lgCode'),$('lgBtn'),'lgBtn',m=>{$('lgErr').textContent=m});
+$('lgCode').onkeydown=e=>{if(e.key==='Enter')$('lgBtn').click()};
+$('lgOff').onclick=()=>{try{localStorage.setItem('crewLeave.offline','1')}catch(e){}applyRole()};
+$('loginLogo').innerHTML=document.querySelector('.top .logo').innerHTML;
+$('reqPanel').onclick=e=>{const w=e.target.closest('.who');if(w)openCrew(w.dataset.n)};
+/* ---------- akun (admin) ---------- */
+let accounts=null,newRole='crew';
+function renderUsers(){
+  $('usrCard').classList.toggle('hidden',!(sync&&role()==='admin'&&accounts));if(!accounts)return;
+  if(document.activeElement!==$('uAdminName'))$('uAdminName').value=accounts.admin;
+  $('uList').innerHTML=accounts.list.length?accounts.list.map(u=>`<div class="usr ${u.active?'':'off'}" data-id="${esc(u.id)}"><div class="u1"><b>${esc(u.name)}</b><span class="tag">${ROLE[u.role]||''}</span></div><code>${esc(u.code)}</code>
+    <div class="acts"><button type="button" data-u="send">${T('uSend')}</button><button type="button" data-u="code">${T('uCode')}</button><button type="button" data-u="active">${T(u.active?'uOff':'uOn')}</button><button type="button" data-u="del">${T('uDel')}</button></div></div>`).join(''):`<p>${T('uNone')}</p>`;
+}
+async function userOp(op){
+  const r=await callSync(sync.code,[],op);
+  if(!r.ok){toast(T({net:'sNet',exists:'uExists',input:'errName',busy:'sBusy'}[r.err]||'sServer'),true);return false}
+  accounts={list:r.users||[],admin:r.adminName||''};renderUsers();toast(T('uDone'));return true;
+}
+$('segRole').onclick=e=>{const o=e.target.closest('.opt');if(o){newRole=o.dataset.v;setSeg('segRole',newRole)}};
+$('uAdd').onclick=async()=>{const name=$('uName').value.trim();if(!name)return toast(T('errName'));if(await userOp({type:'add',name,role:newRole}))$('uName').value=''};
+$('uBulk').onclick=()=>userOp({type:'bulk'});
+$('uAdminSave').onclick=()=>userOp({type:'adminName',name:$('uAdminName').value.trim()});
+$('uList').onclick=async e=>{const b=e.target.closest('[data-u]');if(!b)return;const u=accounts.list.find(x=>x.id===b.closest('.usr').dataset.id);if(!u)return;const k=b.dataset.u;
+  if(k==='send'){const text=T('uMsg',u.name,u.code);
+    if(isNative&&NP.Share)return NP.Share.share({text}).catch(()=>{});if(isIOS&&navigator.share)return navigator.share({text}).catch(()=>{});
+    try{await navigator.clipboard.writeText(text);toast(T('uCopied'))}catch(x){prompt('',text)}return}
+  if(k==='code'){if(confirm(T('uCfCode',u.name)))userOp({type:'code',id:u.id})}
+  else if(k==='del'){if(confirm(T('uCfDel',u.name)))userOp({type:'del',id:u.id})}
+  else userOp({type:'active',id:u.id,active:!u.active})};
 $('bSyncNow').onclick=()=>doSync();
-$('bOff').onclick=()=>{const n=Object.keys(sync.dirty).length;if(!confirm(n?T('cfOffPend',n):T('cfOff')))return;sync=null;syncErr='';saveSync();renderSync();toast(T('tOff'))};
+$('bOff').onclick=()=>{const n=Object.keys(sync.dirty).length;const own=role()==='admin';if(!confirm(n?T('cfOffPend',n):T(own?'cfOff':'cfOut')))return;sync=null;accounts=null;if(!own){data=[];localStorage.setItem(KEY,'[]');localStorage.removeItem(SAFE_KEY);localStorage.removeItem('crewLeave.offline');snap=snapOf();closeAll();render()}renderUsers();syncErr='';saveSync();renderSync();toast(T('tOff'))};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueSync(200)});
 window.addEventListener('online',()=>queueSync(500));
 setInterval(()=>{if(!document.hidden&&sync&&syncErr!=='code')queueSync(0)},60000);
