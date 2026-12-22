@@ -368,6 +368,29 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
   .sheet.show{transform:translate(-50%,-50%);opacity:1;visibility:visible}
   .grab{display:none}
 }
+
+/* ---- cetak Leave Application Form (A4) ---- */
+#printForm{display:none}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff!important;padding:0!important;margin:0!important;min-height:0!important;overflow:visible!important}
+  body::before,body::after{display:none!important}
+  body>*:not(#printForm){display:none!important}
+  #printForm{display:block;color:#000;font:bold 11pt Calibri,Carlito,Arial,sans-serif;padding:20mm 19mm 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printForm .co{color:#ff6600;font-size:18pt;padding-left:14mm}
+  #printForm h1{font-size:18pt;text-align:center;margin:12mm 0 11mm}
+  #printForm .r{display:flex;align-items:flex-end;gap:2mm;min-height:6mm}
+  #printForm .r+.r{margin-top:4mm}
+  #printForm .l{flex:1;border-bottom:1.2pt solid #000;min-height:5.5mm;padding:0 1.5mm .5mm;overflow-wrap:anywhere}
+  #printForm .g{flex:none;width:9mm}
+  #printForm table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12mm 0 15mm;border:2pt solid #000}
+  #printForm td{border:1.2pt solid #000;text-align:center;padding:1.2mm 1.5mm;height:7mm}
+  #printForm tr.v td{height:12mm}
+  #printForm td.t{text-align:left}
+  #printForm .of{background:#c5d9f1;text-align:center;font-size:16pt;padding:2.5mm;margin:22mm 0 9mm}
+  #printForm .n{font-weight:400}
+  #printForm .n .r{gap:1mm}#printForm .n .r+.r{margin-top:0}
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -449,6 +472,7 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
     <div class="set-card"><h4 data-i18n="bkT"></h4><p data-i18n="bkP"></p><button class="btn" id="bExport" data-i18n="bkBtn"></button></div>
     <div class="set-card"><h4 data-i18n="rsT"></h4><p data-i18n="rsP"></p><button class="btn ghost" id="bImport" data-i18n="rsBtn"></button><input type="file" id="fileIn" accept=".json,application/json" class="hidden"></div>
     <div class="set-card"><h4 data-i18n="csvT"></h4><p data-i18n="csvP"></p><button class="btn ghost" id="bCsv" data-i18n="csvBtn"></button></div>
+    <div class="set-card"><h4 data-i18n="pfT"></h4><p data-i18n="pfP"></p><button class="btn ghost" id="bBlank" data-i18n="pfBlank"></button></div>
     <div class="set-card"><h4 data-i18n="wipeT"></h4><p data-i18n="wipeP"></p><button class="btn danger" id="bWipe" data-i18n="wipeBtn"></button></div>
   </main>
 </div>
@@ -461,6 +485,7 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
   <button data-v="vSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span data-i18n="navBackup"></span></button>
 </nav>
 
+<div id="printForm" aria-hidden="true"></div>
 <div class="overlay" id="ov"></div>
 
 <!-- FORM SHEET -->
@@ -523,7 +548,8 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
   <h3 id="dTitle"></h3>
   <dl class="dl" id="dBody"></dl>
   <div class="btns">
-    <button class="btn" id="dEdit" data-i18n="edit"></button>
+    <button class="btn" id="dPrint" data-i18n="pfBtn"></button>
+    <button class="btn ghost" id="dEdit" data-i18n="edit"></button>
     <button class="btn danger" id="dDel" data-i18n="del"></button>
     <button class="btn ghost" id="dClose" data-i18n="close"></button>
   </div>
@@ -605,6 +631,7 @@ const L={
   deptTitle:'Hari Cuti per Departemen',deptSub:'Total hari cuti terpakai per departemen',
   dataBackup:'Data & Pengaturan',langTitle:'Bahasa',langSub:'Pilih bahasa aplikasi.',
   storeT:'Penyimpanan',storeP:'Data tersimpan di HP ini. Data hanya dikirim ke internet kalau Anda menghubungkan Google Sheets di atas. Buat backup secara berkala agar data aman.',
+  pfBtn:'Cetak Leave Form',pfT:'Leave Form',pfP:'Cetak formulir kosong untuk diisi tangan. Untuk formulir yang terisi otomatis, buka salah satu data cuti lalu tekan Cetak Leave Form.',pfBlank:'Cetak Formulir Kosong',pfErr:'Gagal membuka menu cetak',
   onT:'Google Sheets (Online)',onP:'Hubungkan ke Google Sheets Anda supaya data sama di semua HP. Tanpa sinyal aplikasi tetap bisa dipakai, data dikirim saat internet ada lagi.',
   onPh:'Kode sinkron, contoh ABCD-EFGH-JKLM',onConnect:'Hubungkan',onNow:'Sinkron Sekarang',onOff:'Putuskan',
   onHint:'Kode ada di Google Drive: file "Crew Leave - Database", tab Settings.',
@@ -675,6 +702,7 @@ const L={
   deptTitle:'Leave Days per Department',deptSub:'Total leave days used per department',
   dataBackup:'Data & Settings',langTitle:'Language',langSub:'Choose the app language.',
   storeT:'Storage',storeP:'Data is stored on this phone. It is only sent online if you connect Google Sheets above. Make regular backups to keep your data safe.',
+  pfBtn:'Print Leave Form',pfT:'Leave Form',pfP:'Print a blank form to fill in by hand. For a form that is filled in automatically, open a leave record and tap Print Leave Form.',pfBlank:'Print Blank Form',pfErr:'Could not open the print menu',
   onT:'Google Sheets (Online)',onP:'Connect to your Google Sheets so every phone shows the same data. The app still works without signal and sends changes once you are back online.',
   onPh:'Sync code, e.g. ABCD-EFGH-JKLM',onConnect:'Connect',onNow:'Sync Now',onOff:'Disconnect',
   onHint:'The code is in Google Drive: file "Crew Leave - Database", tab Settings.',
@@ -1239,6 +1267,37 @@ $('vDash').addEventListener('pointerdown',e=>{const el=e.target.closest('[data-t
 $('vDash').addEventListener('pointerleave',()=>tip.classList.remove('show'));
 window.addEventListener('scroll',()=>tip.classList.remove('show'),{passive:true});
 
+
+/* ---------- cetak Leave Application Form ----------
+   Formulir selalu berbahasa Inggris. Hari kerja terakhir = tanggal mulai cuti, mulai kerja = sehari setelah cuti (cara pengisian formulir kantor). */
+function formHtml(r){
+  const d=s=>{if(!s)return'';const x=parseD(s);return String(x.getDate()).padStart(2,'0')+'/'+String(x.getMonth()+1).padStart(2,'0')+'/'+x.getFullYear()},v=x=>r?esc(x).toUpperCase():'';
+  const row=(a,w,b='')=>`<span style="flex:none;width:${w}">${a}</span><span class="l">${b}</span>`;
+  return `<div class="co">KANLIAN FERRY PTE LTD</div><h1>LEAVE APPLICATION FORM</h1>
+<div class="r">${row('Name :','14mm',v(r&&r.nama))}<span class="g"></span>${row('Department :','25mm',v(r&&deptName(r)))}</div>
+<table><colgroup><col style="width:23%"><col style="width:25%"><col style="width:26%"><col style="width:26%"></colgroup>
+<tr><td colspan="2">Date (Subject to approval)</td><td rowspan="2">No of Days</td><td rowspan="2">Type of Leave</td></tr><tr><td>From</td><td>To</td></tr>
+<tr class="v"><td>${r?d(r.mulai):''}</td><td>${r?d(endOf(r)):''}</td><td>${r?+r.hari:''}</td><td>${r?esc(L.en.types[r.jenis]||r.jenis).toUpperCase():''}</td></tr>
+<tr><td colspan="2">Last working Day / Time</td><td colspan="2">Start working Day / Time</td></tr>
+<tr class="v"><td class="t">Date : ${r?d(r.mulai):''}</td><td class="t">Time :</td><td class="t">Date : ${r?d(addDays(endOf(r),1)):''}</td><td class="t">Time :</td></tr></table>
+<div class="r">${row('Date of Application :','39mm',r&&r.created&&iso(new Date(r.created))<=r.mulai?d(iso(new Date(r.created))):'')}<span class="g"></span>${row('Employee Signature :','37mm')}</div>
+<div class="r">${row('Date of Approval :','39mm')}<span class="g"></span>${row('Approved by :','37mm')}</div>
+<div class="of">FOR OFFICE RECORD ONLY (DO NOT FILL IN THIS PART)</div><div style="margin-bottom:5mm">Employee Particulars</div>
+<div class="n"><div class="r">${row('Name','39mm')}</div><div class="r">${row('Work Pass No','39mm')}${row('FIN','7mm')}</div><div class="r">${row('Passport No','39mm')}</div><div class="r">${row('Purpose','39mm')}</div>
+<div class="r" style="margin-top:12mm">${row('Leave recorded period','39mm').split('<span class="l">')[0]}${row('From','11mm')}${row('To','6mm')}${row('No of day','17mm')}</div><div class="r" style="margin-top:4mm">${row('Submitted on','39mm')}${row('Ref','7mm')}</div></div>`;
+}
+let titleBefore=null;
+window.addEventListener('afterprint',()=>{if(titleBefore!==null){document.title=titleBefore;titleBefore=null}});
+async function printForm(r){
+  $('printForm').innerHTML=formHtml(r);
+  const name='Leave Form'+(r?' - '+r.nama.replace(/[\\/:*?"<>|]/g,' ')+' - '+r.mulai:'');
+  try{
+    if(isNative)await NP.PrintForm.print({name});
+    else{if(titleBefore===null)titleBefore=document.title;document.title=name;window.print()}
+  }catch(e){toast(T('pfErr'),true)}
+}
+$('dPrint').onclick=()=>{const r=data.find(x=>x.id===detId);if(r)printForm(r)};
+$('bBlank').onclick=()=>printForm(null);
 
 /* ---------- online: sinkron dengan Google Sheets ----------
    Data tetap di HP; perubahan ditandai di sync.dirty (id -> waktu, atau {del:waktu}) lalu dikirim.
