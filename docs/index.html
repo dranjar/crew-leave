@@ -369,6 +369,13 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
   .grab{display:none}
 }
 
+/* jenis Others + tanda tangan */
+.type-seg .opt.lain{grid-column:1/-1;padding:11px}
+.type-seg .opt.lain .tn{font-size:13px;color:var(--tc)}
+#sigPad{display:block;width:100%;aspect-ratio:3/1;background:#fff;border-radius:14px;touch-action:none;cursor:crosshair}
+.sig-h{font-size:12px;color:var(--muted);margin:-4px 0 10px}
+.sig-c{margin-top:10px;background:none;border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.sigv{display:inline-block;background:#fff;border-radius:10px;padding:4px 8px;width:170px}.sigv svg{display:block;width:100%}
 /* ---- cetak Leave Application Form (A4) ---- */
 #printForm{display:none}
 @media print{
@@ -383,6 +390,7 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
   #printForm .r+.r{margin-top:4mm}
   #printForm .l{flex:1;border-bottom:1.2pt solid #000;min-height:5.5mm;padding:0 1.5mm .5mm;overflow-wrap:anywhere}
   #printForm .g{flex:none;width:9mm}
+  #printForm .sg{display:block;position:relative;height:0}#printForm .sg svg{position:absolute;left:0;bottom:-5.5mm;height:15mm;width:100%}
   #printForm table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12mm 0 15mm;border:2pt solid #000}
   #printForm td{border:1.2pt solid #000;text-align:center;padding:1.2mm 1.5mm;height:7mm}
   #printForm tr.v td{height:12mm}
@@ -521,6 +529,10 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
       <input class="inp" type="date" id="iMulai">
       <div class="qd-row" id="qdRow"></div>
     </div>
+    <div id="lainBox" class="hidden">
+      <div class="field"><label data-i18n="lEnd"></label><input class="inp" type="date" id="iAkhir"></div>
+      <div class="field"><label data-i18n="lLain"></label><input class="inp" id="iLain" maxlength="60" data-i18n-ph="phLain" autocomplete="off"></div>
+    </div>
     <div class="calc" id="calc">
       <div class="calc-g">
         <div><small data-i18n="cDur"></small><b id="cHari">–</b></div>
@@ -532,6 +544,14 @@ details summary{font-size:12px;color:var(--cyan);cursor:pointer;margin-top:10px}
       <div class="note" id="cNote"></div>
     </div>
     <div class="field" style="margin-bottom:0"><label data-i18n="lNote"></label><input class="inp" id="iKet" data-i18n-ph="phNote"></div>
+  </div>
+
+  <!-- STEP 3: signature -->
+  <div class="group">
+    <div class="g-title"><span class="step">3</span><span data-i18n="gSign"></span></div>
+    <div class="sig-h" data-i18n="signHint"></div>
+    <canvas id="sigPad" width="900" height="300"></canvas>
+    <button type="button" class="sig-c" id="sigClear" data-i18n="signClear"></button>
   </div>
 
   <div class="btns sticky-btns">
@@ -592,7 +612,8 @@ const TYPES=[
   {k:'bulanan', d:6,  m:1},
   {k:'4bulan',  d:10, m:4},
   {k:'6bulan',  d:15, m:6},
-  {k:'tahunan', d:30, m:12}
+  {k:'tahunan', d:30, m:12},
+  {k:'lain',    d:0,  m:1}   // Others: tanggal akhir dipilih sendiri
 ];
 const SOON_DAYS=14;
 const IC={
@@ -607,7 +628,7 @@ const IC={
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]||IC.Others}</svg>`;
 const POS=['Captain','Engineer','AB','Others'];
 const DEPTS=['Westcoast','Penjuru','Other'];
-const TYPE_COLOR={bulanan:'#22e4ff','4bulan':'#2bffa8','6bulan':'#ffc94d',tahunan:'#ff4fd8'};
+const TYPE_COLOR={bulanan:'#22e4ff','4bulan':'#2bffa8','6bulan':'#ffc94d',tahunan:'#ff4fd8',lain:'#a98bff'};
 const posKey=j=>POS.find(p=>p!=='Others'&&norm(p)===norm(j))||'Others';
 const DEPT_COLOR={Westcoast:'var(--cyan)',Penjuru:'var(--violet)',Other:'var(--pink)'};
 const $=id=>document.getElementById(id);
@@ -617,7 +638,7 @@ const RED='<b style="color:var(--red)">';
 const L={
  id:{
   mon:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],
-  types:{bulanan:'Bulanan','4bulan':'4 Bulan','6bulan':'6 Bulan',tahunan:'Tahunan'},
+  types:{bulanan:'Bulanan','4bulan':'4 Bulan','6bulan':'6 Bulan',tahunan:'Tahunan',lain:'Others'},
   D:n=>n+' hari', hr:'hr',
   prevYear:'Tahun sebelumnya',nextYear:'Tahun berikutnya',addAria:'Tambah cuti',
   stCrew:'Total Crew',stNow:'Sedang Cuti',stRec:'Data Cuti',stDays:'Hari Terpakai',
@@ -631,6 +652,8 @@ const L={
   deptTitle:'Hari Cuti per Departemen',deptSub:'Total hari cuti terpakai per departemen',
   dataBackup:'Data & Pengaturan',langTitle:'Bahasa',langSub:'Pilih bahasa aplikasi.',
   storeT:'Penyimpanan',storeP:'Data tersimpan di HP ini. Data hanya dikirim ke internet kalau Anda menghubungkan Google Sheets di atas. Buat backup secara berkala agar data aman.',
+  lainOpt:'Others · tanggal bebas',lainDays:'sesuai tanggal',lLain:'Keterangan jenis cuti (opsional)',phLain:'Contoh: Keluarga, Darurat, Sakit',lEnd:'Cuti Berakhir',noteEnd:'Pilih tanggal berakhir cuti.',errEnd:'Tanggal berakhir harus sama atau setelah tanggal mulai (maksimal 366 hari)',
+  gSign:'Tanda Tangan',signHint:'Tanda tangani di kotak putih. Akan tampil di Leave Form.',signClear:'Hapus Tanda Tangan',lSign:'Tanda Tangan',
   pfBtn:'Cetak Leave Form',pfT:'Leave Form',pfP:'Cetak formulir kosong untuk diisi tangan. Untuk formulir yang terisi otomatis, buka salah satu data cuti lalu tekan Cetak Leave Form.',pfBlank:'Cetak Formulir Kosong',pfErr:'Gagal membuka menu cetak',
   onT:'Google Sheets (Online)',onP:'Hubungkan ke Google Sheets Anda supaya data sama di semua HP. Tanpa sinyal aplikasi tetap bisa dipakai, data dikirim saat internet ada lagi.',
   onPh:'Kode sinkron, contoh ABCD-EFGH-JKLM',onConnect:'Hubungkan',onNow:'Sinkron Sekarang',onOff:'Putuskan',
@@ -688,7 +711,7 @@ const L={
  },
  en:{
   mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
-  types:{bulanan:'Monthly','4bulan':'4-Month','6bulan':'6-Month',tahunan:'Annual'},
+  types:{bulanan:'Monthly','4bulan':'4-Month','6bulan':'6-Month',tahunan:'Annual',lain:'Others'},
   D:n=>n+(Math.abs(n)===1?' day':' days'), hr:'d',
   prevYear:'Previous year',nextYear:'Next year',addAria:'Add leave',
   stCrew:'Total Crew',stNow:'On Leave',stRec:'Leave Records',stDays:'Days Used',
@@ -702,6 +725,8 @@ const L={
   deptTitle:'Leave Days per Department',deptSub:'Total leave days used per department',
   dataBackup:'Data & Settings',langTitle:'Language',langSub:'Choose the app language.',
   storeT:'Storage',storeP:'Data is stored on this phone. It is only sent online if you connect Google Sheets above. Make regular backups to keep your data safe.',
+  lainOpt:'Others · choose dates',lainDays:'by dates',lLain:'Leave type details (optional)',phLain:'Example: Family, Emergency, Medical',lEnd:'Leave End',noteEnd:'Choose the leave end date.',errEnd:'The end date must be on or after the start date (366 days maximum)',
+  gSign:'Signature',signHint:'Sign in the white box. It appears on the Leave Form.',signClear:'Clear Signature',lSign:'Signature',
   pfBtn:'Print Leave Form',pfT:'Leave Form',pfP:'Print a blank form to fill in by hand. For a form that is filled in automatically, open a leave record and tap Print Leave Form.',pfBlank:'Print Blank Form',pfErr:'Could not open the print menu',
   onT:'Google Sheets (Online)',onP:'Connect to your Google Sheets so every phone shows the same data. The app still works without signal and sends changes once you are back online.',
   onPh:'Sync code, e.g. ABCD-EFGH-JKLM',onConnect:'Connect',onNow:'Sync Now',onOff:'Disconnect',
@@ -763,6 +788,7 @@ if(!L[lang])lang='id';
 const T=(k,...a)=>{const v=L[lang][k];return typeof v==='function'?v(...a):v};
 const D=n=>L[lang].D(n);
 const typeName=k=>L[lang].types[k]||k;
+const tName=r=>typeName(r.jenis)+(r.jenis==='lain'&&r.jenisLain?': '+r.jenisLain:'');
 
 function applyLang(){
   document.documentElement.lang=lang;
@@ -772,14 +798,14 @@ function applyLang(){
   document.querySelectorAll('[data-i18n-html]').forEach(e=>e.innerHTML=T(e.dataset.i18nHtml));
   $('langLbl').textContent=lang==='id'?'EN':'ID';
   setSeg('segLang',lang);
-  $('segJenis').innerHTML=TYPES.map(t=>`<div class="opt" data-v="${t.k}" style="--tc:${TYPE_COLOR[t.k]}"><span class="num">${t.d}</span><span class="unit">${D(t.d).replace(/^\d+ /,'')}</span><span class="tn">${typeName(t.k)}</span></div>`).join('');
+  $('segJenis').innerHTML=TYPES.map(t=>t.k==='lain'?`<div class="opt lain" data-v="lain" style="--tc:${TYPE_COLOR.lain}"><span class="tn">✎ ${T('lainOpt')}</span></div>`:`<div class="opt" data-v="${t.k}" style="--tc:${TYPE_COLOR[t.k]}"><span class="num">${t.d}</span><span class="unit">${D(t.d).replace(/^\d+ /,'')}</span><span class="tn">${typeName(t.k)}</span></div>`).join('');
   setSeg('segJenis',form.jenis);
   $('segPos').innerHTML=POS.map(p=>`<div class="opt" data-v="${p}">${svg(p)}<span>${p==='Others'?T('posOthers'):p}</span></div>`).join('');
   setSeg('segPos',form.pos);
   $('segDept').innerHTML=DEPTS.map(d=>`<div class="opt" data-v="${d}">${svg(d)}<span>${d}</span></div>`).join('');
   setSeg('segDept',form.dept);
   renderQuickDates();
-  $('rulesDl').innerHTML=`<dt>${T('rQuota')}</dt><dd>${D(QUOTA)}</dd>`+TYPES.map(t=>`<dt>${typeName(t.k)}</dt><dd>${D(t.d)}</dd>`).join('');
+  $('rulesDl').innerHTML=`<dt>${T('rQuota')}</dt><dd>${D(QUOTA)}</dd>`+TYPES.map(t=>`<dt>${typeName(t.k)}</dt><dd>${t.k==='lain'?T('lainDays'):D(t.d)}</dd>`).join('');
   $('fTitle').textContent=T(editId?'fEdit':'fNew');
   calc();render();renderSync();
   if(!$('vSet').classList.contains('hidden'))storeInfo();
@@ -843,7 +869,8 @@ function nextLeave(nama){
   const recs=data.filter(r=>norm(r.nama)===n).sort((a,b)=>b.akhir.localeCompare(a.akhir));
   if(!recs.length)return null;
   const last=recs[0],t=today();
-  const cyc=typeOf(last.jenis).m||1;
+  // Others tidak punya siklus sendiri: ikut siklus cuti reguler terakhir crew itu
+  const cyc=typeOf((last.jenis==='lain'&&recs.find(r=>r.jenis!=='lain')||last).jenis).m||1;
   const due=addMonths(addDays(last.akhir,1),cyc);
   const left=daysBetween(t,due);
   let st;
@@ -930,7 +957,7 @@ function render(){
     return `<article class="rec ${over?'over':''}" data-id="${r.id}" style="--acc:${over?'var(--red)':DEPT_COLOR[r.dept]||'var(--cyan)'};animation-delay:${Math.min(i,10)*30}ms">
       <div class="rec-h"><div class="avatar">${esc(initials(r.nama))}<span class="pbadge">${svg(posKey(r.jabatan))}</span></div><div class="who"><b>${esc(r.nama)}</b><small>${esc(r.jabatan)}</small></div>${bl}</div>
       <div class="rec-d"><div><small>${T('start')}</small><b>${fmt(r.mulai)}</b></div><span class="arrow">→</span><div><small>${T('end')}</small><b>${fmt(r.akhir)}</b></div></div>
-      <div class="rec-f"><span class="tag t-dept">${esc(deptName(r))}</span><span class="tag">${esc(typeName(r.jenis))} · ${D(r.hari)}</span>${sp?`<span class="tag" title="${esc(splitTxt(r))}">${year}: ${D(daysIn(r,year))}</span>`:''}<span class="sisa ${over?'neg':''}">${T('left')} <b>${s}</b> ${D(s).replace(/^-?\d+ /,'')}</span></div>
+      <div class="rec-f"><span class="tag t-dept">${esc(deptName(r))}</span><span class="tag">${esc(tName(r))} · ${D(r.hari)}</span>${sp?`<span class="tag" title="${esc(splitTxt(r))}">${year}: ${D(daysIn(r,year))}</span>`:''}<span class="sisa ${over?'neg':''}">${T('left')} <b>${s}</b> ${D(s).replace(/^-?\d+ /,'')}</span></div>
       ${over?`<div class="warn-line">${T('overLine',-s)}</div>`:''}
     </article>`}).join('')
     :`<div class="empty"><div class="orb"></div><p>${T('emptyRec',year)}</p></div>`;
@@ -975,7 +1002,9 @@ $('segDept').onclick=e=>{const o=e.target.closest('.opt');if(!o)return;form.dept
   $('iDeptOther').classList.toggle('hidden',form.dept!=='Other');if(form.dept==='Other')$('iDeptOther').focus()};
 $('segPos').onclick=e=>{const o=e.target.closest('.opt');if(!o)return;form.pos=o.dataset.v;setSeg('segPos',form.pos);
   $('iPosOther').classList.toggle('hidden',form.pos!=='Others');if(form.pos==='Others')$('iPosOther').focus()};
-$('segJenis').onclick=e=>{const o=e.target.closest('.opt');if(!o)return;form.jenis=o.dataset.v;setSeg('segJenis',form.jenis);calc()};
+$('segJenis').onclick=e=>{const o=e.target.closest('.opt');if(!o)return;setJenis(o.dataset.v);calc()};
+function setJenis(k){form.jenis=k;setSeg('segJenis',k);$('lainBox').classList.toggle('hidden',k!=='lain')}
+$('iAkhir').oninput=calc;
 $('segLang').onclick=e=>{const o=e.target.closest('.opt');if(o)setLang(o.dataset.v)};
 $('bLang').onclick=()=>setLang(lang==='id'?'en':'id');
 $('iMulai').oninput=calc;
@@ -1020,7 +1049,8 @@ function qbar(used,cur){
 }
 let calcState={ok:false};
 function calc(){
-  const t=TYPES.find(x=>x.k===form.jenis), m=$('iMulai').value, nama=$('iNama').value;
+  let t=TYPES.find(x=>x.k===form.jenis);const m=$('iMulai').value, nama=$('iNama').value;
+  if(t&&t.k==='lain'){const e=$('iAkhir').value,n=m&&e?daysBetween(m,e)+1:0;$('iAkhir').min=m;t={...t,d:n>=1&&n<=366?n:0}}
   const box=$('calc');box.classList.remove('bad');$('bSave').classList.remove('over');$('bSave').textContent=T('save');
   [...$('qdRow').children].forEach(b=>b.classList.toggle('on',b.dataset.v===m));
   const yr0=m?parseD(m).getFullYear():year;
@@ -1029,6 +1059,7 @@ function calc(){
   qbar(nama.trim()?usedDays(nama,yr0,editId):0,part(yr0));
   if(!t){$('cHari').textContent='–';$('cAkhir').textContent='–';$('cSisa').textContent='–';
     $('cNote').textContent=T('cHint');calcState={ok:false};return}
+  if(!t.d){$('cHari').textContent='–';$('cAkhir').textContent='–';$('cSisa').textContent='–';$('cNote').textContent=T($('iAkhir').value&&m?'errEnd':'noteEnd');calcState={ok:false};return}
   $('cHari').textContent=t.d+' '+T('hr');
   const yr=m?parseD(m).getFullYear():year;
   const used=nama.trim()?usedDays(nama,yr,editId):0;
@@ -1054,7 +1085,8 @@ function openForm(rec){
   $('fTitle').textContent=T(rec?'fEdit':'fNew');
   $('iNama').value=rec?rec.nama:'';
   setPos(rec?rec.jabatan:'');setDept(rec?rec.dept:'',rec?rec.deptOther:'');
-  form.jenis=rec?rec.jenis:'';setSeg('segJenis',form.jenis);
+  $('iAkhir').value=rec&&rec.jenis==='lain'?rec.akhir:'';$('iLain').value=rec?rec.jenisLain||'':'';setJenis(rec?rec.jenis:'');
+  setSign(rec?rec.sign:'');
   renderQuickCrew();
   $('iMulai').value=rec?rec.mulai:today();$('iKet').value=rec?(rec.ket||''):'';
   calc();open('shForm');
@@ -1072,11 +1104,11 @@ $('bSave').onclick=()=>{
   if(!form.jenis)return toast(T('errType'));
   if(!$('iMulai').value)return toast(T('errStart'));
   calc();
-  if(!calcState.ok)return toast(T('errIncomplete'));
+  if(!calcState.ok)return toast(T(form.jenis==='lain'?($('iAkhir').value?'errEnd':'noteEnd'):'errIncomplete'));
   const wasEdit=!!editId;
   const rec={id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,7),
     nama,jabatan:jab,dept:form.dept,deptOther:form.dept==='Other'?$('iDeptOther').value.trim():'',
-    jenis:form.jenis,hari:calcState.hari,mulai:$('iMulai').value,akhir:calcState.akhir,ket:$('iKet').value.trim(),
+    jenis:form.jenis,jenisLain:form.jenis==='lain'?$('iLain').value.trim().replace(/\s+/g,' '):'',sign:signStr(),hari:calcState.hari,mulai:$('iMulai').value,akhir:calcState.akhir,ket:$('iKet').value.trim(),
     created:editId?(data.find(r=>r.id===editId)||{}).created||Date.now():Date.now(),updated:Math.max(Date.now(),((data.find(r=>r.id===editId)||{}).updated||0)+1)};
   if(editId&&data.some(r=>r.id===editId))data=data.map(r=>r.id===editId?rec:r);else data.push(rec);
   save();year=parseD(rec.mulai).getFullYear();closeAll();render();
@@ -1084,19 +1116,36 @@ $('bSave').onclick=()=>{
   toast(sa<0?T('tSavedOver',-sa):(wasEdit?T('tUpdated'):T('tSaved',sa)),sa<0);
 };
 
+/* ---------- tanda tangan digital ----------
+   Disimpan sebagai goresan: "x,y x,y;x,y ..." pada bidang 600 x 200, jadi kecil dan tajam saat dicetak. */
+const signOk=s=>typeof s==='string'&&s.length<=9000&&/^[0-9 ,;]+$/.test(s);
+let strokes=[],pen=null;
+const signStr=()=>{let st=strokes,s;for(let i=0;i<6;i++){s=st.map(p=>p.map(q=>q.join(',')).join(' ')).join(';');if(s.length<=9000)return s;st=st.map(p=>p.filter((_,j)=>j%2===0||j===p.length-1))}return''};
+const signParse=s=>signOk(s)?s.split(';').map(p=>p.trim().split(' ').map(q=>q.split(',').map(Number)).filter(q=>q.length===2&&q.every(isFinite))).filter(p=>p.length):[];
+const signSvg=s=>'<svg viewBox="0 0 600 200" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#0a1a5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'+signParse(s).map(p=>'<path d="M'+p.concat(p.length===1?p:[]).map(q=>q.join(' ')).join('L')+'"/>').join('')+'</svg>';
+function signDraw(cv,st){const c=cv.getContext('2d'),k=cv.width/600;c.clearRect(0,0,cv.width,cv.height);c.strokeStyle='#0a1a5c';c.lineWidth=7*k;c.lineCap=c.lineJoin='round';
+  st.forEach(p=>{c.beginPath();c.moveTo(p[0][0]*k,p[0][1]*k);(p.length===1?p:p.slice(1)).forEach(q=>c.lineTo(q[0]*k,q[1]*k));c.stroke()})}
+function signPng(s){const cv=document.createElement('canvas');cv.width=360;cv.height=120;signDraw(cv,signParse(s));return cv.toDataURL('image/png')}
+function setSign(s){strokes=signParse(s||'');pen=null;signDraw($('sigPad'),strokes)}
+{const cv=$('sigPad'),at=e=>{const b=cv.getBoundingClientRect(),f=(v,m)=>Math.max(0,Math.min(m,Math.round(v)));return[f((e.clientX-b.left)/b.width*600,600),f((e.clientY-b.top)/b.height*200,200)]};
+ cv.addEventListener('pointerdown',e=>{if(pen)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}pen={id:e.pointerId,p:[at(e)]};strokes.push(pen.p);signDraw(cv,strokes)});
+ cv.addEventListener('pointermove',e=>{if(!pen||pen.id!==e.pointerId)return;const q=at(e),l=pen.p[pen.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<4)return;pen.p.push(q);signDraw(cv,strokes)});
+ const up=e=>{if(pen&&pen.id===e.pointerId)pen=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ $('sigClear').onclick=()=>setSign('')}
+
 /* ---------- detail ---------- */
 $('list').onclick=e=>{const c=e.target.closest('.rec');if(!c)return;openDet(c.dataset.id)};
 function openDet(id){
   const r=data.find(x=>x.id===id);if(!r)return;detId=id;
   $('dTitle').textContent=r.nama;
   const y=parseD(r.mulai).getFullYear(), ys=yearsOf(r), sa=sisaMin(r);
-  const rows=[[T('lPos'),r.jabatan],[T('lDept'),deptName(r)],[T('lType'),typeName(r.jenis)],[T('cDur'),D(r.hari)],
+  const rows=[[T('lPos'),r.jabatan],[T('lDept'),deptName(r)],[T('lType'),tName(r)],[T('cDur'),D(r.hari)],
     [T('lStart'),fmt(r.mulai)],[T('cEnd'),fmt(r.akhir)],...(ys.length>1?[[T('dSplit'),splitTxt(r)],...ys.map(yy=>[T('cLeft')+' '+yy,D(sisaAfter(r,yy)),sisaAfter(r,yy)<0])]:[[T('cLeft'),D(sa),sa<0]]),
     ...ys.map(yy=>[T('dTotal',yy),D(usedDays(r.nama,yy))])];
   if(sa<0)rows.push([T('dStatus'),T('dOver',-sa),true]);
   const nx=nextLeave(r.nama);if(nx)rows.push([T('dNext'),fmt(nx.due)]);
   if(r.ket)rows.push([T('dNote'),r.ket]);
-  $('dBody').innerHTML=rows.map(([a,b,red])=>`<dt>${esc(a)}</dt><dd class="${red?'red':''}">${esc(b)}</dd>`).join('');
+  $('dBody').innerHTML=rows.map(([a,b,red])=>`<dt>${esc(a)}</dt><dd class="${red?'red':''}">${esc(b)}</dd>`).join('')+(r.sign?`<dt>${T('lSign')}</dt><dd><span class="sigv">${signSvg(r.sign)}</span></dd>`:'');
   open('shDet');
 }
 $('dClose').onclick=closeAll;
@@ -1118,7 +1167,7 @@ function renderCrewProfile(){
   const first=recs[recs.length-1],total=recs.reduce((s,r)=>s+(+r.hari||0),0);
   const yrs=[...new Set(recs.flatMap(yearsOf))].sort((a,b)=>b-a);
   const dl=[[T('lPos'),last.jabatan],[T('lDept'),deptName(last)],
-    [T('cpFirst'),fmt(first.mulai)],[T('cpLast'),fmt(last.mulai)+' → '+fmt(last.akhir)+' · '+typeName(last.jenis)]];
+    [T('cpFirst'),fmt(first.mulai)],[T('cpLast'),fmt(last.mulai)+' → '+fmt(last.akhir)+' · '+tName(last)]];
   $('cpBody').innerHTML=`<div class="cp-h"><div class="avatar">${esc(initials(last.nama))}<span class="pbadge">${svg(posKey(last.jabatan))}</span></div>
     <div class="who"><b>${esc(last.nama)}</b><small>${esc(last.jabatan)} · ${esc(deptName(last))}</small></div>${nextBadge(nx)}</div>
    ${remHtml(leaveInfo(last.nama))}<div style="height:12px"></div>
@@ -1129,7 +1178,7 @@ function renderCrewProfile(){
    <div class="hist">${recs.map((r,i)=>{const st=status(r),sa=sisaMin(r);
      const bl=st==='now'?`<span class="badge b-now">${T('bNow')}</span>`:st==='soon'?`<span class="badge b-soon">${T('bSoon')}</span>`:`<span class="badge b-done">${T('bDone')}</span>`;
      return `<div class="hi ${sa<0?'over':''}" data-id="${r.id}" style="--tc:${TYPE_COLOR[r.jenis]||'var(--cyan)'}"><span class="no">${recs.length-i}</span>
-       <div class="dt"><b>${fmt(r.mulai)} → ${fmt(r.akhir)}</b><small>${esc(typeName(r.jenis))} · ${D(r.hari)} · ${T('left')} ${sa}${r.ket?' · '+esc(r.ket):''}</small>${sa<0?`<small class="w">${T('cpOver',-sa)}</small>`:''}</div>${bl}</div>`}).join('')}</div>
+       <div class="dt"><b>${fmt(r.mulai)} → ${fmt(r.akhir)}</b><small>${esc(tName(r))} · ${D(r.hari)} · ${T('left')} ${sa}${r.ket?' · '+esc(r.ket):''}</small>${sa<0?`<small class="w">${T('cpOver',-sa)}</small>`:''}</div>${bl}</div>`}).join('')}</div>
    <div class="cp-t">${T('cpYears')}</div>
    <table class="tbl"><tr><th>${T('thYear')}</th><th>${T('thTimes')}</th><th>${T('thDays')}</th><th>${T('thLeft')}</th></tr>
     ${yrs.map(y=>{const u=usedDays(last.nama,y),k=recs.filter(r=>daysIn(r,y)>0).length;return `<tr><td>${y}</td><td>${k}</td><td>${u}</td><td class="${QUOTA-u<0?'red':''}">${QUOTA-u}</td></tr>`}).join('')}</table>`;
@@ -1197,7 +1246,7 @@ $('bCsv').onclick=()=>{
   const rows=data.filter(r=>daysIn(r,year)>0).sort((a,b)=>a.nama.localeCompare(b.nama)||a.mulai.localeCompare(b.mulai));
   if(!rows.length)return toast(T('tNoData',year));
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const csv='\ufeff'+[T('csvHead').map(q).join(',')].concat(rows.map(r=>[r.nama,r.jabatan,deptName(r),typeName(r.jenis),r.hari,daysIn(r,year),fmt(r.mulai),fmt(r.akhir),sisaAfter(r,year),sisaAfter(r,year)<0?T('csvOver'):'OK',r.ket].map(q).join(','))).join('\r\n');
+  const csv='\ufeff'+[T('csvHead').map(q).join(',')].concat(rows.map(r=>[r.nama,r.jabatan,deptName(r),tName(r),r.hari,daysIn(r,year),fmt(r.mulai),fmt(r.akhir),sisaAfter(r,year),sisaAfter(r,year)<0?T('csvOver'):'OK',r.ket].map(q).join(','))).join('\r\n');
   download('crew-leave-'+year+'.csv',csv,'text/csv');toast(T('tCsv'))};
 $('bWipe').onclick=()=>{if(!data.length)return toast(T('tEmpty'));
   if(!confirm(T(sync?'cfWipeOn':'cfWipe')))return;
@@ -1220,7 +1269,7 @@ function renderDash(){
   const nl=[...crewMap.values()].map(n=>({n,nx:nextLeave(n)})).filter(x=>x.nx)
     .sort((a,b)=>order[a.nx.st]-order[b.nx.st]||a.nx.due.localeCompare(b.nx.due));
   $('nextList').innerHTML=nl.length?nl.map(({n,nx})=>`<div class="nl">
-      <div class="who"><b>${esc(n)}</b><small>${T('lastLine',esc(typeName(nx.last.jenis)),fmt(nx.last.akhir))}</small></div>
+      <div class="who"><b>${esc(n)}</b><small>${T('lastLine',esc(tName(nx.last)),fmt(nx.last.akhir))}</small></div>
       <div class="when"><b>${fmt(nx.due)}</b>${nextBadge(nx)}</div></div>`).join('')
     :`<p class="sub" style="margin:0">${T('noData')}</p>`;
 
@@ -1277,10 +1326,10 @@ function formHtml(r){
 <div class="r">${row('Name :','14mm',v(r&&r.nama))}<span class="g"></span>${row('Department :','25mm',v(r&&deptName(r)))}</div>
 <table><colgroup><col style="width:23%"><col style="width:25%"><col style="width:26%"><col style="width:26%"></colgroup>
 <tr><td colspan="2">Date (Subject to approval)</td><td rowspan="2">No of Days</td><td rowspan="2">Type of Leave</td></tr><tr><td>From</td><td>To</td></tr>
-<tr class="v"><td>${r?d(r.mulai):''}</td><td>${r?d(endOf(r)):''}</td><td>${r?+r.hari:''}</td><td>${r?esc(L.en.types[r.jenis]||r.jenis).toUpperCase():''}</td></tr>
+<tr class="v"><td>${r?d(r.mulai):''}</td><td>${r?d(endOf(r)):''}</td><td>${r?+r.hari:''}</td><td>${r?esc((L.en.types[r.jenis]||r.jenis)+(r.jenis==='lain'&&r.jenisLain?': '+r.jenisLain:'')).toUpperCase():''}</td></tr>
 <tr><td colspan="2">Last working Day / Time</td><td colspan="2">Start working Day / Time</td></tr>
 <tr class="v"><td class="t">Date : ${r?d(r.mulai):''}</td><td class="t">Time :</td><td class="t">Date : ${r?d(addDays(endOf(r),1)):''}</td><td class="t">Time :</td></tr></table>
-<div class="r">${row('Date of Application :','39mm',r&&r.created&&iso(new Date(r.created))<=r.mulai?d(iso(new Date(r.created))):'')}<span class="g"></span>${row('Employee Signature :','37mm')}</div>
+<div class="r">${row('Date of Application :','39mm',r&&r.created&&iso(new Date(r.created))<=r.mulai?d(iso(new Date(r.created))):'')}<span class="g"></span>${row('Employee Signature :','37mm',r&&r.sign?'<i class="sg">'+signSvg(r.sign)+'</i>':'')}</div>
 <div class="r">${row('Date of Approval :','39mm')}<span class="g"></span>${row('Approved by :','37mm')}</div>
 <div class="of">FOR OFFICE RECORD ONLY (DO NOT FILL IN THIS PART)</div><div style="margin-bottom:5mm">Employee Particulars</div>
 <div class="n"><div class="r">${row('Name','39mm')}</div><div class="r">${row('Work Pass No','39mm')}${row('FIN','7mm')}</div><div class="r">${row('Passport No','39mm')}</div><div class="r">${row('Purpose','39mm')}</div>
@@ -1323,7 +1372,7 @@ const isoOk=s=>/^\d{4}-\d\d-\d\d$/.test(s);
 function fromServer(r){
   if(!r||!/^[A-Za-z0-9_-]{1,40}$/.test(r.id)||!r.nama||!isoOk(r.mulai)||!isoOk(r.akhir)||!TYPES.some(t=>t.k===r.jenis))return null;
   return{id:r.id,nama:String(r.nama),jabatan:String(r.jabatan||''),dept:DEPTS.includes(r.dept)?r.dept:'Other',deptOther:String(r.deptOther||''),
-    jenis:r.jenis,hari:+r.hari||0,mulai:r.mulai,akhir:r.akhir,ket:String(r.ket||''),created:+r.created||0,updated:+r.updated||0};
+    jenis:r.jenis,jenisLain:String(r.jenisLain||''),sign:signOk(r.sign)?r.sign:'',hari:+r.hari||0,mulai:r.mulai,akhir:r.akhir,ket:String(r.ket||''),created:+r.created||0,updated:+r.updated||0};
 }
 async function callSync(code,changes){
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),45000);
@@ -1338,7 +1387,7 @@ async function doSync(){
   if(syncing){syncAgain=true;return false}
   syncing=true;renderSync();
   const me=sync,sent={...me.dirty},map=new Map(data.map(r=>[r.id,r])),sentJ={};
-  const changes=Object.entries(sent).map(([id,v])=>{if(v&&v.del)return{id,deleted:true,updated:v.del};const r=map.get(id);if(r)sentJ[id]=JSON.stringify(r);return r}).filter(Boolean);
+  const changes=Object.entries(sent).map(([id,v])=>{if(v&&v.del)return{id,deleted:true,updated:v.del};const r=map.get(id);if(r)sentJ[id]=JSON.stringify(r);return r&&{...r,sign:r.sign||'',signPng:r.sign?signPng(r.sign):''}}).filter(Boolean);
   const res=await callSync(me.code,changes);
   syncing=false;
   if(sync!==me){renderSync();if(sync)queueSync(100);return false}
