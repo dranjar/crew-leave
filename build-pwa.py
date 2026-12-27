@@ -6,12 +6,14 @@ from pathlib import Path
 
 D = Path(__file__).resolve().parent
 SRC = D.parent / "crew-leave-record" / "index.html"
-LOGO = D.parent / "crew-leave-record-apk" / "logo"
+LOGO = D / "logo-kanlian.png"  # logo Kanlian (ikon web); ikon APK dibuat terpisah di crew-leave-record-apk
 OUT = D / "docs"
+import re
+VERSION = re.search(r"const VER='([0-9.]+)'", SRC.read_text(encoding="utf-8")).group(1)
 (OUT / "icons").mkdir(parents=True, exist_ok=True)
 
 html = SRC.read_text(encoding="utf-8")
-ver = hashlib.sha256(html.encode() + Path(__file__).read_bytes() + (LOGO / "full.png").read_bytes()).hexdigest()[:10]
+ver = hashlib.sha256(html.encode() + Path(__file__).read_bytes() + LOGO.read_bytes()).hexdigest()[:10]
 
 head = """<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -57,6 +59,7 @@ self.addEventListener('activate',e=>{{e.waitUntil(caches.keys().then(k=>Promise.
 // halaman: coba internet dulu (agar pembaruan cepat masuk); offline, server error, atau lebih dari 4 detik -> pakai simpanan
 self.addEventListener('fetch',e=>{{
   if(e.request.method!=='GET')return;
+  const u=new URL(e.request.url);if(/\\/(update\\.html|[^/]*\\.apk)$/.test(u.pathname))return; // halaman unduhan & APK selalu dari internet
   if(e.request.mode==='navigate'){{
     const saved=()=>caches.match('index.html');
     const net=fetch(e.request).then(async r=>{{if(!r.ok)return await saved()||r;const c=r.clone();e.waitUntil(caches.open(CACHE).then(x=>x.put('index.html',c)));return r}});
@@ -66,14 +69,26 @@ self.addEventListener('fetch',e=>{{
 }});
 """
 (OUT / "sw.js").write_text(sw, encoding="utf-8")
+# halaman unduhan APK
+(OUT / "update.html").write_text(f"""<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'"><title>Update Crew on Leave</title><link rel="icon" href="icons/icon-192.png">
+<style>body{{margin:0;background:#050913;color:#e8eef8;font:16px/1.55 system-ui,sans-serif}}main{{max-width:480px;margin:auto;padding:28px 20px}}img{{width:88px;border-radius:20px}}h1{{font-size:24px;margin:12px 0 2px}}
+a.b{{display:block;background:#35c2ff;color:#04121d;font-weight:700;text-align:center;padding:16px;border-radius:14px;text-decoration:none;margin:20px 0}}a.w{{color:#7fd6ff}}ol{{padding-left:22px}}.n{{border:1px solid #8a6d1f;background:#241d08;border-radius:14px;padding:12px 14px}}.m{{color:#a9b6ca}}h2{{font-size:17px;margin:24px 0 4px}}</style></head><body><main>
+<img src="icons/icon-192.png" alt=""><h1>Crew on Leave</h1><div class="m">Android &middot; v{VERSION}</div>
+<a class="b" href="Crew-on-Leave.apk?v={VERSION}" download="Crew-on-Leave-v{VERSION}.apk">Download APK v{VERSION}</a>
+<p class="n"><b>Jangan hapus aplikasi lama.</b> Pasang langsung di atasnya.<br><b>Do not uninstall the old app.</b> Install over it.<br><b>পুরোনো অ্যাপ মুছবেন না।</b> তার উপরেই ইনস্টল করুন।</p>
+<h2>Bahasa Indonesia</h2><ol><li>Ketuk tombol Download di atas.</li><li>Buka file yang sudah diunduh.</li><li>Jika diminta, izinkan pemasangan dari browser ini.</li><li>Ketuk Update / Instal, lalu buka Crew on Leave.</li></ol>
+<h2>English</h2><ol><li>Tap the Download button above.</li><li>Open the downloaded file.</li><li>If asked, allow installs from this browser.</li><li>Tap Update / Install, then open Crew on Leave.</li></ol>
+<h2>বাংলা</h2><ol><li>উপরের Download বোতামে চাপুন।</li><li>ডাউনলোড করা ফাইলটি খুলুন।</li><li>চাইলে এই ব্রাউজার থেকে ইনস্টলের অনুমতি দিন।</li><li>Update / Install চাপুন, তারপর Crew on Leave খুলুন।</li></ol>
+<p class="m">iPhone / komputer: <a class="w" href="./">versi web</a></p></main></body></html>
+""", encoding="utf-8", newline="\n")
 (OUT / ".nojekyll").write_text("", encoding="utf-8")
 
-# ikon: logo yang sama dengan APK (crew-leave-record-apk/logo/full.png)
+# ikon: logo Kanlian di atas latar putih; versi maskable lebih kecil supaya tidak terpotong bentuk bulat
 from PIL import Image
-full = Image.open(LOGO / "full.png").convert("RGB")
-def maskable():  # gambar penuh, isi utama di zona aman
-    a = Image.open(LOGO / "bg.png").convert("RGBA"); a.alpha_composite(Image.open(LOGO / "fg.png").convert("RGBA"))
-    m = a.width // 8; return a.crop((m, m, a.width - m, a.height - m)).convert("RGB")
-def save(im, n, name): im.resize((n, n), Image.LANCZOS).save(OUT / "icons" / name)
-save(full, 180, "apple-touch-icon.png"); save(full, 192, "icon-192.png"); save(full, 512, "icon-512.png"); save(maskable(), 512, "icon-maskable-512.png")
+logo = Image.open(LOGO).convert("RGB")
+def save(n, name, part):
+    w = round(n * part); im = Image.new("RGB", (n, n), "white"); l = logo.resize((w, round(w * logo.height / logo.width)), Image.LANCZOS)
+    im.paste(l, ((n - l.width) // 2, (n - l.height) // 2)); im.save(OUT / "icons" / name)
+save(180, "apple-touch-icon.png", .84); save(192, "icon-192.png", .88); save(512, "icon-512.png", .88); save(512, "icon-maskable-512.png", .64)
 print("PWA siap di", OUT, "versi", ver)
