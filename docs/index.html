@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-UoRA01p91JqaiipX/WIBMwUFQqwwJbxdbWEgg7wwmeE=' 'sha256-MWuyPANniLSpUtKp+q7ZSf5ulhl6+YTZ+a0zEDXYOVU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-KohmHCe+q3G5D1Tb0B7z/r3ckHUBiAfGYzJSZQO0YpM=' 'sha256-MWuyPANniLSpUtKp+q7ZSf5ulhl6+YTZ+a0zEDXYOVU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#070b18">
@@ -555,11 +555,11 @@ body[data-role=crew] .no-crew,body:not([data-role=admin]) .only-admin,body[data-
       <div class="inp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
       <input class="inp" id="iNama" maxlength="80" list="dlNama" data-i18n-ph="phName" autocomplete="off"></div><datalist id="dlNama"></datalist></div>
     <div class="field"><label data-i18n="lPos"></label>
-      <div class="seg c4 icon-seg" id="segPos"></div>
+      <div class="seg c3 icon-seg" id="segPos"></div>
       <input class="inp hidden" id="iPosOther" maxlength="60" data-i18n-ph="phPosOther" style="margin-top:8px" autocomplete="off">
     </div>
     <div class="field" style="margin-bottom:0"><label data-i18n="lDept"></label>
-      <div class="seg c3 icon-seg" id="segDept"></div>
+      <div class="seg c2 icon-seg" id="segDept"></div>
       <input class="inp hidden" id="iDeptOther" maxlength="60" data-i18n-ph="phDeptOther" style="margin-top:8px">
     </div>
   </div>
@@ -669,18 +669,22 @@ const SOON_DAYS=14;
 const IC={
   Captain:'<circle cx="12" cy="12" r="6.8"/><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8V1.6M12 14.2v8.2M9.8 12H1.6M14.2 12h8.2M13.6 10.4l5.8-5.8M10.4 13.6l-5.8 5.8M10.4 10.4L4.6 4.6M13.6 13.6l5.8 5.8"/><path stroke-width="3.2" d="M12 1.6v1.4M12 21v1.4M1.6 12h1.4M21 12h1.4M19.4 4.6l-1 1M4.6 19.4l1-1M4.6 4.6l1 1M19.4 19.4l-1-1"/>',
   Engineer:'<path d="M3 10v6M12 5v3M10 5h4M5 13H3M6 10h2l2-2h3.4a1 1 0 0 1 .9.55l1.45 2.9a1 1 0 0 0 .9.55H18V10h2a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2v-2h-3v2a1 1 0 0 1-1 1h-3.5a1 1 0 0 1-.83-.45L8 16H6z"/>',
+  Mechanic:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/>',
   AB:'<circle cx="12" cy="5" r="2"/><path d="M12 7v14M8 11h8M5 14a7 7 0 0 0 14 0"/>',
   Others:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
   Westcoast:'<path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
   Penjuru:'<path d="M3 21h9M6 21V6M9 21V6M6 17l3-3M9 11L6 8M2 6h20M7.5 2L2 6M7.5 2L22 6M7.5 2v4M18 6v7M18 13v1.5a1.5 1.5 0 1 1-1.5 1.5"/>',
+  Workshop:'<path d="M3 21V9l9-6 9 6v12M1.5 21h21M7 21v-8h10v8M7 17h10"/>',
   Other:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
 };
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]||IC.Others}</svg>`;
-const POS=['Captain','Engineer','AB','Others'];
-const DEPTS=['Westcoast','Penjuru','Other'];
+const POS=['Captain','Engineer','Mechanic','AB','Others'];
+const DEPTS=['Westcoast','Penjuru','Workshop','Other'];
+// server dan data lama menyimpan Workshop sebagai Other + tulisan "Workshop"; di aplikasi dijadikan departemen sendiri
+const fixDept=r=>r.dept==='Other'&&/^\s*work\s?shop\s*$/i.test(r.deptOther||'')?{...r,dept:'Workshop',deptOther:''}:r;
 const TYPE_COLOR={bulanan:'#22e4ff','4bulan':'#2bffa8','6bulan':'#ffc94d',tahunan:'#ff4fd8',lain:'#a98bff'};
 const posKey=j=>POS.find(p=>p!=='Others'&&norm(p)===norm(j))||'Others';
-const DEPT_COLOR={Westcoast:'var(--cyan)',Penjuru:'var(--violet)',Other:'var(--pink)'};
+const DEPT_COLOR={Westcoast:'var(--cyan)',Penjuru:'var(--violet)',Workshop:'#ffc94d',Other:'var(--pink)'};
 const $=id=>document.getElementById(id);
 
 /* ---------- bahasa / language ---------- */
@@ -885,7 +889,7 @@ let editId=null, detId=null;
 let form={pos:'',dept:'',jenis:''};
 
 /* ---------- storage ---------- */
-function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(r=>r&&r.id&&typeof r.nama==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.mulai)&&/^\d{4}-\d\d-\d\d$/.test(r.akhir)):[]}catch(e){return[]}}
+function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(r=>r&&r.id&&typeof r.nama==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.mulai)&&/^\d{4}-\d\d-\d\d$/.test(r.akhir)).map(fixDept):[]}catch(e){return[]}}
 function save(){let ok=true;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){ok=false}try{markDirty()}catch(e){ok=false}if(!ok)setTimeout(()=>toast(T('tFull'),true),50)}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
@@ -1072,7 +1076,7 @@ function render(){
   $('resetNote').textContent=T('quotaNote')+(year===ty?' · '+T('resetIn',ty+1,daysBetween(today(),(ty+1)+'-01-01')):'');
 
   // dept chips
-  const depts=['all','Westcoast','Penjuru','Other'];
+  const depts=['all',...DEPTS];
   $('fDept').innerHTML=depts.map(d=>`<button class="chip ${d===deptFilter?'on':''}" data-d="${d}">${d==='all'?T('all'):d}</button>`).join('');
 
   // records
@@ -1469,7 +1473,7 @@ function renderDash(){
     <div class="vlabels">${MON.map((x,i)=>`<span class="${i===curM?'cur':''}">${x}</span>`).join('')}</div>`;
 
   // per dept
-  const dp={Westcoast:0,Penjuru:0,Other:0};yr.forEach(r=>dp[r.dept]=(dp[r.dept]||0)+daysIn(r,year));
+  const dp=Object.fromEntries(DEPTS.map(d=>[d,0]));yr.forEach(r=>dp[r.dept]=(dp[r.dept]||0)+daysIn(r,year));
   const dmax=Math.max(1,...Object.values(dp));
   $('chDept').innerHTML=Object.entries(dp).map(([k,v])=>`<div class="hrow" data-tip="${esc(k)}|${T('tipDays',v)}">
     <span class="lb">${esc(k)}</span><div class="htrack"><div class="hseg a" style="width:${v/dmax*100}%"></div></div><span class="val">${v}</span></div>`).join('');
@@ -1523,7 +1527,7 @@ $('bBlank').onclick=()=>printForm(null);
 /* ---------- online: sinkron dengan Google Sheets ----------
    Data tetap di HP; perubahan ditandai di sync.dirty (id -> waktu, atau {del:waktu}) lalu dikirim.
    Untuk data yang tidak sedang menunggu kirim, isi Sheet yang berlaku. */
-const VER='3.9.0';   // naikkan tiap rilis, sama dengan versionName APK dan LATEST di server
+const VER='3.10.0';   // naikkan tiap rilis, sama dengan versionName APK dan LATEST di server
 const SYNC_KEY='crewLeave.sync', SAFE_KEY='crewLeave.beforeSync';
 const SYNC_URL='https://script.google.com/macros/s/AKfycbzG2qGGSMcVUhUoeUw1OI7w_FqyiX7eirrKCo7Tio24Cu_vfy_AtpCXw1wgKgb461zXYA/exec';
 let sync=null;try{sync=JSON.parse(localStorage.getItem(SYNC_KEY)||'null')}catch(e){}
@@ -1547,8 +1551,8 @@ const t12=t=>timeOk(t)?(+t.slice(0,2)%12||12)+':'+t.slice(3)+(+t.slice(0,2)<12?'
 const isoOk=s=>/^20\d\d-\d\d-\d\d$/.test(s)&&iso(parseD(s))===s;
 function fromServer(r){
   if(!r||!/^[A-Za-z0-9_-]{1,40}$/.test(r.id)||!r.nama||!isoOk(r.mulai)||!isoOk(r.akhir)||!TYPES.some(t=>t.k===r.jenis))return null;
-  return{id:r.id,nama:String(r.nama),jabatan:String(r.jabatan||''),dept:DEPTS.includes(r.dept)?r.dept:'Other',deptOther:String(r.deptOther||''),
-    jenis:r.jenis,jenisLain:String(r.jenisLain||''),sign:signOk(r.sign)?r.sign:'',lastTime:timeOk(r.lastTime)?r.lastTime:'',startTime:timeOk(r.startTime)?r.startTime:'',hari:+r.hari||0,mulai:r.mulai,akhir:r.akhir,ket:String(r.ket||''),status:ST.includes(r.status)?r.status:'pending',by:String(r.by||''),at:isoOk(r.at)?r.at:'',note:String(r.note||''),created:+r.created||0,updated:+r.updated||0};
+  return fixDept({id:r.id,nama:String(r.nama),jabatan:String(r.jabatan||''),dept:DEPTS.includes(r.dept)?r.dept:'Other',deptOther:String(r.deptOther||''),
+    jenis:r.jenis,jenisLain:String(r.jenisLain||''),sign:signOk(r.sign)?r.sign:'',lastTime:timeOk(r.lastTime)?r.lastTime:'',startTime:timeOk(r.startTime)?r.startTime:'',hari:+r.hari||0,mulai:r.mulai,akhir:r.akhir,ket:String(r.ket||''),status:ST.includes(r.status)?r.status:'pending',by:String(r.by||''),at:isoOk(r.at)?r.at:'',note:String(r.note||''),created:+r.created||0,updated:+r.updated||0});
 }
 // kunci reset password hanya disimpan di aplikasi yang terpasang di HP, bukan di browser biasa (bisa jadi komputer bersama)
 const RK='crewLeave.rk',mine=()=>isNative||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
