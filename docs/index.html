@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-KohmHCe+q3G5D1Tb0B7z/r3ckHUBiAfGYzJSZQO0YpM=' 'sha256-MWuyPANniLSpUtKp+q7ZSf5ulhl6+YTZ+a0zEDXYOVU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-yMXMSWmii2xHvPoJ1r+QXQxinYskvjZYAkYR/O3eKxo=' 'sha256-MWuyPANniLSpUtKp+q7ZSf5ulhl6+YTZ+a0zEDXYOVU='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#070b18">
@@ -721,7 +721,7 @@ const L={
   
   sWork:'Menyinkronkan...',sOk:t=>'✓ Tersinkron '+t,sWait:n=>n+' perubahan menunggu internet',sNet:'Tidak ada koneksi. Data aman di HP.',
   sCode:'Sesi berakhir atau password diganti. Silakan keluar lalu masuk lagi.',sBusy:'Server sedang sibuk, dicoba lagi otomatis.',sServer:'Server Google bermasalah, dicoba lagi otomatis.',
-  sBad:n=>n+' baris di Sheet belum lengkap',tConnected:'Terhubung ke Google Sheets ✓',errCode:'Isi kode sinkron',
+  sBad:n=>n+' baris di Sheet belum lengkap',errCode:'Isi kode sinkron',
   cfOff:'Putuskan dari Google Sheets? Data di HP dan di Sheet tetap ada.',cfOffPend:n=>'Ada '+n+' perubahan yang belum terkirim ke Sheet. Tetap putuskan?',tOff:'Anda sudah log out',
   cfWipeOn:'Hapus semua data dari HP ini dan putuskan dari Google Sheets? Data di Google Sheets TIDAK terhapus.',
   bkT:'Backup Data',bkP:'Simpan semua data ke file .json di HP.',bkBtn:'Backup (.json)',
@@ -801,7 +801,7 @@ const L={
   
   sWork:'Syncing...',sOk:t=>'✓ Synced '+t,sWait:n=>n+(n===1?' change':' changes')+' waiting for internet',sNet:'No connection. Your data is safe on the phone.',
   sCode:'Session ended or the password was changed. Please sign out and sign in again.',sBusy:'The server is busy, retrying automatically.',sServer:'Google server problem, retrying automatically.',
-  sBad:n=>n+(n===1?' row':' rows')+' in the Sheet incomplete',tConnected:'Connected to Google Sheets ✓',errCode:'Enter the sync code',
+  sBad:n=>n+(n===1?' row':' rows')+' in the Sheet incomplete',errCode:'Enter the sync code',
   cfOff:'Disconnect from Google Sheets? The data on the phone and in the Sheet is kept.',cfOffPend:n=>n+(n===1?' change has':' changes have')+' not reached the Sheet yet. Disconnect anyway?',tOff:'You are logged out',
   cfWipeOn:'Delete all data from this phone and disconnect from Google Sheets? The data in Google Sheets is NOT deleted.',
   bkT:'Backup Data',bkP:'Save all data to a .json file on the phone.',bkBtn:'Backup (.json)',
@@ -1666,7 +1666,7 @@ async function connect(reg){
   if(own())sync.crewName=who.name;
   locked=false;act();touch();logMode('login');if(own())rkSave(who.name,r.rk);
   syncErr='';snap=snapOf();saveSync();$('lgPass').value='';applyLang();if(!same)switchView('vRecords');
-  toast(fg?T('fgDone',uname):T('tConnected'));doSync();
+  if(fg)toast(T('fgDone',uname));doSync();
 }
 $('bOn').onclick=()=>lock();
 $('lgBtn').onclick=()=>connect();
