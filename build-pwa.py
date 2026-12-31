@@ -42,7 +42,7 @@ html = with_csp(html)
 manifest = {
     "name": "Crew on Leave", "short_name": "Crew on Leave", "lang": "id",
     "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
-    "background_color": "#070b18", "theme_color": "#070b18",
+    "background_color": "#1b212c", "theme_color": "#1b212c",
     "icons": [
         {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
         {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
@@ -72,8 +72,8 @@ self.addEventListener('fetch',e=>{{
 # halaman unduhan APK
 (OUT / "update.html").write_text(f"""<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'"><title>Update Crew on Leave</title><link rel="icon" href="icons/icon-192.png">
-<style>body{{margin:0;background:#050913;color:#e8eef8;font:16px/1.55 system-ui,sans-serif}}main{{max-width:480px;margin:auto;padding:28px 20px}}img{{width:88px;border-radius:20px}}h1{{font-size:24px;margin:12px 0 2px}}
-a.b{{display:block;background:#35c2ff;color:#04121d;font-weight:700;text-align:center;padding:16px;border-radius:14px;text-decoration:none;margin:20px 0}}a.w{{color:#7fd6ff}}ol{{padding-left:22px}}.n{{border:1px solid #8a6d1f;background:#241d08;border-radius:14px;padding:12px 14px}}.m{{color:#a9b6ca}}h2{{font-size:17px;margin:24px 0 4px}}</style></head><body><main>
+<style>body{{margin:0;background:#1b212c;color:#d5dae4;font:16px/1.55 system-ui,sans-serif}}main{{max-width:480px;margin:auto;padding:28px 20px}}img{{width:88px;border-radius:20px}}h1{{font-size:24px;margin:12px 0 2px}}
+a.b{{display:block;background:#8ab4cc;color:#17202b;font-weight:700;text-align:center;padding:16px;border-radius:14px;text-decoration:none;margin:20px 0}}a.w{{color:#a3c6da}}ol{{padding-left:22px}}.n{{border:1px solid #6f6348;background:#2a2a2c;border-radius:14px;padding:12px 14px}}.m{{color:#a9b6ca}}h2{{font-size:17px;margin:24px 0 4px}}</style></head><body><main>
 <img src="icons/icon-192.png" alt=""><h1>Crew on Leave</h1><div class="m">Android &middot; v{VERSION}</div>
 <a class="b" href="Crew-on-Leave.apk?v={VERSION}" download="Crew-on-Leave-v{VERSION}.apk">Download APK v{VERSION}</a>
 <p class="n"><b>Jangan hapus aplikasi lama.</b> Pasang langsung di atasnya.<br><b>Do not uninstall the old app.</b> Install over it.<br><b>পুরোনো অ্যাপ মুছবেন না।</b> তার উপরেই ইনস্টল করুন।</p>
